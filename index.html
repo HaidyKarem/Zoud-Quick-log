@@ -1764,6 +1764,8 @@
   // of DEPTS (which drives observations, spot-checks, coverage, clinical
   // quality and the "no observation this week" warnings).
   var STAFF_DEPTS = DEPTS.concat(["Operations"]);
+  // Titles that belong to the Operations department (Haidy, 2026-11-28).
+  var OPS_TITLES = ["Operations Director", "Senior Admin", "Admin", "HR Specialist", "Accountant"];
   var HOUR = 3600000, DAY = 86400000;
 
   // ================= AIRTABLE PERSISTENCE LAYER =================
@@ -4728,7 +4730,7 @@
     // specific department — Technical Director and Technical Coordinator are
     // org-wide, so it's never required for those on their own.
     var needsDept = needsDeptRoles(roles);
-    var dept = needsDept ? deptSelect.value : "";
+    var dept = deptSelect.value || ""; // optional for org-wide titles (e.g. Admin → Operations), required otherwise
 
     if (!name) { err.textContent = "Enter a name."; err.style.display = "block"; return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Enter a valid email."; err.style.display = "block"; return; }
@@ -4756,9 +4758,16 @@
 
   // Show/require Department only when at least one chosen title needs one.
   function updateSdDeptVisibility() {
-    var needsDept = needsDeptRoles(getSdRoles());
-    document.getElementById("sd-dept-group").style.display = needsDept ? "" : "none";
-    if (!needsDept) document.getElementById("sd-dept").value = "";
+    var sdRolesNow = getSdRoles();
+    var needsDept = needsDeptRoles(sdRolesNow);
+    // Picking an Operations title fills "Operations" if no department is chosen yet.
+    var sdDeptSel = document.getElementById("sd-dept");
+    if (!sdDeptSel.value && sdRolesNow.some(function (r) { return OPS_TITLES.indexOf(r) !== -1; })) sdDeptSel.value = "Operations";
+    // Always shown since 2026-11-28 (so admin staff can be put in
+    // "Operations"); only required when a title is tied to a department.
+    document.getElementById("sd-dept-group").style.display = "";
+    var lbl = document.querySelector('label[for="sd-dept"]');
+    if (lbl) lbl.textContent = needsDept ? "Department" : "Department (optional)";
   }
   updateSdDeptVisibility();
   maskBirthdayInput(document.getElementById("sd-birthday"));
@@ -4817,12 +4826,13 @@
         STAFF_TITLES.map(function (t) { return '<button type="button" class="chip small" data-val="' + escapeHtml(t) + '" aria-pressed="' + (roles.indexOf(t) !== -1 ? "true" : "false") + '">' + escapeHtml(t) + '</button>'; }).join("") +
         '</div>';
       var deptMissing = needsDeptRoles(roles) && !p.department;
-      var deptSelectHtml = needsDeptRoles(roles)
-        ? '<select class="sd-dept-select" data-sd-deptfor="' + p.id + '"' + (deptMissing ? ' style="border-color:#e8a33d;"' : "") + '>' +
+      // Shown for everyone since 2026-11-28 (admin staff can be in
+      // "Operations"); amber only when the title actually needs one.
+      var deptSelectHtml = '<p class="hint" style="margin:6px 0 0;">Department' + (needsDeptRoles(roles) ? "" : " (optional)") + ':</p>' +
+        ('<select class="sd-dept-select" data-sd-deptfor="' + p.id + '" style="margin-top:2px;' + (deptMissing ? ' border-color:#e8a33d;' : "") + '">' +
           '<option value="" disabled' + (p.department ? "" : " selected") + '>No department yet</option>' +
           STAFF_DEPTS.map(function (d) { return '<option' + (p.department === d ? " selected" : "") + '>' + d + '</option>'; }).join("") +
-          "</select>"
-        : "";
+          "</select>");
       // Editable Hire Date (added 2026-09-13, per Haidy — HR needs to be
       // able to go in and fix/enter this properly; she added the current
       // rows quickly and knows some dates need correcting). Same DD/MM/YYYY
@@ -4935,7 +4945,11 @@
         chip.addEventListener("click", function () {
           chip.setAttribute("aria-pressed", chip.getAttribute("aria-pressed") === "true" ? "false" : "true");
           var picked = Array.prototype.slice.call(row.querySelectorAll('.chip[aria-pressed="true"]')).map(function (c) { return c.getAttribute("data-val"); });
-          updateStaffDirectory(id, { roles: picked });
+          var patch = { roles: picked };
+          // Operations titles auto-fill the "Operations" department when it's empty (2026-11-28).
+          var person = state.staffDirectory.find(function (x) { return x.id === id; });
+          if (person && !person.department && picked.some(function (r) { return OPS_TITLES.indexOf(r) !== -1; })) patch.department = "Operations";
+          updateStaffDirectory(id, patch);
         });
       });
     });
