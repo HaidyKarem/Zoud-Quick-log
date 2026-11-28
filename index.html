@@ -749,7 +749,8 @@
   <div class="mgr-tabbar" id="mgr-tabbar">
     <button type="button" class="mgr-tab active" data-mgrtab="mgrgroup-staffperf">Staff Performance <span class="mgr-tab-count">4</span></button>
     <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-sessionsperf">Sessions Performance <span class="mgr-tab-count">1</span></button>
-    <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-leavestaff">Leave Requests <span class="mgr-tab-count">2</span></button>
+    <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-leavestaff">Leave Requests <span class="mgr-tab-count">1</span></button>
+    <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-staffdir">Staff Directory <span class="mgr-tab-count">1</span></button>
     <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-wishes">Wishes &amp; Complaints <span class="mgr-tab-count">2</span></button>
     <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-familyfeedback">Family Feedback <span class="mgr-tab-count">2</span></button>
   </div>
@@ -1118,6 +1119,11 @@
     </div>
   </div>
 
+  </div>
+
+  <!-- Staff Directory got its own tab 2026-11-28 (Haidy) — it was inside
+       the Leave Requests tab. -->
+  <div class="mgr-group" id="mgrgroup-staffdir">
   <!-- STAFF DIRECTORY (manager-access only, added 2026-09-01) — the
        name+email+hire-date list the Leave feature runs on. Add someone
        here when they join; deactivate (don't delete) when they leave, so
@@ -1189,6 +1195,9 @@
       <p class="field-error" id="sd-error">Enter a name, a valid email, a valid hire date (DD/MM/YYYY), and their title.</p>
 
       <p class="section-label">Current staff</p>
+      <div style="position:relative; margin-bottom:8px;">
+        <input type="search" id="sd-search" placeholder="🔍 Search by name, email, title or department" autocomplete="off" style="width:100%;">
+      </div>
       <div id="sd-list"></div>
     </div>
   </div>
@@ -2391,6 +2400,11 @@
   deptOptions(document.getElementById("tr-dept"), true);
   deptOptions(document.getElementById("cpi-dept"), true);
   deptOptions(document.getElementById("sd-dept"), true, STAFF_DEPTS);
+  (function () {
+    var el = document.getElementById("sd-search"), t = null;
+    if (!el) return;
+    el.addEventListener("input", function () { clearTimeout(t); t = setTimeout(renderStaffDirectory, 150); });
+  })();
   // The complaint's subject isn't always a clinical therapist, so this list
   // adds a catch-all for admin/ops staff on top of the normal departments.
   var DEPTS_PLUS_OTHER = DEPTS.concat(["CEO", "Technical Director", "Technical Coordinator", "Accountant", "Office Girl / Boy", "Admin / Operations"]);
@@ -2457,6 +2471,14 @@
       tabBtn.classList.add("active");
       var group = document.getElementById(targetId);
       if (group) group.classList.add("active");
+      // Staff Directory is the only card in its tab, so open it straight away.
+      if (targetId === "mgrgroup-staffdir") {
+        var sd = document.getElementById("action-staffdir");
+        if (sd) {
+          document.querySelectorAll(".action").forEach(function (a) { a.setAttribute("data-open", "false"); });
+          sd.setAttribute("data-open", "true");
+        }
+      }
     });
   });
 
@@ -4774,7 +4796,17 @@
     var activeAll = all.filter(function (p) { return p.active; });
     var bdayMissing = activeAll.filter(function (p) { return !p.birthday; }).length;
     var html = '<p class="hint" style="margin:0 0 8px;">Birthdays filled: ' + (activeAll.length - bdayMissing) + ' of ' + activeAll.length + ' active staff' + (bdayMissing ? ' — empty ones have a dashed orange box.' : ' ✓') + '</p>';
-    all.forEach(function (p) {
+    // Search (added 2026-11-28): filters the list by name, email, title,
+    // department, work setting, employment type, or "inactive". Every word
+    // typed must match somewhere (so "speech senior" works).
+    var sdSearchEl = document.getElementById("sd-search");
+    var sdTerms = (sdSearchEl ? sdSearchEl.value : "").toLowerCase().trim().split(/\s+/).filter(Boolean);
+    var shown = sdTerms.length ? all.filter(function (p) {
+      var hay = [p.name, p.email, (p.roles || []).join(" "), p.department, p.workSetting, p.employmentType, p.active ? "active" : "inactive"].join(" ").toLowerCase();
+      return sdTerms.every(function (t) { return hay.indexOf(t) !== -1; });
+    }) : all;
+    if (sdTerms.length) html += '<p class="hint" style="margin:0 0 8px;">Showing ' + shown.length + ' of ' + all.length + ' staff' + (shown.length ? '' : ' — no match.') + '</p>';
+    shown.forEach(function (p) {
       var roles = p.roles || [];
       // Chip-row (fixed 2026-09-13 — the earlier ctrl/cmd-click multi-select
       // was confusing, especially on touch): same tap-to-toggle chips as the
