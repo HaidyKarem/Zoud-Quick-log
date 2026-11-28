@@ -1750,6 +1750,11 @@
   "use strict";
 
   var DEPTS = ["OT", "Vision", "Academic", "Speech", "Fitness", "Cognitive", "Physiotherapy", "Counseling"];
+  // Staff Directory only (added 2026-11-28): "Operations" is a department a
+  // person can belong to, but it is NOT a clinical department, so it stays out
+  // of DEPTS (which drives observations, spot-checks, coverage, clinical
+  // quality and the "no observation this week" warnings).
+  var STAFF_DEPTS = DEPTS.concat(["Operations"]);
   var HOUR = 3600000, DAY = 86400000;
 
   // ================= AIRTABLE PERSISTENCE LAYER =================
@@ -2385,7 +2390,7 @@
   deptOptions(document.getElementById("dr-dept"), true);
   deptOptions(document.getElementById("tr-dept"), true);
   deptOptions(document.getElementById("cpi-dept"), true);
-  deptOptions(document.getElementById("sd-dept"), true);
+  deptOptions(document.getElementById("sd-dept"), true, STAFF_DEPTS);
   // The complaint's subject isn't always a clinical therapist, so this list
   // adds a catch-all for admin/ops staff on top of the normal departments.
   var DEPTS_PLUS_OTHER = DEPTS.concat(["CEO", "Technical Director", "Technical Coordinator", "Accountant", "Office Girl / Boy", "Admin / Operations"]);
@@ -4783,7 +4788,7 @@
       var deptSelectHtml = needsDeptRoles(roles)
         ? '<select class="sd-dept-select" data-sd-deptfor="' + p.id + '"' + (deptMissing ? ' style="border-color:#e8a33d;"' : "") + '>' +
           '<option value="" disabled' + (p.department ? "" : " selected") + '>No department yet</option>' +
-          DEPTS.map(function (d) { return '<option' + (p.department === d ? " selected" : "") + '>' + d + '</option>'; }).join("") +
+          STAFF_DEPTS.map(function (d) { return '<option' + (p.department === d ? " selected" : "") + '>' + d + '</option>'; }).join("") +
           "</select>"
         : "";
       // Editable Hire Date (added 2026-09-13, per Haidy — HR needs to be
