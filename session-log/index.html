@@ -442,8 +442,11 @@
 
   // ================= saving =================
   function countEntries(entries) {
-    var c = { session: 0, cover: 0, screening: 0, initial: 0, noshow: 0 };
-    Object.keys(entries).forEach(function (i) { var e = entries[i]; if (c[e.type] === undefined) return; c[e.type]++; if (e.status === "noshow") c.noshow++; });
+    // Make-up (unpaid) entries (2026-12-11, change list §5) are counted
+    // separately and NOT in sessions/covers/screenings/I.S — they are free
+    // make-up sessions, excluded from pay automatically.
+    var c = { session: 0, cover: 0, screening: 0, initial: 0, noshow: 0, makeup: 0 };
+    Object.keys(entries).forEach(function (i) { var e = entries[i]; if (e.makeup) { c.makeup++; return; } if (c[e.type] === undefined) return; c[e.type]++; if (e.status === "noshow") c.noshow++; });
     return c;
   }
   function showSaveBanner() { $("save-banner").hidden = Object.keys(failedSaves).length === 0; }
@@ -456,7 +459,7 @@
       var fields = {
         key: key, staffName: rec.staffName, dept: st ? st.dept : "", roles: st ? st.roles.join(", ") : "",
         date: rec.date, month: rec.date.slice(0, 7), entriesJson: JSON.stringify(rec.entries),
-        sessions: c.session, covers: c.cover, screenings: c.screening, initials: c.initial, noShows: c.noshow,
+        sessions: c.session, covers: c.cover, screenings: c.screening, initials: c.initial, noShows: c.noshow, makeups: c.makeup,
         submittedAt: rec.submittedAt || "", updatedAt: now, lastEditedBy: rec.lastEditedBy || rec.staffName
       };
       if (rec.rid) return atUpdate(TABLES.days, rec.rid, fields);
@@ -484,17 +487,17 @@
   // ================= counting =================
   // Every day with entries counts (2026-11-28). pending stays empty, kept for older callers.
   function countMonth(name, month) {
-    var c = { session: 0, cover: 0, screening: 0, initial: 0, noshow: 0, pending: [] };
+    var c = { session: 0, cover: 0, screening: 0, initial: 0, noshow: 0, makeup: 0, pending: [] };
     Object.keys(dayRecs).forEach(function (k) {
       var r = dayRecs[k]; if (r.staffName !== name || r.date.slice(0, 7) !== month) return;
       if (!Object.keys(r.entries).length) return;
       var d = countEntries(r.entries);
-      ["session", "cover", "screening", "initial", "noshow"].forEach(function (t) { c[t] += d[t]; });
+      ["session", "cover", "screening", "initial", "noshow", "makeup"].forEach(function (t) { c[t] += d[t]; });
     });
     return c;
   }
   function countLine(c, senior) {
-    var n = c.session + c.cover; return n + (n === 1 ? " session" : " sessions") + (c.cover ? " (" + c.cover + " cover)" : "") + (senior ? " · " + c.screening + " screening · " + c.initial + " I.S" : "") + (c.noshow ? " · incl. " + c.noshow + " no-show" : "");
+    var n = c.session + c.cover; return n + (n === 1 ? " session" : " sessions") + (c.cover ? " (" + c.cover + " cover)" : "") + (senior ? " · " + c.screening + " screening · " + c.initial + " I.S" : "") + (c.noshow ? " · incl. " + c.noshow + " no-show" : "") + (c.makeup ? " · + " + c.makeup + " make-up (unpaid)" : "");
   }
 
   // ================= personal codes =================
@@ -673,7 +676,8 @@
     var inner = e
       ? '<span class="child">' + esc(e.child) + '</span><span class="pill t-' + esc(e.type) + '">' + (TYPES[e.type] || esc(e.type)) + "</span>" +
         (e.type === "cover" && e.coverFor ? '<span class="hint">for ' + esc(e.coverFor) + "</span>" : "") +
-        (e.status === "noshow" ? '<span class="pill noshow">No-show</span>' : "")
+        (e.status === "noshow" ? '<span class="pill noshow">No-show</span>' : "") +
+        (e.makeup ? '<span class="pill noshow">Make-up (unpaid)</span>' : "")
       : (editable ? "+ Log this time" : "—");
     return '<button class="slot' + (e ? "" : " empty") + (active ? " active" : "") + '" data-slot="' + i + '"' + (editable ? "" : " disabled") + '><span class="time' + (e && e.time ? " custom" : "") + '">' + slotLabel(i, e) + '</span><span class="what">' + inner + "</span></button>";
   }
@@ -697,6 +701,7 @@
     if (d.type === "cover") h += '<div><label for="ed-cover">Covering for</label><select id="ed-cover"><option value="">Choose the absent therapist</option>' +
       STAFF_ALL.filter(function (s) { return s.name !== cur.staff; }).map(function (s) { return '<option value="' + esc(s.name) + '"' + (s.name === d.coverFor ? " selected" : "") + ">" + esc(s.name) + "</option>"; }).join("") + "</select></div>";
     h += '<div><span class="lbl">Attendance</span>' + chips("status", [["done", "Attended"], ["noshow", "No-show (same-day cancel or absent)"]], d.status) + "</div>";
+    h += '<div><span class="lbl">Paid?</span>' + chips("makeup", [["", "Normal (paid)"], ["1", "Make-up — free, not paid"]], d.makeup ? "1" : "") + "</div>";
     if (cur.error) h += '<p class="err">' + esc(cur.error) + "</p>";
     h += '<div class="rowbtns"><button class="btn" id="ed-save">Save</button><button class="btn secondary" id="ed-cancel">Cancel</button>' + (existing ? '<button class="btn danger" id="ed-remove">Remove</button>' : "") + "</div></div>";
     return h;
@@ -708,7 +713,7 @@
         if (cur.editing === i) { cur.editing = null; renderTherapist(); return; }
         var e = dayEntries()[i];
         cur.editing = i; cur.error = ""; cur.review = false;
-        cur.draft = e ? { child: e.child || "", type: e.type, status: e.status || "done", coverFor: e.coverFor || "", time: e.time || "" } : { child: "", type: "session", status: "done", coverFor: "", time: "" };
+        cur.draft = e ? { child: e.child || "", type: e.type, status: e.status || "done", coverFor: e.coverFor || "", time: e.time || "", makeup: e.makeup ? "1" : "" } : { child: "", type: "session", status: "done", coverFor: "", time: "", makeup: "" };
         renderTherapist();
       });
     });
@@ -741,6 +746,7 @@
       var e = { type: d.type, child: d.child, status: d.status };
       if (d.time && toMin(d.time) !== stdStart(cur.editing)) e.time = d.time;
       if (d.type === "cover") e.coverFor = d.coverFor;
+      if (d.makeup) e.makeup = true;
       setEntry(cur.editing, e);
     });
   }
@@ -901,7 +907,7 @@
     $("ad-rows").innerHTML = rows.map(function (r, idx) {
       ["s", "sc", "is"].forEach(function (k) { tot[k] += r.L[k]; });
       return '<tr><td><div class="sname">' + esc(r.st.name) + '</div><div class="ssub">' + esc(r.st.roles.join(", ")) + (r.st.dept ? " · " + esc(r.st.dept) : "") + (r.st.mixedPay ? " · Fixed + per session" : "") + '</div><button class="btn secondary small" style="margin-top:6px" data-open="' + idx + '">Open days</button> <button class="btn secondary small" style="margin-top:6px" data-reset="' + idx + '">Reset code</button></td>' +
-        '<td><span class="total">' + r.L.s + '</span><div class="ssub">' + r.c.cover + " cover · " + r.c.noshow + ' no-show</div></td><td class="total">' + (r.senior ? r.L.sc : "–") + '</td><td class="total">' + (r.senior ? r.L.is : "–") + "</td><td>" + r.days + (r.c.pending.length ? '<div class="ssub">' + r.c.pending.length + " not submitted</div>" : "") + "</td></tr>";
+        '<td><span class="total">' + r.L.s + '</span><div class="ssub">' + r.c.cover + " cover · " + r.c.noshow + ' no-show' + (r.c.makeup ? ' · <b>' + r.c.makeup + ' make-up (unpaid, not included)</b>' : '') + '</div></td><td class="total">' + (r.senior ? r.L.sc : "–") + '</td><td class="total">' + (r.senior ? r.L.is : "–") + "</td><td>" + r.days + (r.c.pending.length ? '<div class="ssub">' + r.c.pending.length + " not submitted</div>" : "") + "</td></tr>";
     }).join("") || '<tr><td colspan="5">No specialists in the Staff Directory yet.</td></tr>';
     $("ad-totals").innerHTML = [["Total sessions", "s"], ["Total screenings", "sc"], ["Total I.S", "is"]]
       .map(function (t) { return '<div class="tot"><div class="n">' + tot[t[1]] + '</div><div class="k">' + t[0] + "</div></div>"; }).join("");
@@ -953,8 +959,8 @@
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   $("ad-csv").addEventListener("click", function () {
-    var out = [["Specialist", "Title", "Department", "Pay", "Total sessions", "of which cover", "of which no-show", "Screenings", "I.S", "Days logged"]];
-    odRows().forEach(function (r) { out.push([r.st.name, r.st.roles.join(", "), r.st.dept, r.st.mixedPay ? "Fixed + per session" : "Per session", r.L.s, r.c.cover, r.c.noshow, r.senior ? r.L.sc : "", r.senior ? r.L.is : "", r.days]); });
+    var out = [["Specialist", "Title", "Department", "Pay", "Total sessions", "of which cover", "of which no-show", "Screenings", "I.S", "Days logged", "Make-up (unpaid, not included)"]];
+    odRows().forEach(function (r) { out.push([r.st.name, r.st.roles.join(", "), r.st.dept, r.st.mixedPay ? "Fixed + per session" : "Per session", r.L.s, r.c.cover, r.c.noshow, r.senior ? r.L.sc : "", r.senior ? r.L.is : "", r.days, r.c.makeup || 0]); });
     downloadCsv("Zoud-Session-Log-" + adMonth + ".csv", out);
   });
   $("ad-csv-detail").addEventListener("click", function () {
@@ -964,7 +970,7 @@
       var st = staffObj(rec.staffName);
       Object.keys(rec.entries).sort(function (a, b) { return a - b; }).forEach(function (i) {
         var e = rec.entries[i];
-        out.push([rec.date, DOW[fromIso(rec.date).getDay()], slotLabel(+i, e), rec.staffName, st ? st.dept : "", TYPES[e.type] || e.type, e.child, e.status === "noshow" ? "No-show" : "Attended", e.coverFor || "", fmtCairoStamp(rec.updatedAt || rec.submittedAt), rec.lastEditedBy || ""]);
+        out.push([rec.date, DOW[fromIso(rec.date).getDay()], slotLabel(+i, e), rec.staffName, st ? st.dept : "", (TYPES[e.type] || e.type) + (e.makeup ? " — MAKE-UP (unpaid)" : ""), e.child, e.status === "noshow" ? "No-show" : "Attended", e.coverFor || "", fmtCairoStamp(rec.updatedAt || rec.submittedAt), rec.lastEditedBy || ""]);
       });
     });
     downloadCsv("Zoud-Session-Log-" + adMonth + "-all-sessions.csv", out);
