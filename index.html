@@ -747,11 +747,10 @@
        Leave Request (submit) and Staff Complaint (submit) likewise stay
        open to everyone, untouched by this. -->
   <div class="mgr-tabbar" id="mgr-tabbar">
-    <button type="button" class="mgr-tab active" data-mgrtab="mgrgroup-staffperf">Staff Performance <span class="mgr-tab-count">4</span></button>
+    <button type="button" class="mgr-tab active" data-mgrtab="mgrgroup-staffperf">Staff Performance <span class="mgr-tab-count">3</span></button>
     <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-sessionsperf">Sessions Performance <span class="mgr-tab-count">1</span></button>
-    <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-leavestaff">Leave Requests <span class="mgr-tab-count">1</span></button>
-    <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-staffdir">Staff Directory <span class="mgr-tab-count">1</span></button>
-    <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-wishes">Wishes &amp; Complaints <span class="mgr-tab-count">2</span></button>
+    <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-hr">HR <span class="mgr-tab-count">5</span></button>
+    <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-wishes">Wishes <span class="mgr-tab-count">1</span></button>
     <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-familyfeedback">Family Feedback <span class="mgr-tab-count">2</span></button>
   </div>
   </div>
@@ -832,59 +831,6 @@
   </div>
   <p class="submit-confirm" id="esc-confirm" style="display:none;">Logged ✓</p>
 
-  <!-- CONDUCT & POLICY INCIDENTS — added 2026-09-12, per Haidy. Feeds the
-       Technical Director's two Zero-Tolerance Gate KPI rows (Professional
-       Conduct, Data Confidentiality). Manager Access only — same
-       confidentiality level as Staff Complaints. A record here is logged
-       only once already confirmed: there is no separate under-review/
-       confirmed status field (unlike Staff Complaints) — Haidy's call, since
-       this card is only ever used for cases that are already established,
-       not open investigations (those still go through Staff Complaint). -->
-  <div class="action" id="action-conductpolicy" data-open="false">
-    <button class="action-head" data-toggle="action-conductpolicy">
-      <span class="action-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.29 3.86l-8.18 14.14A2 2 0 0 0 3.82 21h16.36a2 2 0 0 0 1.71-3l-8.18-14.14a2 2 0 0 0-3.42 0z"></path></svg>
-      </span>
-      <span class="action-text">
-        <div class="action-title">Conduct &amp; Policy Incidents</div>
-        <div class="action-sub">Confirmed incidents only — feeds the TD's Zero-Tolerance Gate</div>
-      </span>
-      <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
-    </button>
-    <div class="action-body">
-      <p class="hint" style="margin-top:0;">Log a confirmed incident only — not an open investigation. For anything still under review, use Staff Complaint instead.</p>
-
-      <label>Type</label>
-      <div class="chip-row" id="cpi-type">
-        <button type="button" class="chip" data-val="Professional Conduct">Professional Conduct</button>
-        <button type="button" class="chip" data-val="Data Confidentiality">Data Confidentiality</button>
-      </div>
-
-      <label for="cpi-date">Date</label>
-      <div class="date-field">
-        <input type="text" id="cpi-date" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off">
-        <button type="button" class="date-pick-btn" id="cpi-date-pick" aria-label="Open calendar">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
-        </button>
-        <input type="date" id="cpi-date-native" tabindex="-1" aria-hidden="true">
-      </div>
-
-      <label for="cpi-against">Against</label>
-      <select id="cpi-against"></select>
-
-      <label for="cpi-dept">Department (optional)</label>
-      <select id="cpi-dept"></select>
-
-      <label for="cpi-description">Description</label>
-      <textarea id="cpi-description" rows="3" placeholder="What happened"></textarea>
-
-      <button class="btn" id="cpi-submit">Log Incident</button>
-      <p class="field-error" id="cpi-error" style="display:none;"></p>
-
-      <div id="cpi-list"></div>
-    </div>
-  </div>
-  <p class="submit-confirm" id="cpi-confirm" style="display:none;">Logged ✓</p>
 
   <!-- DELAYED REPORTS FOLLOW-UP -->
   <div class="action" id="action-delayedreports" data-open="false">
@@ -1089,7 +1035,44 @@
   <p class="submit-confirm" id="sc-confirm" style="display:none;">Spot-check logged ✓</p>
   </div>
 
-  <div class="mgr-group" id="mgrgroup-leavestaff">
+  <div class="mgr-group" id="mgrgroup-hr">
+  <!-- ===== HR TAB (added 2026-12-11, Haidy's Work Policy / Penalties
+       Regulation change list §1) — one tab for HR (Maha): Monthly close ·
+       Leave requests (HR = Stage 2) · Staff Directory · Complaints inbox ·
+       Conduct & Policy. Inside Manager Access for now (Haidy 2026-12-11:
+       no separate HR code at first, so she can follow along with HR).
+       A Settings row `hrCodeHash` exists, empty, for when a separate HR
+       code is wanted later. This tab shows numbers and staff records only:
+       no child names, no family survey comments. ===== -->
+  <div class="action" id="action-monthclose" data-open="false">
+    <button class="action-head" data-toggle="action-monthclose">
+      <span class="action-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path><path d="M9 16l2 2 4-4"></path></svg>
+      </span>
+      <span class="action-text">
+        <div class="action-title">Monthly close</div>
+        <div class="action-sub">HR closes the month → Technical Director confirms → KPI report can run</div>
+      </span>
+      <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+    <div class="action-body">
+      <p class="hint" style="margin-top:0;">The monthly KPI report is not produced until this month is <strong>Confirmed by TD</strong>. It is due to the Operations Director by the 3rd for salaries.</p>
+      <label for="mc-month">Month</label>
+      <select id="mc-month"></select>
+      <div id="mc-status" style="margin:8px 0;"></div>
+      <p class="section-label">Delays this month — working days late</p>
+      <p class="hint" style="margin-top:0;">Working days are Sunday–Thursday (public holidays from Settings → <code>publicHolidays</code> are skipped). An item still open at close keeps the days reached at the close and carries into next month. Tick "Caused by someone else" when the delay was not this person's (HOD review, admin, the family) — it then does not count against them.</p>
+      <div id="mc-delays"></div>
+      <p class="field-error" id="mc-error" style="display:none;"></p>
+      <div class="esc-actions" style="margin-top:10px; flex-wrap:wrap; gap:6px;">
+        <button class="btn" id="mc-ready">Mark Ready for TD final confirmation</button>
+        <button class="btn secondary" id="mc-confirm">Confirm (Technical Director)</button>
+        <button class="btn small danger" id="mc-reopen">Reopen month</button>
+      </div>
+      <p class="submit-confirm" id="mc-confirm-msg" style="display:none;">Saved ✓</p>
+    </div>
+  </div>
+
   <!-- LEAVE REQUESTS (manager-access only, added 2026-09-01) — approve or
        reject pending leave requests, and see every active staff member's
        remaining balance at a glance, so "how many days do I have left"
@@ -1110,7 +1093,7 @@
       <div id="leave-pending-list"></div>
       <p class="empty-note" id="leave-pending-empty">No leave requests waiting on Stage 1 right now.</p>
 
-      <p class="section-label">Stage 2 — awaiting Operations Director approval</p>
+      <p class="section-label">Stage 2 — awaiting HR approval</p>
       <div id="leave-stage2-list"></div>
       <p class="empty-note" id="leave-stage2-empty">No leave requests waiting on Stage 2 right now.</p>
 
@@ -1119,11 +1102,7 @@
     </div>
   </div>
 
-  </div>
 
-  <!-- Staff Directory got its own tab 2026-11-28 (Haidy) — it was inside
-       the Leave Requests tab. -->
-  <div class="mgr-group" id="mgrgroup-staffdir">
   <!-- STAFF DIRECTORY (manager-access only, added 2026-09-01) — the
        name+email+hire-date list the Leave feature runs on. Add someone
        here when they join; deactivate (don't delete) when they leave, so
@@ -1201,6 +1180,97 @@
       <div id="sd-list"></div>
     </div>
   </div>
+  
+  <div class="action" id="action-managecomplaints" data-open="false">
+    <button class="action-head" data-toggle="action-managecomplaints">
+      <span class="action-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-15a2 2 0 0 1 2-2h8l6 6v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"></path><path d="M14 4v5h5"></path><path d="M9 15h6M9 11h3"></path></svg>
+      </span>
+      <span class="action-text">
+        <div class="action-title">Complaints inbox</div>
+        <div class="action-sub">Every complaint goes to HR · investigate, confirm, decide · camera review</div>
+      </span>
+      <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+    <div class="action-body">
+      <p class="hint" style="margin-top:0;">Only visible with manager access. Update status as each one is looked into. A "repeat name" flag appears when the same spelling shows up 3+ times in 60 days — it only catches exact matches, not the same person typed differently or in another language, so it's a hint to look closer, not a full count.</p>
+      <div id="cx-queue-list"></div>
+    </div>
+  </div>
+
+  <!-- CONDUCT & POLICY — rebuilt 2026-12-11 (change list §8 / §8b). Managers
+       record, HR confirms. Recording roles: Technical Director, CEO,
+       Operations Director, Daycare Program Manager, HR. Every record starts
+       "Under HR review" (an HR-recorded one too, until HR confirms it with a
+       case ID); only "Confirmed" counts anywhere. The violation is picked
+       from the ViolationsCatalogue table and stored as its code. -->
+  <div class="action" id="action-conductpolicy" data-open="false">
+    <button class="action-head" data-toggle="action-conductpolicy">
+      <span class="action-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.29 3.86l-8.18 14.14A2 2 0 0 0 3.82 21h16.36a2 2 0 0 0 1.71-3l-8.18-14.14a2 2 0 0 0-3.42 0z"></path></svg>
+      </span>
+      <span class="action-text">
+        <div class="action-title">Conduct &amp; Policy</div>
+        <div class="action-sub">Record a violation seen outside a session · HR review queue</div>
+      </span>
+      <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+    <div class="action-body">
+      <div class="lang-switch" data-langswitch="1"></div>
+      <p class="hint" style="margin-top:0;">Record it once, here. HR reviews every record and is the only one who sets <strong>Confirmed</strong> or <strong>Not confirmed</strong>, with the case ID. Nothing counts (6-month counter, KPI, penalties) until it is Confirmed. The staff member is told only when HR opens the case.</p>
+
+      <label for="cpi-role">Recorded by (your role)</label>
+      <select id="cpi-role">
+        <option value="" disabled selected>Choose your role</option>
+        <option>Technical Director</option>
+        <option>CEO</option>
+        <option>Operations Director</option>
+        <option>Daycare Program Manager</option>
+        <option>HR</option>
+      </select>
+
+      <label for="cpi-against">Staff member</label>
+      <select id="cpi-against"></select>
+
+      <label for="cpi-date">Date</label>
+      <div class="date-field">
+        <input type="text" id="cpi-date" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off">
+        <button type="button" class="date-pick-btn" id="cpi-date-pick" aria-label="Open calendar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+        </button>
+        <input type="date" id="cpi-date-native" tabindex="-1" aria-hidden="true">
+      </div>
+
+      <label for="cpi-violation">Violation</label>
+      <select id="cpi-violation"></select>
+      <div id="cpi-viol-info" class="hint"></div>
+
+      <div id="cpi-risk-wrap" style="display:none;">
+        <label>Child safety</label>
+        <div class="chip-row" id="cpi-risk">
+          <button type="button" class="chip" data-val="none">No real risk</button>
+          <button type="button" class="chip" data-val="real risk">Real risk to the child (→ Level C)</button>
+          <button type="button" class="chip" data-val="harmed">Child was harmed (→ Level D)</button>
+        </div>
+      </div>
+
+      <label for="cpi-dept">Department (optional)</label>
+      <select id="cpi-dept"></select>
+
+      <label for="cpi-description">Explanation</label>
+      <textarea id="cpi-description" dir="auto" rows="3" placeholder="What you saw — where, when, who else was there"></textarea>
+
+      <button class="btn" id="cpi-submit">Record</button>
+      <p class="field-error" id="cpi-error" style="display:none;"></p>
+      <p class="submit-confirm" id="cpi-confirm" style="display:none;">Recorded ✓ — HR has been asked to review it.</p>
+
+      <p class="section-label">HR review queue</p>
+      <div id="cpi-queue"></div>
+      <p class="section-label">Decided</p>
+      <div id="cpi-list"></div>
+    </div>
+  </div>
+
   </div>
 
   <div class="mgr-group" id="mgrgroup-wishes">
@@ -1228,22 +1298,6 @@
     </div>
   </div>
 
-  <div class="action" id="action-managecomplaints" data-open="false">
-    <button class="action-head" data-toggle="action-managecomplaints">
-      <span class="action-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-15a2 2 0 0 1 2-2h8l6 6v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"></path><path d="M14 4v5h5"></path><path d="M9 15h6M9 11h3"></path></svg>
-      </span>
-      <span class="action-text">
-        <div class="action-title">Staff Complaints (confidential)</div>
-        <div class="action-sub">Update status, resolution notes, camera review</div>
-      </span>
-      <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
-    </button>
-    <div class="action-body">
-      <p class="hint" style="margin-top:0;">Only visible with manager access. Update status as each one is looked into. A "repeat name" flag appears when the same spelling shows up 3+ times in 60 days — it only catches exact matches, not the same person typed differently or in another language, so it's a hint to look closer, not a full count.</p>
-      <div id="cx-queue-list"></div>
-    </div>
-  </div>
   </div>
 
   <div class="mgr-group" id="mgrgroup-familyfeedback">
@@ -1403,6 +1457,11 @@
       <label>Behavioral Compliance</label>
       <p class="hint" style="margin-top:0;">Optional — only tap an item if it was actually violated. Leave all untapped if everything was fine.</p>
       <div id="ob-behavior" class="attendee-flags"></div>
+      <p class="hint" style="margin:4px 0 0;">The letter on each item is its level in the Penalties Regulation (A = minor … D = most serious).</p>
+      <div class="wish-anon-row" style="margin-top:8px;">
+        <input type="checkbox" id="ob-needs-hr">
+        <label for="ob-needs-hr">Needs HR case (optional) — tick if this should go to HR now, whatever the item</label>
+      </div>
 
       <label>Training needed?</label>
       <div class="chip-row" id="ob-training">
@@ -1525,7 +1584,7 @@
 
       <div class="wish-anon-row" style="margin-top:16px;">
         <input type="checkbox" id="leave-coverage-confirmed">
-        <label for="leave-coverage-confirmed">I have arranged Session Coverage with the responsible person and the Admin team, and informed the parents, for any children's sessions during this leave period (if applicable)</label>
+        <label for="leave-coverage-confirmed">I informed my HOD</label>
       </div>
 
       <button class="btn" id="leave-submit">Submit Leave Request</button>
@@ -1586,6 +1645,11 @@
         <button type="button" class="chip" data-val="other">Other</button>
       </div>
 
+      <label for="cx-violation">Which rule? (optional)</label>
+      <div class="lang-switch" data-langswitch="1"></div>
+      <p class="hint" style="margin-top:0;">You don't need to know the regulation — pick "Not sure" and HR will decide during the investigation.</p>
+      <select id="cx-violation"></select>
+
       <label>Severity</label>
       <div class="chip-row" id="cx-severity">
         <button type="button" class="chip" data-val="low">Low</button>
@@ -1601,6 +1665,99 @@
     </div>
   </div>
   <p class="submit-confirm" id="cx-confirm" style="display:none;">Complaint submitted confidentially ✓</p>
+
+  <!-- CHILD INCIDENT (added 2026-12-11, change list §6) — open to all staff,
+       no code. Injuries must be reported immediately; an email goes to the
+       Technical Director + DSL (scheduled task "Zoud Quick Log — Child
+       Incident Alerts"). Not shown in the HR tab. -->
+  <div class="action" id="action-childincident" data-open="false">
+    <button class="action-head" data-toggle="action-childincident">
+      <span class="action-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 4v6c0 5-3.8 9.3-9 10-5.2-.7-9-5-9-10V6z"></path><path d="M12 8v5"></path><path d="M12 16h.01"></path></svg>
+      </span>
+      <span class="action-text">
+        <div class="action-title">Child Incident / Injury</div>
+        <div class="action-sub">Report immediately — goes straight to the Technical Director and the DSL</div>
+      </span>
+      <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+    <div class="action-body">
+      <p class="notice-purple">Report any injury the same moment you can. First make the child safe and inform your HOD. Your name ("Logging as" at the top) is saved with the report.</p>
+      <label for="ci-child">Child</label>
+      <input type="text" dir="auto" id="ci-child" list="child-names-list" placeholder="Child's name">
+      <label for="ci-dept">Department</label>
+      <select id="ci-dept"></select>
+      <label for="ci-date">Date</label>
+      <div class="date-field">
+        <input type="text" id="ci-date" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off">
+        <button type="button" class="date-pick-btn" id="ci-date-pick" aria-label="Open calendar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+        </button>
+        <input type="date" id="ci-date-native" tabindex="-1" aria-hidden="true">
+      </div>
+      <label for="ci-time">Time</label>
+      <input type="time" id="ci-time">
+      <label>Type of injury</label>
+      <div class="chip-row" id="ci-type">
+        <button type="button" class="chip" data-val="Fall">Fall</button>
+        <button type="button" class="chip" data-val="Bump / bruise">Bump / bruise</button>
+        <button type="button" class="chip" data-val="Cut / scratch">Cut / scratch</button>
+        <button type="button" class="chip" data-val="Bite">Bite</button>
+        <button type="button" class="chip" data-val="Pinched finger">Pinched finger</button>
+        <button type="button" class="chip" data-val="Other">Other</button>
+      </div>
+      <input type="text" dir="auto" id="ci-type-other" placeholder="Describe the injury (body part, how bad)" style="margin-top:6px;">
+      <label for="ci-how">How did it happen?</label>
+      <textarea dir="auto" id="ci-how" rows="3" placeholder="Where, what the child was doing, what happened"></textarea>
+      <label for="ci-present">Who was present?</label>
+      <input type="text" dir="auto" id="ci-present" list="names-list" placeholder="Names, comma separated">
+      <label>Who has been informed?</label>
+      <div class="chip-row" id="ci-informed">
+        <button type="button" class="chip" data-val="HOD" aria-pressed="false">HOD</button>
+        <button type="button" class="chip" data-val="Parents" aria-pressed="false">Parents</button>
+        <button type="button" class="chip" data-val="DSL" aria-pressed="false">DSL</button>
+      </div>
+      <label for="ci-action">Action taken</label>
+      <textarea dir="auto" id="ci-action" rows="2" placeholder="First aid, ice, rest, called parents, doctor..."></textarea>
+      <button class="btn" id="ci-submit">Send incident report</button>
+      <p class="field-error" id="ci-error" style="display:none;"></p>
+    </div>
+  </div>
+  <p class="submit-confirm" id="ci-confirm" style="display:none;">Reported ✓ — the Technical Director and DSL are being emailed now.</p>
+
+  <!-- MEETING RULES (added 2026-12-11, change list §12) — visible to all
+       staff, no code. Mirrors the Work Policy / Penalties Regulation. -->
+  <div class="action" id="action-meetingrules" data-open="false">
+    <button class="action-head" data-toggle="action-meetingrules">
+      <span class="action-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"></rect><path d="M22 8l-6 4 6 4z"></path></svg>
+      </span>
+      <span class="action-text">
+        <div class="action-title">Meeting rules</div>
+        <div class="action-sub">What counts in a meeting, and how excuses work</div>
+      </span>
+      <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+    <div class="action-body">
+      <ul style="margin:0; padding-inline-start:18px; line-height:1.6;">
+        <li>Meetings are logged <strong>by exception only</strong> — nothing is recorded if you are on time, on camera and engaged.</li>
+        <li>Late up to 10 minutes and late more than 10 minutes are recorded separately.</li>
+        <li><strong>Camera off</strong> means off for more than 5 minutes without permission from the meeting lead.</li>
+        <li><strong>Absent</strong> counts only when there was no notice and no replacement.</li>
+        <li><strong>Excuses:</strong> an excuse sent to the meeting lead <em>before</em> the meeting starts is accepted up to <strong>2 times a month</strong>. From the 3rd excuse in the same month it counts as a normal entry.</li>
+        <li>Meeting entries follow the same Penalties Regulation ladder as every other violation (counted over 6 months).</li>
+      </ul>
+      <div dir="rtl" style="margin-top:10px; line-height:1.7;">
+        <ul style="margin:0; padding-inline-start:18px;">
+          <li>الاجتماعات بتتسجل <strong>بالاستثناء بس</strong> — لو حضرت في ميعادك والكاميرا مفتوحة ومشارك، مفيش حاجة بتتسجل.</li>
+          <li>التأخير لحد ١٠ دقايق والتأخير أكتر من ١٠ دقايق بيتسجلوا كل واحد لوحده.</li>
+          <li><strong>الكاميرا مقفولة</strong> يعني أكتر من ٥ دقايق من غير إذن مدير الاجتماع.</li>
+          <li><strong>الغياب</strong> بيتحسب بس لو مفيش إخطار ومفيش بديل.</li>
+          <li><strong>الأعذار:</strong> العذر اللي بيتبعت لمدير الاجتماع <em>قبل</em> ما الاجتماع يبدأ بيتقبل لحد <strong>مرتين في الشهر</strong>. من تالت عذر في نفس الشهر بيتحسب عادي.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
 
   <!-- RECOGNITION — moved out of Manager Access into #team-only-cards
        (added 2026-09-04, reversing the original "manager-access only"
@@ -2096,7 +2253,8 @@
         // render function, but the same silent-drop bug would otherwise
         // repeat the moment something reads it).
         firstApprovedByName: f.firstApprovedByName || "", firstApprovedAt: f.firstApprovedAt || "",
-        rejectionReason: f.rejectionReason || ""
+        rejectionReason: f.rejectionReason || "",
+        returnedToHodAt: f.returnedToHodAt || "", returnedNote: f.returnedNote || "", hodNotifiedAt: f.hodNotifiedAt || ""
       });
     }
     if (key === "delayedReports") {
@@ -2249,6 +2407,11 @@
 
     function loadSettings() {
       return atListAll(TABLES.settings).then(function (records) {
+        // Generic key -> {rid, value} map (2026-12-11) for the Penalties
+        // Regulation settings: regulationGoLiveDate, publicHolidays,
+        // kpiMonthStatus|YYYY-MM, kpiMonthLog|YYYY-MM.
+        state.settingsRows = {};
+        records.forEach(function (r) { if (r.fields && r.fields.key) state.settingsRows[r.fields.key] = { rid: r.id, value: r.fields.value || "" }; });
         var row = records.filter(function (r) { return r.fields && r.fields.key === "codeHash"; })[0];
         if (row) {
           state.codeHash = row.fields.value || DEFAULT_CODE_HASH;
@@ -2717,92 +2880,6 @@
     }).catch(handleSaveFailure);
   });
 
-  // ================= CONDUCT & POLICY INCIDENTS =================
-  // Added 2026-09-12, per Haidy. Feeds the TD's two Zero-Tolerance Gate KPI
-  // rows (Professional Conduct / Data Confidentiality) in RoleKPIScores. A
-  // record here is logged only once already confirmed — there is no
-  // separate under-review/confirmed status field, unlike Staff Complaints,
-  // per Haidy's explicit call ("مش هيتم التسجيل الا للحالات المؤكدة اصلا").
-  var cpiType = null;
-  wireCovChips("cpi-type", function (v) { cpiType = v; });
-
-  // "Against" — a real Airtable link to StaffDirectory (same pattern as
-  // delayedReports.personResponsible / trainingLog.trainer): the select's
-  // option value is the StaffDirectory record id, so a rename in Staff
-  // Directory is reflected automatically everywhere this renders.
-  function refreshCpiAgainstOptions() {
-    var sel = document.getElementById("cpi-against");
-    if (!sel) return;
-    var current = sel.value;
-    var active = state.staffDirectory.filter(function (p) { return p.active; })
-      .sort(function (a, b) { return a.name.localeCompare(b.name); });
-    sel.innerHTML = '<option value="" disabled selected>Choose who it\'s against</option>' +
-      active.map(function (p) { return '<option value="' + escapeHtml(p._rid) + '">' + escapeHtml(p.name) + '</option>'; }).join("");
-    if (current && active.some(function (p) { return p._rid === current; })) sel.value = current;
-  }
-
-  var cpiConfirm = makeSubmitConfirm("cpi-confirm");
-  document.getElementById("cpi-submit").addEventListener("click", function () {
-    cpiConfirm.hide();
-    var cpiDateInput = document.getElementById("cpi-date");
-    var date = parseDMY(cpiDateInput.value);
-    var againstSelect = document.getElementById("cpi-against");
-    var against = againstSelect.value;
-    var deptSelect = document.getElementById("cpi-dept");
-    var dept = deptSelect.value;
-    var descInput = document.getElementById("cpi-description");
-    var description = descInput.value.trim();
-    var err = document.getElementById("cpi-error");
-    if (!whoInput.value.trim()) { err.textContent = 'Enter your name in "Logging as" at the top before saving.'; err.style.display = "block"; return; }
-    if (!cpiType) { err.textContent = "Choose the type — Professional Conduct or Data Confidentiality."; err.style.display = "block"; return; }
-    if (!date) { err.textContent = "Enter a valid date (DD/MM/YYYY)."; err.style.display = "block"; return; }
-    if (!against) { err.textContent = "Choose who this is against."; err.style.display = "block"; return; }
-    if (!description) { err.textContent = "Enter a description of what happened."; err.style.display = "block"; return; }
-    err.style.display = "none";
-    var entry = {
-      id: "cpi" + Date.now(),
-      date: date, type: cpiType, against: against, dept: dept, description: description,
-      loggedByName: whoInput.value.trim(),
-      loggedAt: new Date().toISOString()
-    };
-    var fields = compact({
-      id: entry.id, date: entry.date, type: entry.type, against: [entry.against], dept: entry.dept,
-      description: entry.description, loggedByName: entry.loggedByName, loggedAt: entry.loggedAt
-    });
-    atCreate(TABLES.conductIncidents, fields).then(function (rec) {
-      entry._rid = rec.id;
-      state.conductIncidents.unshift(entry);
-      cpiType = null;
-      document.querySelectorAll("#cpi-type .chip").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
-      cpiDateInput.value = formatDateDMY(new Date());
-      againstSelect.value = "";
-      deptSelect.value = "";
-      descInput.value = "";
-      render();
-      cpiConfirm.show();
-    }).catch(handleSaveFailure);
-  });
-
-  function renderConductIncidents() {
-    var wrap = document.getElementById("cpi-list");
-    if (!wrap) return;
-    var items = state.conductIncidents.slice(0, 10);
-    if (!items.length) { wrap.innerHTML = ""; return; }
-    var html = "";
-    items.forEach(function (e) {
-      html += '<div class="esc-item">' +
-        '<div class="esc-info"><div class="esc-dept">' + escapeHtml(e.type) + ' — ' + escapeHtml(personNameByRid(e.against) || "?") + (e.dept ? ' (' + e.dept + ')' : '') + '</div>' +
-        '<div class="esc-meta">' + (e.date ? isoToDMY(e.date) + ' · ' : '') + relTime(e.loggedAt) + '</div></div>' +
-        '<div class="esc-actions">' +
-        '<button class="btn small danger" data-delete-cpi="' + e.id + '"></button>' +
-        '</div></div>';
-    });
-    wrap.innerHTML = html;
-    wrap.querySelectorAll("[data-delete-cpi]").forEach(function (b) {
-      armConfirm(b, "Delete", "Confirm Delete", function () { deleteEntry("conductIncident", b.getAttribute("data-delete-cpi")); });
-    });
-  }
-
   // ================= DELAYED REPORTS FOLLOW-UP =================
   // Added 2026-09-02 per Haidy. Separate table (TABLES.delayedReports),
   // completely isolated from the SCR Timeline sheet and its Sunday email —
@@ -3163,6 +3240,19 @@
 
   // ================= MEETING =================
   var pendingAttendees = [];
+  function mtMonthKey() {
+    var d = parseDMY((document.getElementById("mt-date") || {}).value || "");
+    return (d || isoDate(new Date())).slice(0, 7);
+  }
+  // Excuses already used by this person in saved meetings of month ym.
+  function meetingExcusesUsed(name, ym) {
+    var k = normalizeName(name), n = 0;
+    state.meetings.forEach(function (m) {
+      if (!m.date || m.date.slice(0, 7) !== ym) return;
+      (m.entries || []).forEach(function (a) { if (a.excused && normalizeName(a.name) === k) n++; });
+    });
+    return n;
+  }
   // Labels clarified 2026-08-28 (same reasoning as the Observation behavior
   // chips) — a flag chip should name the issue being flagged, not a neutral
   // topic word that leaves it ambiguous whether tapping means "this was fine"
@@ -3179,7 +3269,7 @@
     { key: "absent", label: "Absent" },
     { key: "lateShort", label: "Late 5–10 min" },
     { key: "lateOver10", label: "Late > 10 min" },
-    { key: "cameraOff", label: "Camera off" },
+    { key: "cameraOff", label: "Camera off > 5 min (no permission)" },
     { key: "engagement", label: "Engagement issue" },
     { key: "appearance", label: "Appearance issue" },
     { key: "other", label: "Other" }
@@ -3208,6 +3298,8 @@
         if (a.late && !a.lateOver10) out.push(("lateOver10" in a) ? f.label : "Late > 5 min");
       } else if (a[f.key]) out.push(f.label);
     });
+    if (a.absentNotice) out.push("with notice / replacement");
+    if (a.excused) out.push(a.excuseOverCap ? "excused #" + (a.excuseNumber || "?") + " (over the monthly cap — counts)" : "excused");
     return out;
   }
 
@@ -3229,6 +3321,15 @@
     var input = document.getElementById("mt-name");
     var name = input.value.trim();
     if (!name) return;
+    // One act = one record (2026-12-11, §12): the same person can't be
+    // added twice to the same meeting (it happened in past data).
+    var dupErr = document.getElementById("mt-error");
+    if (pendingAttendees.some(function (x) { return normalizeName(x.name) === normalizeName(name); })) {
+      dupErr.textContent = name + " is already in this meeting's list — edit their row below instead of adding them again.";
+      dupErr.style.display = "block";
+      return;
+    }
+    dupErr.style.display = "none";
     var noteInput = document.getElementById("mt-compose-note");
     pendingAttendees.push({
       name: name,
@@ -3256,8 +3357,22 @@
       var flagsHtml = FLAGS.map(function (f) {
         return '<button type="button" class="mini-chip" data-idx="' + idx + '" data-flag="' + f.key + '" aria-pressed="' + (flagOn(a, f.key) ? "true" : "false") + '">' + f.label + '</button>';
       }).join("");
+      // Excused / notice (2026-12-11, §12). "Excused" = the person sent an
+      // excuse BEFORE the meeting; up to 2 per person per month don't count,
+      // from the 3rd it counts as a normal entry. "Absent with notice or a
+      // replacement" is not a violation at all.
+      if (!(a.late || a.cameraOff || a.absent)) a.excused = false;
+      if (!a.absent) a.absentNotice = false;
+      var extraHtml = "";
+      if (a.absent) extraHtml += '<button type="button" class="mini-chip" data-idx="' + idx + '" data-extra="absentNotice" aria-pressed="' + (a.absentNotice ? "true" : "false") + '">Absent with notice / replacement (not a violation)</button>';
+      if (a.late || a.cameraOff || a.absent) {
+        var used = meetingExcusesUsed(a.name, mtMonthKey());
+        extraHtml += '<button type="button" class="mini-chip" data-idx="' + idx + '" data-extra="excused" aria-pressed="' + (a.excused ? "true" : "false") + '">Excused — excuse sent before the meeting</button>' +
+          '<span class="hint" style="margin-inline-start:6px;' + (a.excused && used >= 2 ? ' color:#b4541a; font-weight:600;' : '') + '">' +
+          (a.excused ? (used >= 2 ? "⚠ excuse #" + (used + 1) + " this month — counts as a normal entry" : "excuse " + (used + 1) + " of 2 this month") : "excuses used this month: " + used + "/2") + '</span>';
+      }
       row.innerHTML = '<div class="attendee-top"><span class="attendee-name">' + escapeHtml(a.name) + '</span>' +
-        '<span class="attendee-flags">' + flagsHtml + '</span>' +
+        '<span class="attendee-flags">' + flagsHtml + (extraHtml ? '<br>' + extraHtml : '') + '</span>' +
         '<button type="button" class="remove-attendee" data-remove="' + idx + '" aria-label="Remove">×</button></div>' +
         '<input type="text" dir="auto" class="attendee-note" data-note-idx="' + idx + '" placeholder="Notes (optional) — any other comments" value="' + escapeHtml(a.note || "") + '">';
       wrap.appendChild(row);
@@ -3266,6 +3381,13 @@
       chip.addEventListener("click", function () {
         var idx = +chip.getAttribute("data-idx"), key = chip.getAttribute("data-flag");
         toggleFlag(pendingAttendees[idx], key);
+        renderAttendees();
+      });
+    });
+    wrap.querySelectorAll("[data-extra]").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var a = pendingAttendees[+chip.getAttribute("data-idx")], k = chip.getAttribute("data-extra");
+        a[k] = !a[k];
         renderAttendees();
       });
     });
@@ -3309,6 +3431,18 @@
       err.style.display = "block";
       return;
     }
+    var seenNames = {};
+    var dupName = pendingAttendees.filter(function (a) { var k = normalizeName(a.name); if (seenNames[k]) return true; seenNames[k] = 1; return false; })[0];
+    if (dupName) { err.textContent = dupName.name + " is in the list twice — remove one row."; err.style.display = "block"; return; }
+    // Stamp each excuse with its number this month (so the email and the
+    // rules task can say "this was your 3rd excuse").
+    pendingAttendees.forEach(function (a) {
+      if (a.excused) {
+        var n = meetingExcusesUsed(a.name, meetingDate.slice(0, 7)) + 1;
+        a.excuseNumber = n;
+        a.excuseOverCap = n > 2;
+      } else { delete a.excuseNumber; delete a.excuseOverCap; }
+    });
     err.style.display = "none";
     var entry = {
       id: "m" + Date.now(),
@@ -3428,12 +3562,25 @@
   // label phrased as the good outcome (e.g. old "Session Protected" for the
   // "interrupted" key) reads backwards and risks an observer tapping it to
   // mean the opposite of what it actually records.
+  // 2026-12-11 (change list §9): every item now matches ONE violation in
+  // the Penalties Regulation (ViolationsCatalogue, `code`) and carries its
+  // level. Each act lives in one item only: answering a call is part of
+  // personal_device; leaving the child alone is its own item; `interrupted`
+  // now means ONLY talking with a colleague / administration staff. Old keys
+  // are unchanged so past observations keep reading correctly. The rubric
+  // scores are NOT linked to penalties.
   var BEHAVIOR_ITEMS = [
-    { key: "dresscode", label: "Dress code issue" },
-    { key: "interrupted", label: "Session interrupted" },
-    { key: "unapproved_technique", label: "Used an unapproved technique" },
-    { key: "contact_boundary", label: "Physical contact boundary concern" },
-    { key: "personal_device", label: "Personal device used" }
+    { key: "dresscode", label: "Dress code issue", code: "V01", level: "A" },
+    { key: "personal_device", label: "Phone use in the session (incl. answering a call)", code: "V02", level: "A" },
+    { key: "eating_drinking", label: "Eating or drinking", code: "V03", level: "A" },
+    { key: "loud_noise", label: "Loud noise", code: "V04", level: "A" },
+    { key: "untidy_room", label: "Left the room or materials untidy", code: "V05", level: "A" },
+    { key: "interrupted", label: "Talking with a colleague or admin staff during the session", code: "V07", level: "A" },
+    { key: "contact_boundary", label: "Physical contact boundary concern", code: "V12", level: "B" },
+    { key: "left_child_alone", label: "Left the room and the child alone", code: "V13", level: "B" },
+    { key: "unapproved_technique", label: "Used an unapproved technique", code: "V15", level: "B" },
+    { key: "photo_child", label: "Photographed / filmed a child without authorization", code: "V22", level: "C" },
+    { key: "mockery", label: "Mockery or sarcasm toward a child or family", code: "V25", level: "D" }
   ];
   var obBehavior = {};
 
@@ -3441,7 +3588,7 @@
     var wrap = document.getElementById("ob-behavior");
     wrap.innerHTML = BEHAVIOR_ITEMS.map(function (item) {
       var flagged = !!obBehavior[item.key];
-      return '<button type="button" class="mini-chip" data-behavior="' + item.key + '" aria-pressed="' + (flagged ? "true" : "false") + '">' + item.label + '</button>';
+      return '<button type="button" class="mini-chip" data-behavior="' + item.key + '" aria-pressed="' + (flagged ? "true" : "false") + '"><strong style="opacity:.7;">' + item.level + '</strong> · ' + item.label + '</button>';
     }).join("");
     wrap.querySelectorAll("[data-behavior]").forEach(function (chip) {
       chip.addEventListener("click", function () {
@@ -3455,6 +3602,7 @@
 
   function resetBehavior() {
     obBehavior = {};
+    var nh = document.getElementById("ob-needs-hr"); if (nh) nh.checked = false;
     renderBehavior();
   }
   function behaviorSummary(behavior) {
@@ -3710,7 +3858,8 @@
     var fields = compact({
       id: entry.id, date: entry.date, time: entry.time, dept: entry.dept, observerRole: entry.observerRole,
       observed: entry.observed, child: entry.child, observationMode: entry.observationMode, setting: entry.setting, rubricJson: JSON.stringify(entry.rubric), behaviorJson: JSON.stringify(entry.behavior),
-      training: entry.training, note: entry.note, loggedAt: entry.loggedAt
+      training: entry.training, note: entry.note, loggedAt: entry.loggedAt,
+      needsHrCase: document.getElementById("ob-needs-hr").checked ? "yes" : ""
     });
     // Duplicate rule (2026-10-28, Haidy): the same therapist, on the same date
     // and session time, logged by the same observer role (e.g. HOD or TD), is
@@ -4299,8 +4448,13 @@
   }
   // Fixed + per session (payType) always counts as Full time (Haidy 2026-11-27:
   // "كلهم Full time = 21"), whatever employmentType says.
-  function isMixedPay(person) { return !!person && person.payType === "Fixed + per session"; }
-  function isFreelance(person) { return !!person && !isMixedPay(person) && person.employmentType === "Rate per session"; }
+  function isMixedPay(person) { return false; } // retired 2026-12-11: pay type no longer affects leave
+  // 2026-12-11 (Haidy, in chat — supersedes the change list's pay-type
+  // wording and the 2026-11-27 "Fixed + per session = always Full time"
+  // rule): leave depends ONLY on Employment. Full time = 15 annual + 6
+  // casual (21), Part time = 8 + 3 (11), Rate per session = no balance.
+  // Pay type is how the salary is paid, it never changes leave.
+  function isFreelance(person) { return !!person && person.employmentType === "Rate per session"; }
   function isPartTime(person) { return !!person && !isMixedPay(person) && (person.employmentType === "Part time" || isFreelance(person)); }
   function empLabel(person, refDate) {
     if (isFreelance(person)) return refDate >= LEAVE_CAL_POLICY_FROM ? "Rate per session" : "Rate per session (Part time days until 31/12/2026)";
@@ -4464,7 +4618,7 @@
     if (!end) { err.textContent = "Enter a valid end date (DD/MM/YYYY)."; err.style.display = "block"; return; }
     if (new Date(end) < new Date(start)) { err.textContent = "The end date can't be before the start date."; err.style.display = "block"; return; }
     if (!(days > 0)) { err.textContent = "Enter a number of days greater than 0."; err.style.display = "block"; return; }
-    if (!coverageConfirmedInput.checked) { err.textContent = "Please confirm you've arranged Session Coverage and informed the parents (checkbox above) before submitting."; err.style.display = "block"; return; }
+    if (!coverageConfirmedInput.checked) { err.textContent = "Please tick \"I informed my HOD\" before submitting."; err.style.display = "block"; return; }
     err.style.display = "none";
 
     var person = state.staffDirectory.filter(function (p) { return p.name === staffName; })[0];
@@ -4507,13 +4661,51 @@
   }
 
   var LEAVE_TYPE_LABEL = { annual: "Annual", casual: "Casual" };
+  // ---- Stage 1 coverage check (2026-12-11, change list §4) ----
+  // The TD only checks that coverage EXISTS for each leave day: a Session
+  // Coverage entry whose Original (absent) Therapist is this person on that
+  // date. Only for staff who give sessions (session titles); for others
+  // (Operations / admin) there is nothing to cover, so no check is shown.
+  // Working days only (Sun–Thu, minus Settings publicHolidays).
+  var LEAVE_SESSION_TITLES = ["HOD", "Deputy", "Consultant", "Therapist", "Senior Therapist"];
+  function leaveCoverageDays(l) {
+    var out = [];
+    if (!l.startDate || !l.endDate) return out;
+    var d = new Date(l.startDate + "T00:00:00"), end = new Date(l.endDate + "T00:00:00");
+    var who = normalizeName(l.staffName);
+    for (var guard = 0; d <= end && guard < 60; guard++) {
+      var iso = isoDate(d);
+      if (isWorkingDay(iso)) {
+        var covered = state.sessionCoverage.some(function (c) { return c.date === iso && normalizeName(c.originalTherapist) === who; });
+        out.push({ date: iso, covered: covered });
+      }
+      d.setDate(d.getDate() + 1);
+    }
+    return out;
+  }
+  function leaveCoverageHtml(l) {
+    var person = state.staffDirectory.filter(function (p) { return normalizeName(p.name) === normalizeName(l.staffName); })[0];
+    var givesSessions = person && (person.roles || []).some(function (r) { return LEAVE_SESSION_TITLES.indexOf(r) !== -1; });
+    if (!givesSessions) return '<div class="esc-meta">Coverage check: not needed (no sessions for this title)</div>';
+    var days = leaveCoverageDays(l);
+    if (!days.length) return '';
+    var missing = days.filter(function (d) { return !d.covered; });
+    var html = '<div class="esc-meta" style="margin-top:4px;">Coverage per leave day: ' + days.map(function (d) {
+      return '<span class="pill ' + (d.covered ? 'ok' : 'crit') + '" style="margin:2px;">' + isoToDMY(d.date).slice(0, 5) + (d.covered ? ' ✓' : ' ✗') + '</span>';
+    }).join('') + '</div>';
+    if (l.returnedToHodAt) html += '<div class="esc-meta" style="color:#b4541a; font-weight:600;">↩ Returned to HOD ' + relTime(l.returnedToHodAt) + (l.hodNotifiedAt ? ' · HOD emailed' : ' · HOD email pending') + '</div>';
+    if (missing.length) html += '<div class="esc-meta" style="color:#b4541a;">No coverage logged for ' + missing.length + ' day(s) — return it to the HOD to log coverage (or check the session was cancelled).</div>' +
+      '<div style="margin-top:4px;"><button class="btn small secondary" data-leave-return="' + l.id + '">' + (l.returnedToHodAt ? 'Return to HOD again' : 'Return to HOD') + '</button></div>';
+    return html;
+  }
   function leaveRowHtml(l, approveAttr, approveLabel) {
     return '<div class="esc-item">' +
       '<div class="esc-info"><div class="esc-dept">' + escapeHtml(l.staffName) + ' — ' + (LEAVE_TYPE_LABEL[l.leaveType] || l.leaveType) + '</div>' +
       '<div class="esc-meta">' + isoToDMY(l.startDate) + ' → ' + isoToDMY(l.endDate) + ' · ' + l.daysCount + ' day(s) · requested by ' + escapeHtml(l.requestedByName) + '</div>' +
       (l.note ? '<div class="esc-meta">' + escapeHtml(l.note) + '</div>' : '') +
       (function () { var bn = leaveBalanceNote(l); return bn ? '<div class="esc-meta" style="color:#b4541a; font-weight:600;">⚠️ ' + escapeHtml(bn) + '</div>' : ''; })() +
-      (l.firstApprovedAt ? '<div class="esc-meta">Stage 1 approved by ' + escapeHtml(l.firstApprovedByName || "") + ' · awaiting Operations Director</div>' : '') +
+      (l.firstApprovedAt ? '<div class="esc-meta">Stage 1 approved by ' + escapeHtml(l.firstApprovedByName || "") + ' · awaiting HR</div>' : '') +
+      (!l.firstApprovedAt ? leaveCoverageHtml(l) : '') +
       '</div>' +
       '<div class="esc-actions">' +
       '<button class="btn small secondary" data-' + approveAttr + '="' + l.id + '">' + approveLabel + '</button>' +
@@ -4546,7 +4738,16 @@
     emptyNote2.style.display = stage2Pending.length ? "none" : "block";
 
     wrap.innerHTML = stage1Pending.map(function (l) { return leaveRowHtml(l, "leave-approve-stage1", "Approve (Stage 1)"); }).join("");
-    wrap2.innerHTML = stage2Pending.map(function (l) { return leaveRowHtml(l, "leave-approve-final", "Final Approve"); }).join("");
+    wrap2.innerHTML = stage2Pending.map(function (l) { return leaveRowHtml(l, "leave-approve-final", "Final Approve (HR)"); }).join("");
+    wrap.querySelectorAll("[data-leave-return]").forEach(function (b) {
+      armConfirm(b, "Return to HOD", "Confirm — return to HOD", function () {
+        var id = b.getAttribute("data-leave-return");
+        var req = state.leaveRequests.filter(function (l) { return l.id === id; })[0];
+        if (!req) return;
+        var missing = leaveCoverageDays(req).filter(function (d) { return !d.covered; }).map(function (d) { return isoToDMY(d.date); });
+        updateLeaveRequest(id, { returnedToHodAt: new Date().toISOString(), returnedNote: "No coverage logged for: " + missing.join(", ") + " (returned by " + whoInput.value.trim() + ")", hodNotifiedAt: "" });
+      });
+    });
 
     bindLeaveRow(wrap, "leave-approve-stage1", function (id) {
       var req = state.leaveRequests.filter(function (l) { return l.id === id; })[0];
@@ -4852,7 +5053,7 @@
       // Employment (added 2026-11-16): decides the leave quota. Empty = Full time
       // for leave purposes, but highlighted so HR sets it explicitly.
       var empHtml = '<select class="sd-emp-select" data-sd-empfor="' + p.id + '" style="margin-top:2px;' + (p.employmentType || !p.active ? "" : " border-color:#e8a33d;") + '">' +
-        '<option value=""' + (p.employmentType ? "" : " selected") + ' disabled>Not set (counted as Full time)</option>' +
+        '<option value=""' + (p.employmentType ? "" : " selected") + ' disabled>Not set ⚠️ (counted as Full time)</option>' +
         '<option value="Full time"' + (p.employmentType === "Full time" ? " selected" : "") + '>Full time — ' + state.annualLeaveQuota + ' annual + ' + state.casualLeaveQuota + ' casual</option>' +
         '<option value="Part time"' + (p.employmentType === "Part time" ? " selected" : "") + '>Part time — ' + state.partAnnualLeaveQuota + ' annual + ' + state.partCasualLeaveQuota + ' casual</option>' +
         '<option value="Rate per session"' + (p.employmentType === "Rate per session" ? " selected" : "") + '>Rate per session — no leave balance from 2027</option>' +
@@ -4861,26 +5062,30 @@
       // Pay type (added 2026-10-28, per Haidy): "Fixed salary" staff are not
       // paid per session, so the Session Log page hides them. Empty = per session.
       var SESSION_LOG_TITLES = ["HOD", "Deputy", "Consultant", "Therapist", "Senior Therapist"];
-      var payHtml = roles.some(function (r) { return SESSION_LOG_TITLES.indexOf(r) !== -1; })
-        ? '<p class="hint" style="margin:6px 0 0;">Pay (Session Log):</p>' +
-          '<select class="sd-pay-select" data-sd-payfor="' + p.id + '">' +
-          '<option value="Per session"' + (p.payType === "Fixed salary" || p.payType === "Fixed + per session" ? "" : " selected") + '>Per session — logs in Session Log</option>' +
+      // 2026-12-11 (change list §3): Pay type shown for ALL staff, Operations
+      // included. Empty is no longer displayed as "Per session" (that hid
+      // the fact it was never set) — it shows "Not set" in amber. Pay type
+      // is salary only; leave follows Employment (see isFreelance).
+      var payMissing = !p.payType && p.active;
+      var payHtml = '<p class="hint" style="margin:6px 0 0;">Pay type:</p>' +
+          '<select class="sd-pay-select" data-sd-payfor="' + p.id + '" style="margin-top:2px;' + (payMissing ? ' border-color:#e8a33d; background:#fff7ec;' : '') + '">' +
+          '<option value="" disabled' + (p.payType ? "" : " selected") + '>Not set ⚠️</option>' +
+          '<option value="Per session"' + (p.payType === "Per session" ? " selected" : "") + '>Per session — logs in Session Log</option>' +
           '<option value="Fixed + per session"' + (p.payType === "Fixed + per session" ? " selected" : "") + '>Fixed + per session — logs only per-session work</option>' +
           '<option value="Fixed salary"' + (p.payType === "Fixed salary" ? " selected" : "") + '>Fixed salary — hidden from Session Log</option>' +
-          '</select>'
-        : "";
+          '</select>';
       // Work setting (added 2026-11-24, per Haidy): Therapist / Senior Therapist
       // only. Feeds the Daycare / Out session auto-fill on observations and the
       // daycare KPI split planned from Dec 2026. Amber when not set yet.
       var isTherapistRow = roles.indexOf("Therapist") !== -1 || roles.indexOf("Senior Therapist") !== -1;
-      var wsHtml = isTherapistRow
-        ? '<p class="hint" style="margin:6px 0 0;">Works in:</p>' +
-          '<select class="sd-ws-select" data-sd-wsfor="' + p.id + '" style="margin-top:2px;' + (p.workSetting || !p.active ? "" : " border-color:#e8a33d;") + '">' +
+      // 2026-12-11 (§3): shown for all staff; amber only where it is needed
+      // (Therapist / Senior Therapist).
+      var wsHtml = '<p class="hint" style="margin:6px 0 0;">Works in' + (isTherapistRow ? "" : " (optional)") + ':</p>' +
+          '<select class="sd-ws-select" data-sd-wsfor="' + p.id + '" style="margin-top:2px;' + (p.workSetting || !p.active || !isTherapistRow ? "" : " border-color:#e8a33d;") + '">' +
           '<option value="" disabled' + (p.workSetting ? "" : " selected") + '>Not set yet</option>' +
           WORK_SETTINGS.map(function (w) { return '<option value="' + w + '"' + (p.workSetting === w ? " selected" : "") + '>' + WORK_SETTING_ICON[w] + " " + w + '</option>'; }).join("") +
-          '</select>'
-        : "";
-      var wsBadge = isTherapistRow && p.workSetting ? ' <span title="' + escapeHtml(p.workSetting) + '">' + WORK_SETTING_ICON[p.workSetting] + '</span>' : "";
+          '</select>';
+      var wsBadge = p.workSetting && WORK_SETTING_ICON[p.workSetting] ? ' <span title="' + escapeHtml(p.workSetting) + '">' + WORK_SETTING_ICON[p.workSetting] + '</span>' : "";
       html += '<div class="esc-item">' +
         '<div class="esc-info"><div class="esc-dept">' + escapeHtml(p.name) + wsBadge + (p.active ? "" : " (inactive)") + '</div>' +
         // Editable email (added 2026-11-23, per Haidy — HR needs to fix
@@ -5196,8 +5401,11 @@
       id: entry.id, date: entry.date, time: entry.time, complainantName: entry.complainantName,
       againstName: entry.againstName, againstDept: entry.againstDept, location: entry.location,
       witnesses: entry.witnesses, nature: entry.nature, severity: entry.severity, detail: entry.detail,
-      filedBy: entry.filedBy, status: entry.status, loggedAt: entry.loggedAt
+      filedBy: entry.filedBy, status: entry.status, loggedAt: entry.loggedAt,
+      receivedVia: "Quick Log", routedTo: "HR",
+      violationCode: document.getElementById("cx-violation").value || "unsure"
     });
+    entry.receivedVia = "Quick Log"; entry.routedTo = "HR"; entry.violationCode = fields.violationCode;
     atCreate(TABLES.staffComplaints, fields).then(function (rec) {
       entry._rid = rec.id;
       state.staffComplaints.unshift(entry);
@@ -5205,6 +5413,7 @@
       timeInput.value = "";
       document.getElementById("cx-against-dept").value = "";
       cxNature = null; cxSeverity = null;
+      document.getElementById("cx-violation").value = "";
       ["cx-nature", "cx-severity"].forEach(function (id) {
         document.querySelectorAll("#" + id + " .chip").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
       });
@@ -5302,6 +5511,7 @@
         '<input type="text" dir="auto" class="cx-note-input" data-cx-note="' + x.id + '" placeholder="Resolution note (optional)" value="' + escapeHtml(x.resolutionNote) + '" style="margin-top:6px;">' +
         (repeatPill ? '<div style="margin-top:6px;">' + repeatPill + '</div>' : '') +
         cameraReviewHtml(x) +
+        complaintRegulationHtml(x) +
         '</div>' +
         '<span class="pill ' + severityCls + '">' + x.severity + ' severity</span>' +
         '<span class="pill ' + statusCls + '">' + CX_STATUS_LABELS[x.status] + '</span>' +
@@ -5327,6 +5537,7 @@
       armConfirm(b, "Delete", "Confirm Delete", function () { deleteEntry("complaint", b.getAttribute("data-delete-cx")); });
     });
     wireCameraReviewActions(wrap);
+    wireComplaintRegulation(wrap);
   }
 
   // ================= RECOGNITION =================
@@ -6027,6 +6238,659 @@
     refreshCpiAgainstOptions();
     renderClinicalQuality();
     renderFamilyFeedbackSends();
+    renderRegulation();
+  }
+
+
+  // =====================================================================
+  // ================= WORK POLICY / PENALTIES REGULATION =================
+  // Added 2026-12-11 from Haidy's change list ("Zoud Quick Log — change
+  // instructions", version 2026-12-11). The chain is:
+  //   documents (rules) → Quick Log (records) → KPI report (scores) →
+  //   salary deductions (Operations Director).
+  // Anything that changes KPI scores, deductions or opens HR cases
+  // automatically runs ONLY from Settings `regulationGoLiveDate` (empty
+  // = not live: data is recorded only). The automatic rules themselves
+  // (6-month counter, auto HR cases) run in the scheduled task
+  // "Zoud Quick Log — Penalties Regulation Rules", not in this page.
+  // =====================================================================
+
+  // ---- one violations catalogue (§8b) ----
+  // Loaded from the ViolationsCatalogue table; this embedded copy is only a
+  // fallback if that table can't be read. Records always store the CODE.
+  var VIOL_FALLBACK = [{"code":"V01","number":1,"level":"A","nameEn":"Dress code violation","nameAr":"مخالفة قواعد الزي","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"dresscode","meetingFlag":""},{"code":"V02","number":2,"level":"A","nameEn":"Using a mobile phone during a session","nameAr":"استخدام الموبايل أثناء الجلسة","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"personal_device","meetingFlag":""},{"code":"V03","number":3,"level":"A","nameEn":"Eating or drinking during a session","nameAr":"الأكل أو الشرب أثناء الجلسة","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"eating_drinking","meetingFlag":""},{"code":"V04","number":4,"level":"A","nameEn":"Loud noise that disturbs sessions","nameAr":"الأصوات العالية التي تزعج الجلسات","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"loud_noise","meetingFlag":""},{"code":"V05","number":5,"level":"A","nameEn":"Leaving the room or materials untidy after a session","nameAr":"ترك الغرفة أو الأدوات غير منظمة بعد الجلسة","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"untidy_room","meetingFlag":""},{"code":"V06","number":6,"level":"A","nameEn":"Entering a session room during a session without need","nameAr":"دخول غرفة جلسة أثناء الجلسة دون حاجة","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"","meetingFlag":""},{"code":"V07","number":7,"level":"A","nameEn":"Talking with a colleague or administration staff during a session","nameAr":"الحديث مع زميل أو أحد موظفي الإدارة أثناء الجلسة","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"interrupted","meetingFlag":""},{"code":"V08","number":8,"level":"B","nameEn":"Swapping a session without going through the HOD","nameAr":"تبديل جلسة دون الرجوع لرئيس القسم","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V09","number":9,"level":"B","nameEn":"HOD: a session change not logged as coverage on Quick Log","nameAr":"رئيس القسم: تغيير في جلسة لم يُسجل كـ Coverage على Quick Log","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V10","number":10,"level":"B","nameEn":"Casual leave without informing the HOD immediately and logging it on Quick Log the same day (so the HOD can arrange cover and inform the family, or the administration can cancel the session)","nameAr":"إجازة عارضة دون إبلاغ رئيس القسم فوراً وتسجيلها على Quick Log في نفس اليوم (حتى يرتب رئيس القسم البديل ويبلغ الأسرة، أو تلغي الإدارة الجلسة)","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V11","number":11,"level":"B","nameEn":"Disrespectful behavior toward a colleague","nameAr":"سلوك غير لائق تجاه زميل","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V12","number":12,"level":"B","nameEn":"Crossing a child's physical boundaries","nameAr":"تجاوز الحدود الجسدية مع الطفل","childSafety":true,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"contact_boundary","meetingFlag":""},{"code":"V13","number":13,"level":"B","nameEn":"Leaving a child unattended","nameAr":"ترك طفل دون رعاية","childSafety":true,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"left_child_alone","meetingFlag":""},{"code":"V14","number":14,"level":"B","nameEn":"Not reporting a child's injury to the HOD immediately","nameAr":"عدم إبلاغ رئيس القسم فوراً بإصابة طفل","childSafety":true,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V15","number":15,"level":"B","nameEn":"Using an unapproved technique with a child","nameAr":"استخدام أسلوب غير معتمد مع طفل","childSafety":false,"penalties":["Clinical review with the TD + training","Written warning","½ day","1 day"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"unapproved_technique","meetingFlag":""},{"code":"V16","number":16,"level":"B","nameEn":"Using Zoud tools, materials or platforms outside Zoud","nameAr":"استخدام أدوات أو مواد أو منصات زود خارج زود","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V17","number":17,"level":"B","nameEn":"Private sessions with Zoud families outside Zoud management","nameAr":"جلسات خاصة مع أسر زود دون الرجوع لإدارة زود","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V18","number":18,"level":"B","nameEn":"Working at another center in the same area — NOT ACTIVE until management decides","nameAr":"العمل في مركز آخر في نفس المنطقة","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":false,"observationKey":"","meetingFlag":""},{"code":"V19","number":19,"level":"C","nameEn":"No-show: absent without any notice","nameAr":"الغياب دون أي إخطار","childSafety":false,"penalties":["1 day","3 days","Final written warning","Referred for dismissal"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V20","number":20,"level":"C","nameEn":"Taking a child's file out of the center, or photographing files or reports","nameAr":"إخراج ملف طفل من المركز، أو تصوير الملفات أو التقارير","childSafety":false,"penalties":["1 day","3 days","Final written warning","Referred for dismissal"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V21","number":21,"level":"C","nameEn":"Sharing a child's information outside Zoud","nameAr":"مشاركة بيانات طفل خارج زود","childSafety":false,"penalties":["1 day","3 days","Final written warning","Referred for dismissal"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V22","number":22,"level":"C","nameEn":"Photographing or filming a child without authorization","nameAr":"تصوير طفل بالصور أو الفيديو دون تصريح","childSafety":false,"penalties":["1 day","3 days","Final written warning","Referred for dismissal"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"photo_child","meetingFlag":""},{"code":"V23","number":23,"level":"C","nameEn":"Releasing a child to an unauthorized person","nameAr":"تسليم طفل لشخص غير مصرح له","childSafety":false,"penalties":["3 days","Final written warning","Referred for dismissal",""],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V24","number":24,"level":"C","nameEn":"Making a complaint known to be false, to harm a colleague","nameAr":"تقديم شكوى مع العلم بأنها كاذبة، بقصد الإضرار بزميل","childSafety":false,"penalties":["1 day","3 days","Final written warning","Referred for dismissal"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V25","number":25,"level":"D","nameEn":"Mocking or using sarcasm toward a child or family","nameAr":"السخرية أو الاستهزاء بطفل أو بأسرة","childSafety":false,"penalties":["After investigation: From 3 days deduction up to dismissal, depending on the investigation","","",""],"immediate":"Removed from the case immediately","upgradeToBAt":null,"active":true,"observationKey":"mockery","meetingFlag":""},{"code":"V26","number":26,"level":"D","nameEn":"Any physical or psychological harm to a child","nameAr":"أي أذى جسدي أو نفسي لطفل","childSafety":false,"penalties":["After investigation: From final written warning up to dismissal, depending on the investigation","","",""],"immediate":"Removed from the case immediately","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V27","number":27,"level":"D","nameEn":"Retaliation against someone who made a complaint","nameAr":"الانتقام من شخص قدّم شكوى","childSafety":false,"penalties":["After investigation: From 3 days deduction up to dismissal, depending on the investigation","","",""],"immediate":"Removed from contact with the person concerned","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V28","number":28,"level":"A","nameEn":"Late to a meeting (up to 10 minutes)","nameAr":"التأخير عن اجتماع (حتى ١٠ دقائق)","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"","meetingFlag":"late"},{"code":"V29","number":29,"level":"A","nameEn":"Late to a meeting by more than 10 minutes (from the 4th time within 6 months → Level B)","nameAr":"التأخير عن اجتماع أكثر من ١٠ دقائق (من المرة الرابعة خلال ٦ أشهر يُعامل كمستوى (ب))","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":4,"active":true,"observationKey":"","meetingFlag":"lateOver10"},{"code":"V30","number":30,"level":"A","nameEn":"Camera off in an online meeting for more than 5 minutes without permission from the meeting lead (excuse sent before the meeting accepted up to twice a month)","nameAr":"إغلاق الكاميرا في اجتماع أونلاين أكثر من ٥ دقائق دون إذن من مدير الاجتماع (يُقبل العذر المُرسل قبل الاجتماع بحد أقصى مرتين في الشهر)","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"","meetingFlag":"cameraOff"},{"code":"V31","number":31,"level":"A","nameEn":"Not engaged in a meeting (busy with something else)","nameAr":"عدم المشاركة في الاجتماع (الانشغال بشيء آخر)","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"","meetingFlag":"engagement"},{"code":"V32","number":32,"level":"A","nameEn":"Inappropriate appearance in a meeting","nameAr":"مظهر غير لائق في الاجتماع","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"","meetingFlag":"appearance"},{"code":"V33","number":33,"level":"B","nameEn":"Absent from a meeting without notice and without a replacement","nameAr":"الغياب عن اجتماع دون إخطار ودون بديل","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":"absent"}];
+  var LADDER_B = ["Written warning", "½ day", "1 day", "2 days"];
+  var LADDER_C = ["1 day", "3 days", "Final written warning", "Referred for dismissal"];
+  // The CEO is excluded from the Penalties Regulation (§12b): no counter,
+  // no auto case, no penalty. M. Wagdi's StaffDirectory record.
+  var CEO_RIDS = ["rec86tq7v2FY4TZ9R"];
+  function isCeoName(name) { var k = normalizeName(name); return state.staffDirectory.some(function (p) { return CEO_RIDS.indexOf(p._rid) !== -1 && normalizeName(p.name) === k; }); }
+
+  function catalogue() {
+    var list = state.violationsCatalogue && state.violationsCatalogue.length ? state.violationsCatalogue : VIOL_FALLBACK;
+    return list.slice().sort(function (a, b) { return a.number - b.number; });
+  }
+  function violByCode(code) { return catalogue().filter(function (v) { return v.code === code; })[0] || null; }
+
+  // ---- AR / EN switch for violation lists (Haidy 2026-12-11) ----
+  // Only changes what is SHOWN; the stored value is always the code.
+  var violLang = (function () { try { return localStorage.getItem("zoudViolLang") || "en"; } catch (e) { return "en"; } })();
+  function violName(v) { return v ? (violLang === "ar" ? (v.nameAr || v.nameEn) : v.nameEn) : ""; }
+  function violLabel(code) {
+    if (!code) return "";
+    if (code === "unsure") return violLang === "ar" ? "غير متأكد" : "Not sure";
+    var v = violByCode(code);
+    return v ? "#" + v.number + " · " + v.level + " · " + violName(v) : code;
+  }
+  function violOptionsHtml(selected, opts) {
+    opts = opts || {};
+    var html = '<option value=""' + (selected ? "" : " selected") + (opts.placeholderDisabled ? " disabled" : "") + '>' + (opts.placeholder || (violLang === "ar" ? "اختر المخالفة" : "Choose the violation")) + '</option>';
+    if (opts.allowUnsure) html += '<option value="unsure"' + (selected === "unsure" ? " selected" : "") + '>' + (violLang === "ar" ? "غير متأكد" : "Not sure") + '</option>';
+    ["A", "B", "C", "D"].forEach(function (lvl) {
+      var items = catalogue().filter(function (v) { return v.level === lvl && (v.active || v.code === selected); });
+      if (!items.length) return;
+      html += '<optgroup label="' + (violLang === "ar" ? "المستوى " : "Level ") + lvl + '">' + items.map(function (v) {
+        return '<option value="' + v.code + '"' + (v.code === selected ? " selected" : "") + '>#' + v.number + ' ' + escapeHtml(violName(v)) + '</option>';
+      }).join("") + '</optgroup>';
+    });
+    return html;
+  }
+  function renderLangSwitches() {
+    document.querySelectorAll("[data-langswitch]").forEach(function (el) {
+      el.innerHTML = '<span class="hint" style="margin-inline-end:6px;">Language / اللغة:</span>' +
+        '<button type="button" class="mini-chip" data-setlang="en" aria-pressed="' + (violLang === "en") + '">English</button>' +
+        '<button type="button" class="mini-chip" data-setlang="ar" aria-pressed="' + (violLang === "ar") + '">عربي</button>';
+      el.style.margin = "0 0 8px";
+      el.querySelectorAll("[data-setlang]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          violLang = b.getAttribute("data-setlang");
+          try { localStorage.setItem("zoudViolLang", violLang); } catch (e) {}
+          render();
+        });
+      });
+    });
+  }
+  function refreshViolationSelect(id, opts) {
+    var sel = document.getElementById(id);
+    if (!sel) return;
+    var cur = sel.value;
+    sel.innerHTML = violOptionsHtml(cur, opts);
+    sel.dir = violLang === "ar" ? "rtl" : "ltr";
+    if (cur) sel.value = cur;
+  }
+
+  // ---- Settings rows (generic) ----
+  function settingVal(key, dflt) { var r = state.settingsRows && state.settingsRows[key]; return r && r.value !== undefined && r.value !== null ? r.value : (dflt === undefined ? "" : dflt); }
+  function setSetting(key, value) {
+    state.settingsRows = state.settingsRows || {};
+    var row = state.settingsRows[key];
+    var p = row && row.rid
+      ? atUpdate(TABLES.settings, row.rid, { value: value })
+      : atCreate(TABLES.settings, { key: key, value: value }).then(function (rec) { state.settingsRows[key] = { rid: rec.id, value: value }; return rec; });
+    return p.then(function (r) { state.settingsRows[key] = { rid: (state.settingsRows[key] || {}).rid, value: value }; return r; });
+  }
+  function regulationLive(onIso) {
+    var g = settingVal("regulationGoLiveDate");
+    return !!g && (onIso || isoDate(new Date())) >= g;
+  }
+
+  // ---- working days (Sun–Thu, minus Settings publicHolidays) ----
+  function isoDate(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function publicHolidays() {
+    return settingVal("publicHolidays").split(/[\s,;]+/).filter(Boolean).map(function (t) {
+      return /^\d{2}\/\d{2}\/\d{4}$/.test(t) ? parseDMY(t) : t;
+    });
+  }
+  function isWorkingDay(iso) {
+    var d = new Date(iso + "T00:00:00"), w = d.getDay();
+    return w >= 0 && w <= 4 && publicHolidays().indexOf(iso) === -1;
+  }
+  // Working days strictly after fromIso, up to and including toIso.
+  function workingDaysAfter(fromIso, toIso) {
+    if (!fromIso || !toIso || toIso <= fromIso) return 0;
+    var d = new Date(fromIso + "T00:00:00"), n = 0, end = toIso;
+    for (var g = 0; g < 800; g++) {
+      d.setDate(d.getDate() + 1);
+      var iso = isoDate(d);
+      if (iso > end) break;
+      if (isWorkingDay(iso)) n++;
+    }
+    return n;
+  }
+  function tsToIsoDate(ts) { if (!ts) return ""; if (/^\d{4}-\d{2}-\d{2}$/.test(ts)) return ts; var d = new Date(ts); return isNaN(d) ? "" : isoDate(d); }
+  // Existing deadlines stay as they are (§11): communication follow-up =
+  // late after 3 working days from the request; reports = late after the
+  // expected delivery date.
+  var COMM_DEADLINE_WD = 3;
+  function delayRowsForMonth(ym) {
+    var mStart = ym + "-01";
+    var last = new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0);
+    var mEnd = isoDate(last), today = isoDate(new Date());
+    var cap = mEnd < today ? mEnd : today;
+    var rows = [];
+    state.escalations.forEach(function (e) {
+      if (!e.requestDate || e.requestDate > mEnd) return;
+      var resolved = tsToIsoDate(e.resolvedAt);
+      if (resolved && resolved < mStart) return;
+      var asOf = resolved && resolved <= mEnd ? resolved : cap;
+      var late = Math.max(0, workingDaysAfter(e.requestDate, asOf) - COMM_DEADLINE_WD);
+      if (!late) return;
+      rows.push({ kind: "esc", rec: e, label: (e.type === "Internal" ? "Internal communication" : "Family communication"), dept: e.dept, person: e.owner + (e.ownerRole ? " (" + e.ownerRole + ")" : ""), from: e.requestDate, end: resolved, open: !(resolved && resolved <= mEnd), asOf: asOf, late: late });
+    });
+    state.delayedReports.forEach(function (r) {
+      if (r.noDelayedReports || !r.expectedDeliveryDate || r.expectedDeliveryDate > mEnd) return;
+      var actual = r.actualDeliveryDate;
+      if (actual && actual < mStart) return;
+      var asOf = actual && actual <= mEnd ? actual : cap;
+      var late = workingDaysAfter(r.expectedDeliveryDate, asOf);
+      if (!late) return;
+      rows.push({ kind: "rep", rec: r, label: "Report", dept: r.dept, person: personNameByRid(r.personResponsible) || "HOD", from: r.expectedDeliveryDate, end: actual, open: !(actual && actual <= mEnd), asOf: asOf, late: late });
+    });
+    return rows.sort(function (a, b) { return b.late - a.late; });
+  }
+
+  // ---- generic record extras (new Airtable fields, 2026-12-11) ----
+  var EXTRA_FIELDS = {
+    staffComplaints: ["receivedVia", "violationCode", "violationConfirmed", "decidedPenalty", "mergedInto", "autoSourceRef", "routedTo", "hrNotifiedAt", "hrLoggedAt"],
+    conductIncidents: ["violationCode", "level", "childRisk", "occurrence", "suggestedPenalty", "finalPenalty", "finalPenaltyReason", "caseId", "recordedByRole", "status", "reviewedByName", "reviewedByRole", "reviewedAt", "conflictOfInterest", "caseOpenedAt", "hrNotifiedAt", "staffNotifiedAt"],
+    escalations: ["workingDaysLate", "lateAsOf", "causedByOther", "causedByWho"],
+    delayedReports: ["workingDaysLate", "lateAsOf", "causedByOther", "causedByWho"],
+    observations: ["needsHrCase", "rulesProcessedAt"]
+  };
+  var _baseRecordToEntry = recordToEntry;
+  recordToEntry = function (key, record) {
+    var f = record.fields || {};
+    if (key === "violationsCatalogue") {
+      return { _rid: record.id, id: f.code, loggedAt: record.createdTime, code: f.code || "", number: f.number || 0, level: f.level || "", nameEn: f.nameEn || "", nameAr: f.nameAr || "",
+        childSafety: f.childSafety === true, penalties: [f.penalty1 || "", f.penalty2 || "", f.penalty3 || "", f.penalty4 || ""], immediate: f.immediateMeasure || "",
+        upgradeToBAt: f.upgradeToBAt || null, active: f.active === true, observationKey: f.observationKey || "", meetingFlag: f.meetingFlag || "" };
+    }
+    if (key === "childIncidents") {
+      return Object.assign({ _rid: record.id, id: f.id || record.id, loggedAt: f.loggedAt || record.createdTime }, f);
+    }
+    var e = _baseRecordToEntry(key, record);
+    (EXTRA_FIELDS[key] || []).forEach(function (k) { e[k] = f[k] === undefined ? (k === "conflictOfInterest" ? false : "") : f[k]; });
+    return e;
+  };
+  TABLES.violationsCatalogue = "tbltePcc7mlEuYdxG";
+  TABLES.childIncidents = "tblKkLvWbJix6ZOkX";
+  state.violationsCatalogue = []; state.childIncidents = [];
+  TABLE_STATE_KEYS.push(["violationsCatalogue", TABLES.violationsCatalogue]);
+  // Child incidents are written only (emailed by the scheduled task); the
+  // page doesn't need to read them back, and the HR tab must not show them.
+  DELETE_MAP.childIncident = { arr: "childIncidents", table: TABLES.childIncidents };
+
+  // ---- penalty per the regulation ----
+  function regulationPenalty(v, occurrence, childRisk) {
+    if (!v) return { level: "", penalty: "" };
+    var occ = Math.max(1, occurrence || 1), level = v.level, ladder = v.penalties;
+    if (v.childSafety && childRisk === "harmed") return { level: "D", immediate: "Removed from the case immediately", penalty: "After investigation: from final written warning up to dismissal, depending on the investigation" };
+    if (v.childSafety && childRisk === "real risk") { level = "C"; ladder = LADDER_C; }
+    else if (level === "A" && v.upgradeToBAt && occ >= v.upgradeToBAt) { level = "B"; ladder = LADDER_B; occ = occ - v.upgradeToBAt + 1; }
+    if (level === "D") return { level: "D", immediate: v.immediate, penalty: (v.immediate ? "Immediate: " + v.immediate + ". " : "") + v.penalties[0] };
+    var filled = ladder.filter(Boolean);
+    var p = ladder[Math.min(occ, 4) - 1] || filled[filled.length - 1];
+    if (occ > filled.length) p += " (beyond the regulation's ladder — HR decides)";
+    return { level: level, penalty: p };
+  }
+  var SIX_MONTHS_MS = 182.5 * DAY;
+  // Occurrence = 1 + CONFIRMED Conduct records for the same person and the
+  // same violation in the 6 months before this date (§8: only Confirmed counts).
+  function conductOccurrence(againstRid, code, dateIso, excludeId) {
+    var t = new Date(dateIso + "T00:00:00").getTime();
+    return 1 + state.conductIncidents.filter(function (c) {
+      if (c.id === excludeId || c.against !== againstRid || c.violationCode !== code || c.status !== "Confirmed" || !c.date) return false;
+      var ct = new Date(c.date + "T00:00:00").getTime();
+      return ct <= t && t - ct <= SIX_MONTHS_MS;
+    }).length;
+  }
+  function conductTypeFor(code) { return (code === "V20" || code === "V21") ? "Data Confidentiality" : "Professional Conduct"; }
+
+  // ================= CONDUCT & POLICY (§8) =================
+  wireDateField("cpi-date", "cpi-date-native", "cpi-date-pick");
+  var cpiRisk = "none";
+  wireCovChips("cpi-risk", function (v) { cpiRisk = v; updateCpiInfo(); });
+  function refreshCpiAgainstOptions() {
+    var sel = document.getElementById("cpi-against");
+    if (!sel) return;
+    var current = sel.value;
+    var active = state.staffDirectory.filter(function (p) { return p.active; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    sel.innerHTML = '<option value="" disabled selected>Choose the staff member</option>' +
+      active.map(function (p) { return '<option value="' + escapeHtml(p._rid) + '">' + escapeHtml(p.name) + (CEO_RIDS.indexOf(p._rid) !== -1 ? " (CEO — excluded)" : "") + '</option>'; }).join("");
+    if (current && active.some(function (p) { return p._rid === current; })) sel.value = current;
+    refreshViolationSelect("cpi-violation", { placeholderDisabled: true });
+    refreshViolationSelect("cx-violation", { allowUnsure: true, placeholder: violLang === "ar" ? "اختياري" : "Optional" });
+    updateCpiInfo();
+  }
+  function updateCpiInfo() {
+    var info = document.getElementById("cpi-info") || document.getElementById("cpi-viol-info");
+    var v = violByCode((document.getElementById("cpi-violation") || {}).value);
+    var riskWrap = document.getElementById("cpi-risk-wrap");
+    if (riskWrap) riskWrap.style.display = v && v.childSafety ? "block" : "none";
+    if (!info) return;
+    if (!v) { info.innerHTML = ""; return; }
+    var against = (document.getElementById("cpi-against") || {}).value;
+    var date = parseDMY((document.getElementById("cpi-date") || {}).value) || isoDate(new Date());
+    var occ = against ? conductOccurrence(against, v.code, date) : 1;
+    var pen = regulationPenalty(v, occ, v.childSafety ? cpiRisk : "");
+    info.innerHTML = 'Level <strong>' + pen.level + '</strong>' + (pen.level !== v.level ? ' (catalogue: ' + v.level + ')' : '') +
+      (against ? ' · occurrence within 6 months: <strong>' + occ + '</strong> (Confirmed records only)' : '') +
+      '<br>Suggested penalty per the regulation: <strong>' + escapeHtml(pen.penalty) + '</strong>' +
+      '<br><span style="opacity:.75;">HR decides the final penalty at review.</span>';
+  }
+  ["cpi-violation", "cpi-against", "cpi-date"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener("change", updateCpiInfo); el.addEventListener("input", updateCpiInfo); }
+  });
+
+  var cpiConfirm = makeSubmitConfirm("cpi-confirm");
+  document.getElementById("cpi-submit").addEventListener("click", function () {
+    cpiConfirm.hide();
+    var err = document.getElementById("cpi-error");
+    function fail(msg) { err.textContent = msg; err.style.display = "block"; }
+    var role = document.getElementById("cpi-role").value;
+    var against = document.getElementById("cpi-against").value;
+    var date = parseDMY(document.getElementById("cpi-date").value);
+    var code = document.getElementById("cpi-violation").value;
+    var dept = document.getElementById("cpi-dept").value;
+    var descInput = document.getElementById("cpi-description");
+    var description = descInput.value.trim();
+    var v = violByCode(code);
+    if (!whoInput.value.trim()) return fail('Enter your name in "Logging as" at the top before saving.');
+    if (!role) return fail("Choose your role (only these roles can record here).");
+    if (!against) return fail("Choose the staff member.");
+    if (CEO_RIDS.indexOf(against) !== -1) return fail("The CEO is excluded from the Penalties Regulation — nothing to record here.");
+    if (!date) return fail("Enter a valid date (DD/MM/YYYY).");
+    if (!v) return fail("Choose the violation from the list.");
+    if (v.childSafety && !cpiRisk) return fail("Choose the child-safety option.");
+    if (!description) return fail("Write the explanation — what you saw.");
+    err.style.display = "none";
+    var risk = v.childSafety ? cpiRisk : "";
+    var occ = conductOccurrence(against, code, date);
+    var pen = regulationPenalty(v, occ, risk);
+    var entry = {
+      id: "cpi" + Date.now(), date: date, type: conductTypeFor(code), against: against, dept: dept, description: description,
+      loggedByName: whoInput.value.trim(), loggedAt: new Date().toISOString(),
+      violationCode: code, level: pen.level, childRisk: risk, occurrence: occ, suggestedPenalty: pen.penalty,
+      recordedByRole: role, status: "Under HR review", finalPenalty: "", finalPenaltyReason: "", caseId: "",
+      reviewedByName: "", reviewedByRole: "", reviewedAt: "", conflictOfInterest: false, caseOpenedAt: "", hrNotifiedAt: "", staffNotifiedAt: ""
+    };
+    var fields = compact({
+      id: entry.id, date: date, type: entry.type, against: [against], dept: dept, description: description,
+      loggedByName: entry.loggedByName, loggedAt: entry.loggedAt, violationCode: code, level: pen.level,
+      childRisk: risk || undefined, occurrence: occ, suggestedPenalty: pen.penalty, recordedByRole: role, status: "Under HR review"
+    });
+    atCreate(TABLES.conductIncidents, fields).then(function (rec) {
+      entry._rid = rec.id;
+      state.conductIncidents.unshift(entry);
+      document.getElementById("cpi-violation").value = "";
+      document.getElementById("cpi-against").value = "";
+      document.getElementById("cpi-dept").value = "";
+      descInput.value = ""; cpiRisk = "none";
+      document.querySelectorAll("#cpi-risk .chip").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+      render();
+      cpiConfirm.show();
+    }).catch(handleSaveFailure);
+  });
+
+  function updateConduct(id, patch) {
+    var item = state.conductIncidents.filter(function (x) { return x.id === id; })[0];
+    if (!item || !item._rid) return Promise.resolve();
+    return atUpdate(TABLES.conductIncidents, item._rid, patch).then(function () {
+      Object.keys(patch).forEach(function (k) { item[k] = patch[k]; });
+      render();
+    }).catch(handleSaveFailure);
+  }
+  function penaltyChoices(v) {
+    var set = [];
+    function add(p) { if (p && set.indexOf(p) === -1) set.push(p); }
+    if (v) v.penalties.forEach(add);
+    ["Verbal note", "Written warning", "¼ day", "½ day", "1 day", "2 days", "3 days", "Final written warning", "Referred for dismissal", "Removed from the case + investigation", "No penalty (KPI only)"].forEach(add);
+    return set;
+  }
+  function conductRowHead(c) {
+    var v = violByCode(c.violationCode);
+    return '<div class="esc-dept">' + escapeHtml(personNameByRid(c.against) || "?") + (c.dept ? ' (' + escapeHtml(c.dept) + ')' : '') + '</div>' +
+      '<div class="esc-meta">' + (c.violationCode ? escapeHtml(violLabel(c.violationCode)) : escapeHtml(c.type)) + (c.childRisk && c.childRisk !== "none" ? ' · child: ' + escapeHtml(c.childRisk) : '') + '</div>' +
+      '<div class="esc-meta">' + (c.date ? isoToDMY(c.date) + ' · ' : '') + 'recorded by ' + escapeHtml(c.recordedByRole || "—") + ' (' + escapeHtml(c.loggedByName || "") + ') · ' + relTime(c.loggedAt) + '</div>' +
+      (c.description ? '<div class="esc-meta" style="margin-top:4px;">' + escapeHtml(c.description) + '</div>' : '') +
+      (v ? '' : '');
+  }
+  function renderConductIncidents() {
+    var queue = document.getElementById("cpi-queue"), done = document.getElementById("cpi-list");
+    if (!queue || !done) return;
+    var pending = state.conductIncidents.filter(function (c) { return c.status === "Under HR review"; });
+    var decided = state.conductIncidents.filter(function (c) { return c.status !== "Under HR review"; }).slice(0, 15);
+    var complaintIds = state.staffComplaints.map(function (x) { return x.id; });
+    queue.innerHTML = pending.length ? pending.map(function (c) {
+      var v = violByCode(c.violationCode);
+      var occ = conductOccurrence(c.against, c.violationCode, c.date || isoDate(new Date()), c.id);
+      var pen = regulationPenalty(v, occ, c.childRisk);
+      var ageWd = workingDaysAfter(tsToIsoDate(c.loggedAt), isoDate(new Date()));
+      var reviewerDefault = c.conflictOfInterest ? (c.recordedByRole === "Technical Director" ? "CEO" : "Technical Director") : "HR";
+      return '<div class="esc-item" data-cpirow="' + c.id + '"><div class="esc-info">' + conductRowHead(c) +
+        '<div style="margin-top:6px;">' +
+        '<span class="pill ' + (ageWd >= 2 ? 'crit' : 'warn') + '">Under HR review · ' + ageWd + ' working day(s)</span> ' +
+        (c.caseOpenedAt ? '<span class="pill ok">Case opened ' + relTime(c.caseOpenedAt) + '</span> ' : '') +
+        (c.conflictOfInterest ? '<span class="pill warn">HR conflict of interest → ' + reviewerDefault + ' reviews</span>' : '') + '</div>' +
+        '<p class="hint" style="margin:8px 0 2px;">Violation (HR can correct):</p>' +
+        '<select data-cpi-fix="' + c.id + '">' + violOptionsHtml(c.violationCode, { placeholderDisabled: true }) + '</select>' +
+        (v && v.childSafety ? '<select data-cpi-risk="' + c.id + '" style="margin-top:4px;"><option value="none"' + (c.childRisk === "none" || !c.childRisk ? " selected" : "") + '>No real risk</option><option value="real risk"' + (c.childRisk === "real risk" ? " selected" : "") + '>Real risk → Level C</option><option value="harmed"' + (c.childRisk === "harmed" ? " selected" : "") + '>Child harmed → Level D</option></select>' : '') +
+        '<div class="esc-meta" style="margin-top:4px;">Occurrence within 6 months: <strong>' + occ + '</strong> · Level <strong>' + pen.level + '</strong> · Suggested: <strong>' + escapeHtml(pen.penalty) + '</strong></div>' +
+        '<p class="hint" style="margin:8px 0 2px;">Case / complaint ID (required to confirm):</p>' +
+        '<input type="text" data-cpi-case="' + c.id + '" list="cpi-case-ids" value="' + escapeHtml(c.caseId || "") + '" placeholder="e.g. x1765... (from Complaints inbox)">' +
+        '<p class="hint" style="margin:8px 0 2px;">Final penalty:</p>' +
+        '<select data-cpi-final="' + c.id + '"><option value="">Same as suggested</option>' + penaltyChoices(v).map(function (p) { return '<option' + (c.finalPenalty === p ? " selected" : "") + '>' + escapeHtml(p) + '</option>'; }).join("") + '</select>' +
+        '<textarea data-cpi-reason="' + c.id + '" rows="2" dir="auto" placeholder="Reason — required if the final penalty differs from the suggested one" style="margin-top:4px;">' + escapeHtml(c.finalPenaltyReason || "") + '</textarea>' +
+        '<div class="wish-anon-row" style="margin-top:6px;"><input type="checkbox" id="cpi-coi-' + c.id + '" data-cpi-coi="' + c.id + '"' + (c.conflictOfInterest ? " checked" : "") + '><label for="cpi-coi-' + c.id + '">HR has a personal connection (conflict of interest) — move the review to the ' + (c.recordedByRole === "Technical Director" ? "CEO" : "Technical Director") + '</label></div>' +
+        '<p class="hint" style="margin:8px 0 2px;">Reviewing as:</p>' +
+        '<select data-cpi-reviewer="' + c.id + '"><option' + (reviewerDefault === "HR" ? " selected" : "") + '>HR</option><option' + (reviewerDefault === "Technical Director" ? " selected" : "") + '>Technical Director</option><option' + (reviewerDefault === "CEO" ? " selected" : "") + '>CEO</option></select>' +
+        '<p class="field-error" data-cpi-err="' + c.id + '" style="display:none;"></p>' +
+        '<div class="esc-actions" style="margin-top:8px; flex-wrap:wrap;">' +
+        (c.caseOpenedAt ? '' : '<button class="btn small secondary" data-cpi-open="' + c.id + '">Open case (staff member is told)</button>') +
+        '<button class="btn small secondary" data-cpi-confirm="' + c.id + '">Confirmed</button>' +
+        '<button class="btn small secondary" data-cpi-notconfirm="' + c.id + '">Not confirmed</button>' +
+        '<button class="btn small danger" data-delete-cpi="' + c.id + '"></button>' +
+        '</div></div></div>';
+    }).join("") + '<datalist id="cpi-case-ids">' + complaintIds.map(function (id) { return '<option value="' + escapeHtml(id) + '">'; }).join("") + '</datalist>'
+      : '<p class="empty-note">Nothing waiting for HR review.</p>';
+    done.innerHTML = decided.length ? decided.map(function (c) {
+      var st = c.status || "Pre-regulation";
+      return '<div class="esc-item"><div class="esc-info">' + conductRowHead(c) +
+        '<div style="margin-top:6px;"><span class="pill ' + (st === "Confirmed" ? 'crit' : st === "Not confirmed" ? 'ok' : '') + '">' + escapeHtml(st) + '</span>' +
+        (c.caseId ? ' <span class="pill">Case ' + escapeHtml(c.caseId) + '</span>' : '') +
+        (c.finalPenalty || c.suggestedPenalty ? ' <span class="pill">' + escapeHtml(c.finalPenalty || c.suggestedPenalty) + '</span>' : '') +
+        (c.reviewedByRole ? ' <span class="hint">by ' + escapeHtml(c.reviewedByRole) + ' (' + escapeHtml(c.reviewedByName || "") + ')' + (c.reviewedAt ? ' · ' + relTime(c.reviewedAt) : '') + '</span>' : '') + '</div>' +
+        (c.finalPenaltyReason ? '<div class="esc-meta"><em>Reason: ' + escapeHtml(c.finalPenaltyReason) + '</em></div>' : '') +
+        '</div></div>';
+    }).join("") : '<p class="empty-note">No decided records yet.</p>';
+
+    function rowErr(id, msg) { var e = queue.querySelector('[data-cpi-err="' + id + '"]'); if (e) { e.textContent = msg; e.style.display = msg ? "block" : "none"; } }
+    queue.querySelectorAll("[data-cpi-fix]").forEach(function (sel) {
+      sel.addEventListener("change", function () {
+        var code = sel.value;
+        updateConduct(sel.getAttribute("data-cpi-fix"), { violationCode: code, type: conductTypeFor(code) });
+      });
+    });
+    queue.querySelectorAll("[data-cpi-risk]").forEach(function (sel) {
+      sel.addEventListener("change", function () { updateConduct(sel.getAttribute("data-cpi-risk"), { childRisk: sel.value }); });
+    });
+    queue.querySelectorAll("[data-cpi-coi]").forEach(function (cb) {
+      cb.addEventListener("change", function () { updateConduct(cb.getAttribute("data-cpi-coi"), { conflictOfInterest: cb.checked, hrNotifiedAt: "" }); });
+    });
+    queue.querySelectorAll("[data-cpi-open]").forEach(function (b) {
+      armConfirm(b, b.textContent, "Confirm — open case", function () {
+        if (!whoInput.value.trim()) return rowErr(b.getAttribute("data-cpi-open"), 'Enter your name in "Logging as" first.');
+        updateConduct(b.getAttribute("data-cpi-open"), { caseOpenedAt: new Date().toISOString() });
+      });
+    });
+    function decide(id, status) {
+      var c = state.conductIncidents.filter(function (x) { return x.id === id; })[0];
+      if (!c) return;
+      var row = queue.querySelector('[data-cpirow="' + id + '"]');
+      var caseId = row.querySelector('[data-cpi-case="' + id + '"]').value.trim();
+      var finalSel = row.querySelector('[data-cpi-final="' + id + '"]').value;
+      var reason = row.querySelector('[data-cpi-reason="' + id + '"]').value.trim();
+      var reviewer = row.querySelector('[data-cpi-reviewer="' + id + '"]').value;
+      if (!whoInput.value.trim()) return rowErr(id, 'Enter your name in "Logging as" at the top first.');
+      if (c.conflictOfInterest && reviewer === "HR") return rowErr(id, "HR declared a conflict of interest — the " + (c.recordedByRole === "Technical Director" ? "CEO" : "Technical Director") + " must review this one.");
+      if (!c.conflictOfInterest && reviewer !== "HR") return rowErr(id, "Only HR confirms (unless HR ticks conflict of interest).");
+      if (c.conflictOfInterest && c.recordedByRole === "Technical Director" && reviewer !== "CEO") return rowErr(id, "The Technical Director recorded this one, so the CEO reviews it.");
+      var v = violByCode(c.violationCode);
+      var occ = conductOccurrence(c.against, c.violationCode, c.date, c.id);
+      var pen = regulationPenalty(v, occ, c.childRisk);
+      var patch = { status: status, reviewedByName: whoInput.value.trim(), reviewedByRole: reviewer, reviewedAt: new Date().toISOString(), caseId: caseId, occurrence: occ, level: pen.level, suggestedPenalty: pen.penalty };
+      if (status === "Confirmed") {
+        if (!caseId) return rowErr(id, "A case / complaint ID is required to confirm.");
+        var finalP = finalSel || pen.penalty;
+        if (finalSel && finalSel !== pen.penalty && !reason) return rowErr(id, "The final penalty differs from the regulation's suggestion — write the reason.");
+        patch.finalPenalty = finalP; patch.finalPenaltyReason = reason;
+        if (!c.caseOpenedAt) patch.caseOpenedAt = new Date().toISOString();
+      }
+      rowErr(id, "");
+      updateConduct(id, patch);
+    }
+    queue.querySelectorAll("[data-cpi-confirm]").forEach(function (b) {
+      armConfirm(b, "Confirmed", "Confirm — it counts", function () { decide(b.getAttribute("data-cpi-confirm"), "Confirmed"); });
+    });
+    queue.querySelectorAll("[data-cpi-notconfirm]").forEach(function (b) {
+      armConfirm(b, "Not confirmed", "Confirm — not confirmed", function () { decide(b.getAttribute("data-cpi-notconfirm"), "Not confirmed"); });
+    });
+    queue.querySelectorAll("[data-delete-cpi]").forEach(function (b) {
+      armConfirm(b, "Delete", "Confirm Delete", function () { deleteEntry("conductIncident", b.getAttribute("data-delete-cpi")); });
+    });
+  }
+
+  // ================= COMPLAINTS INBOX additions (§7) =================
+  var RECEIVED_VIA = ["Quick Log", "HR in person", "Email", "WhatsApp", "HOD", "Auto from Observation", "Auto from Meeting"];
+  function staffRidByName(name) {
+    var k = normalizeName(name);
+    var p = state.staffDirectory.filter(function (x) { return normalizeName(x.name) === k; })[0];
+    return p ? p._rid : "";
+  }
+  function complaintRegulationHtml(x) {
+    var linked = state.conductIncidents.filter(function (c) { return c.caseId === x.id; })[0];
+    var others = state.staffComplaints.filter(function (y) { return y.id !== x.id && !y.mergedInto; });
+    var ackWd = x.hrLoggedAt ? null : workingDaysAfter(tsToIsoDate(x.loggedAt), isoDate(new Date()));
+    var staffSel = '<select data-cxr-staff="' + x.id + '"><option value="">Staff member…</option>' +
+      state.staffDirectory.filter(function (p) { return p.active; }).sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (p) {
+        return '<option value="' + p._rid + '"' + (p._rid === staffRidByName(x.againstName) ? " selected" : "") + '>' + escapeHtml(p.name) + '</option>';
+      }).join("") + '</select>';
+    return '<div style="margin-top:8px; padding:8px; border:1px dashed var(--border, #ddd); border-radius:8px;">' +
+      '<div class="esc-meta"><strong>Case ID:</strong> ' + escapeHtml(x.id) +
+      (x.routedTo && x.routedTo !== "HR" ? ' · <span class="pill warn">Handled by ' + escapeHtml(x.routedTo) + '</span>' : '') +
+      (x.autoSourceRef ? ' · <span class="pill">Auto case</span>' : '') +
+      (x.mergedInto ? ' · <span class="pill">Merged into ' + escapeHtml(x.mergedInto) + ' — counts nowhere</span>' : '') + '</div>' +
+      (x.hrLoggedAt ? '<div class="esc-meta">HR logged it ' + relTime(x.hrLoggedAt) + '</div>'
+        : '<div class="esc-meta" style="color:#b4541a;">Not yet logged by HR (' + ackWd + ' working day(s); rule: within 1) <button class="btn small secondary" data-cxr-ack="' + x.id + '">HR logged it</button></div>') +
+      '<p class="hint" style="margin:6px 0 2px;">Received via:</p>' +
+      '<select data-cxr-via="' + x.id + '"><option value="">—</option>' + RECEIVED_VIA.map(function (r) { return '<option' + (x.receivedVia === r ? " selected" : "") + '>' + r + '</option>'; }).join("") + '</select>' +
+      '<p class="hint" style="margin:6px 0 2px;">Violation (HR sets during the investigation):</p>' +
+      '<select data-cxr-viol="' + x.id + '">' + violOptionsHtml(x.violationCode, { allowUnsure: true, placeholder: "—" }) + '</select>' +
+      '<p class="hint" style="margin:6px 0 2px;">Violation confirmed?</p>' +
+      '<div class="chip-row"><button type="button" class="chip small" data-cxr-conf="' + x.id + '" data-val="yes" aria-pressed="' + (x.violationConfirmed === "yes") + '">Yes</button>' +
+      '<button type="button" class="chip small" data-cxr-conf="' + x.id + '" data-val="no" aria-pressed="' + (x.violationConfirmed === "no") + '">No — close, no violation</button></div>' +
+      '<p class="hint" style="margin:6px 0 2px;">Decided penalty:</p>' +
+      '<input type="text" dir="auto" data-cxr-pen="' + x.id + '" value="' + escapeHtml(x.decidedPenalty || "") + '" placeholder="e.g. Written warning">' +
+      (x.violationConfirmed === "yes" && x.violationCode && x.violationCode !== "unsure"
+        ? (linked ? '<div class="esc-meta" style="margin-top:6px;">✓ In Conduct &amp; Policy: ' + escapeHtml(linked.status || "") + '</div>'
+          : '<div style="margin-top:6px;">' + staffSel + ' <button class="btn small secondary" data-cxr-record="' + x.id + '">Record in Conduct &amp; Policy (HR review queue)</button><p class="field-error" data-cxr-err="' + x.id + '" style="display:none;"></p></div>')
+        : '') +
+      '<p class="hint" style="margin:6px 0 2px;">Same act as another complaint? (one act = one record)</p>' +
+      '<select data-cxr-merge="' + x.id + '"><option value="">Not a duplicate</option>' + others.slice(0, 40).map(function (y) {
+        return '<option value="' + escapeHtml(y.id) + '"' + (x.mergedInto === y.id ? " selected" : "") + '>' + escapeHtml(y.id + " — " + y.againstName + " " + (y.date ? isoToDMY(y.date) : "")) + '</option>';
+      }).join("") + '</select>' +
+      '</div>';
+  }
+  function wireComplaintRegulation(wrap) {
+    wrap.querySelectorAll("[data-cxr-ack]").forEach(function (b) {
+      b.addEventListener("click", function () { updateStaffComplaint(b.getAttribute("data-cxr-ack"), { hrLoggedAt: new Date().toISOString() }); });
+    });
+    wrap.querySelectorAll("[data-cxr-via]").forEach(function (s) {
+      s.addEventListener("change", function () { updateStaffComplaint(s.getAttribute("data-cxr-via"), { receivedVia: s.value || null }); });
+    });
+    wrap.querySelectorAll("[data-cxr-viol]").forEach(function (s) {
+      s.addEventListener("change", function () { updateStaffComplaint(s.getAttribute("data-cxr-viol"), { violationCode: s.value }); });
+    });
+    wrap.querySelectorAll("[data-cxr-conf]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var val = b.getAttribute("data-val");
+        var patch = { violationConfirmed: val };
+        if (val === "no") patch.status = "resolved";
+        updateStaffComplaint(b.getAttribute("data-cxr-conf"), patch);
+      });
+    });
+    wrap.querySelectorAll("[data-cxr-pen]").forEach(function (inp) {
+      inp.addEventListener("change", function () { updateStaffComplaint(inp.getAttribute("data-cxr-pen"), { decidedPenalty: inp.value.trim() }); });
+    });
+    wrap.querySelectorAll("[data-cxr-merge]").forEach(function (s) {
+      s.addEventListener("change", function () { updateStaffComplaint(s.getAttribute("data-cxr-merge"), { mergedInto: s.value }); });
+    });
+    wrap.querySelectorAll("[data-cxr-record]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-cxr-record");
+        var x = state.staffComplaints.filter(function (y) { return y.id === id; })[0];
+        var rid = (wrap.querySelector('[data-cxr-staff="' + id + '"]') || {}).value;
+        var errEl = wrap.querySelector('[data-cxr-err="' + id + '"]');
+        function fail(m) { if (errEl) { errEl.textContent = m; errEl.style.display = "block"; } }
+        if (!whoInput.value.trim()) return fail('Enter your name in "Logging as" at the top first.');
+        if (!rid) return fail("Choose the staff member this case is about.");
+        if (CEO_RIDS.indexOf(rid) !== -1) return fail("The CEO is excluded from the Penalties Regulation.");
+        var v = violByCode(x.violationCode);
+        var date = x.date || isoDate(new Date());
+        var occ = conductOccurrence(rid, x.violationCode, date);
+        var pen = regulationPenalty(v, occ, "");
+        var entry = { id: "cpi" + Date.now(), date: date, type: conductTypeFor(x.violationCode), against: rid, dept: DEPTS.indexOf(x.againstDept) !== -1 ? x.againstDept : "",
+          description: "From complaint " + x.id + ": " + (x.detail || ""), loggedByName: whoInput.value.trim(), loggedAt: new Date().toISOString(),
+          violationCode: x.violationCode, level: pen.level, childRisk: "", occurrence: occ, suggestedPenalty: pen.penalty, recordedByRole: "HR",
+          status: "Under HR review", caseId: x.id, finalPenalty: x.decidedPenalty || "", finalPenaltyReason: "", conflictOfInterest: false, caseOpenedAt: "" };
+        atCreate(TABLES.conductIncidents, compact({ id: entry.id, date: entry.date, type: entry.type, against: [rid], dept: entry.dept || undefined, description: entry.description,
+          loggedByName: entry.loggedByName, loggedAt: entry.loggedAt, violationCode: entry.violationCode, level: entry.level, occurrence: occ,
+          suggestedPenalty: entry.suggestedPenalty, recordedByRole: "HR", status: "Under HR review", caseId: x.id, finalPenalty: entry.finalPenalty || undefined
+        })).then(function (rec) { entry._rid = rec.id; state.conductIncidents.unshift(entry); render(); }).catch(handleSaveFailure);
+      });
+    });
+  }
+
+  // ================= MONTHLY CLOSE (§2) =================
+  var MC_STATUSES = ["Open", "Ready for TD final confirmation", "Confirmed by TD"];
+  function mcMonthOptions() {
+    var sel = document.getElementById("mc-month");
+    if (!sel || sel.options.length) return;
+    var now = new Date();
+    for (var k = 0; k < 4; k++) {
+      var d = new Date(now.getFullYear(), now.getMonth() - k, 1);
+      var ym = d.getFullYear() + "-" + pad2(d.getMonth() + 1);
+      var o = document.createElement("option");
+      o.value = ym; o.textContent = d.toLocaleString("en-GB", { month: "long", year: "numeric" });
+      sel.appendChild(o);
+    }
+    // Default: last month while it isn't confirmed yet (the close happens in
+    // the first days of the following month), otherwise this month.
+    var prev = sel.options[1].value;
+    sel.value = settingVal("kpiMonthStatus|" + prev, "Open") !== "Confirmed by TD" && now.getDate() <= 10 ? prev : sel.options[0].value;
+    sel.addEventListener("change", renderMonthClose);
+  }
+  function mcLog(ym) { try { return JSON.parse(settingVal("kpiMonthLog|" + ym, "{}")) || {}; } catch (e) { return {}; } }
+  function renderMonthClose() {
+    mcMonthOptions();
+    var sel = document.getElementById("mc-month"), box = document.getElementById("mc-status"), list = document.getElementById("mc-delays");
+    if (!sel || !box || !list) return;
+    var ym = sel.value, status = settingVal("kpiMonthStatus|" + ym, "Open") || "Open", log = mcLog(ym);
+    var cls = status === "Confirmed by TD" ? "ok" : status === "Open" ? "warn" : "";
+    box.innerHTML = '<span class="pill ' + cls + '" style="font-size:13px;">' + escapeHtml(status) + '</span>' +
+      (log.readyAt ? '<div class="esc-meta">Ready: ' + escapeHtml(log.readyBy || "") + ' · ' + new Date(log.readyAt).toLocaleString("en-GB") + '</div>' : '') +
+      (log.confirmedAt ? '<div class="esc-meta">Confirmed: ' + escapeHtml(log.confirmedBy || "") + ' · ' + new Date(log.confirmedAt).toLocaleString("en-GB") + '</div>' : '') +
+      (regulationLive() ? '' : '<div class="esc-meta" style="opacity:.75;">Penalties Regulation not live yet (Settings → regulationGoLiveDate is empty): data is recorded only.</div>');
+    var rows = delayRowsForMonth(ym);
+    var locked = status === "Confirmed by TD";
+    list.innerHTML = rows.length ? rows.map(function (r) {
+      var key = r.kind + ":" + r.rec.id;
+      return '<div class="esc-item"><div class="esc-info">' +
+        '<div class="esc-dept">' + escapeHtml(r.label) + ' — ' + escapeHtml(r.dept || "") + ' — ' + escapeHtml(r.person || "") + '</div>' +
+        '<div class="esc-meta">' + (r.kind === "esc" ? 'Requested ' : 'Due ') + isoToDMY(r.from) + ' · ' + (r.open ? 'still open (counted to ' + isoToDMY(r.asOf) + ')' : (r.kind === "esc" ? 'resolved ' : 'delivered ') + isoToDMY(r.end)) + '</div>' +
+        '<div style="margin-top:4px;"><select data-mc-caused="' + key + '"' + (locked ? " disabled" : "") + '><option value=""' + (r.rec.causedByOther === "yes" ? "" : " selected") + '>Their own delay</option><option value="yes"' + (r.rec.causedByOther === "yes" ? " selected" : "") + '>Caused by someone else</option></select>' +
+        (r.rec.causedByOther === "yes" ? ' <input type="text" dir="auto" data-mc-who="' + key + '" value="' + escapeHtml(r.rec.causedByWho || "") + '" placeholder="Who? (HOD review / Admin / Family / name)" style="max-width:240px;"' + (locked ? " disabled" : "") + '>' : '') + '</div>' +
+        '</div><span class="pill ' + (r.rec.causedByOther === "yes" ? '' : r.late >= 5 ? 'crit' : 'warn') + '">' + r.late + ' working day' + (r.late === 1 ? '' : 's') + ' late</span></div>';
+    }).join("") : '<p class="empty-note">No delays past their deadline in this month.</p>';
+    function recFor(key) { var k = key.split(":"); return { kind: k[0], rec: (k[0] === "esc" ? state.escalations : state.delayedReports).filter(function (x) { return x.id === k.slice(1).join(":"); })[0] }; }
+    function patchDelay(key, patch) {
+      var t = recFor(key); if (!t.rec || !t.rec._rid) return;
+      atUpdate(t.kind === "esc" ? TABLES.escalations : TABLES.delayedReports, t.rec._rid, patch).then(function () {
+        Object.keys(patch).forEach(function (k) { t.rec[k] = patch[k]; }); render();
+      }).catch(handleSaveFailure);
+    }
+    list.querySelectorAll("[data-mc-caused]").forEach(function (s) { s.addEventListener("change", function () { patchDelay(s.getAttribute("data-mc-caused"), { causedByOther: s.value }); }); });
+    list.querySelectorAll("[data-mc-who]").forEach(function (i) { i.addEventListener("change", function () { patchDelay(i.getAttribute("data-mc-who"), { causedByWho: i.value.trim() }); }); });
+    document.getElementById("mc-ready").disabled = status !== "Open";
+    document.getElementById("mc-confirm").disabled = status !== "Ready for TD final confirmation";
+    document.getElementById("mc-reopen").disabled = status === "Open";
+  }
+  (function wireMonthClose() {
+    var err = document.getElementById("mc-error"), ok = makeSubmitConfirm("mc-confirm-msg");
+    function fail(m) { err.textContent = m; err.style.display = "block"; }
+    function sequential(list, fn) { return list.reduce(function (p, x) { return p.then(function () { return fn(x); }); }, Promise.resolve()); }
+    document.getElementById("mc-ready").addEventListener("click", function () {
+      var ym = document.getElementById("mc-month").value;
+      if (!whoInput.value.trim()) return fail('Enter your name in "Logging as" at the top first.');
+      err.style.display = "none";
+      var btn = this; btn.disabled = true; btn.textContent = "Saving working days late…";
+      var rows = delayRowsForMonth(ym);
+      sequential(rows, function (r) {
+        var patch = { workingDaysLate: r.late, lateAsOf: r.asOf };
+        return atUpdate(r.kind === "esc" ? TABLES.escalations : TABLES.delayedReports, r.rec._rid, patch).then(function () { r.rec.workingDaysLate = r.late; r.rec.lateAsOf = r.asOf; });
+      }).then(function () {
+        var log = mcLog(ym); log.readyBy = whoInput.value.trim(); log.readyAt = new Date().toISOString(); delete log.confirmedBy; delete log.confirmedAt;
+        return setSetting("kpiMonthLog|" + ym, JSON.stringify(log)).then(function () { return setSetting("kpiMonthStatus|" + ym, "Ready for TD final confirmation"); });
+      }).then(function () { btn.textContent = "Mark Ready for TD final confirmation"; render(); ok.show(); })
+        .catch(function (e) { btn.textContent = "Mark Ready for TD final confirmation"; btn.disabled = false; handleSaveFailure(e); });
+    });
+    document.getElementById("mc-confirm").addEventListener("click", function () {
+      var ym = document.getElementById("mc-month").value;
+      if (!whoInput.value.trim()) return fail('Enter your name in "Logging as" at the top first.');
+      err.style.display = "none";
+      var log = mcLog(ym); log.confirmedBy = whoInput.value.trim(); log.confirmedAt = new Date().toISOString();
+      setSetting("kpiMonthLog|" + ym, JSON.stringify(log)).then(function () { return setSetting("kpiMonthStatus|" + ym, "Confirmed by TD"); })
+        .then(function () { render(); ok.show(); }).catch(handleSaveFailure);
+    });
+    armConfirm(document.getElementById("mc-reopen"), "Reopen month", "Confirm — reopen", function () {
+      var ym = document.getElementById("mc-month").value;
+      var log = mcLog(ym); log.reopenedBy = whoInput.value.trim(); log.reopenedAt = new Date().toISOString();
+      setSetting("kpiMonthLog|" + ym, JSON.stringify(log)).then(function () { return setSetting("kpiMonthStatus|" + ym, "Open"); })
+        .then(render).catch(handleSaveFailure);
+    });
+  })();
+
+  // ================= CHILD INCIDENT (§6) =================
+  deptOptions(document.getElementById("ci-dept"), true, DEPTS.concat(["Daycare", "Other"]));
+  wireDateField("ci-date", "ci-date-native", "ci-date-pick");
+  var ciType = null, ciInformed = {};
+  wireCovChips("ci-type", function (v) { ciType = v; });
+  document.querySelectorAll("#ci-informed .chip").forEach(function (c) {
+    c.addEventListener("click", function () {
+      var k = c.getAttribute("data-val"); ciInformed[k] = !ciInformed[k];
+      c.setAttribute("aria-pressed", ciInformed[k] ? "true" : "false");
+    });
+  });
+  var ciConfirm = makeSubmitConfirm("ci-confirm");
+  document.getElementById("ci-submit").addEventListener("click", function () {
+    ciConfirm.hide();
+    var err = document.getElementById("ci-error");
+    function fail(m) { err.textContent = m; err.style.display = "block"; }
+    var child = document.getElementById("ci-child").value.trim();
+    var dept = document.getElementById("ci-dept").value;
+    var date = parseDMY(document.getElementById("ci-date").value);
+    var time = document.getElementById("ci-time").value;
+    var typeOther = document.getElementById("ci-type-other").value.trim();
+    var how = document.getElementById("ci-how").value.trim();
+    var present = document.getElementById("ci-present").value.trim();
+    var action = document.getElementById("ci-action").value.trim();
+    if (!whoInput.value.trim()) return fail('Enter your name in "Logging as" at the top before sending.');
+    if (!child) return fail("Enter the child's name.");
+    if (!date) return fail("Enter a valid date (DD/MM/YYYY).");
+    if (!time) return fail("Enter the time.");
+    if (!ciType) return fail("Choose the type of injury.");
+    if (ciType === "Other" && !typeOther) return fail("Describe the injury.");
+    if (!how) return fail("Write how it happened.");
+    if (!present) return fail("Write who was present.");
+    if (!action) return fail("Write the action taken.");
+    err.style.display = "none";
+    var informed = ["HOD", "Parents", "DSL"].filter(function (k) { return ciInformed[k]; }).join(", ");
+    var fields = compact({ id: "ci" + Date.now(), child: child, dept: dept, date: date, time: time,
+      injuryType: ciType + (typeOther ? " — " + typeOther : ""), howItHappened: how, whoWasPresent: present,
+      informed: informed, actionTaken: action, reportedBy: whoInput.value.trim(), loggedAt: new Date().toISOString() });
+    atCreate(TABLES.childIncidents, fields).then(function () {
+      ["ci-child", "ci-time", "ci-type-other", "ci-how", "ci-present", "ci-action"].forEach(function (id) { document.getElementById(id).value = ""; });
+      document.getElementById("ci-dept").value = "";
+      ciType = null; ciInformed = {};
+      document.querySelectorAll("#ci-type .chip, #ci-informed .chip").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+      ciConfirm.show();
+    }).catch(handleSaveFailure);
+  });
+
+  function renderRegulation() {
+    renderLangSwitches();
+    try { renderMonthClose(); } catch (e) { if (window.console) console.error(e); }
   }
 
   // ---- initial load ----
