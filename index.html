@@ -1666,99 +1666,10 @@
   </div>
   <p class="submit-confirm" id="cx-confirm" style="display:none;">Complaint submitted confidentially ✓</p>
 
-  <!-- CHILD INCIDENT (added 2026-12-11, change list §6) — open to all staff,
-       no code. Injuries must be reported immediately; an email goes to the
-       Technical Director + DSL (scheduled task "Zoud Quick Log — Child
-       Incident Alerts"). Not shown in the HR tab. -->
-  <div class="action" id="action-childincident" data-open="false">
-    <button class="action-head" data-toggle="action-childincident">
-      <span class="action-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 4v6c0 5-3.8 9.3-9 10-5.2-.7-9-5-9-10V6z"></path><path d="M12 8v5"></path><path d="M12 16h.01"></path></svg>
-      </span>
-      <span class="action-text">
-        <div class="action-title">Child Incident / Injury</div>
-        <div class="action-sub">Report immediately — goes straight to the Technical Director and the DSL</div>
-      </span>
-      <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
-    </button>
-    <div class="action-body">
-      <p class="notice-purple">Report any injury the same moment you can. First make the child safe and inform your HOD. Your name ("Logging as" at the top) is saved with the report.</p>
-      <label for="ci-child">Child</label>
-      <input type="text" dir="auto" id="ci-child" list="child-names-list" placeholder="Child's name">
-      <label for="ci-dept">Department</label>
-      <select id="ci-dept"></select>
-      <label for="ci-date">Date</label>
-      <div class="date-field">
-        <input type="text" id="ci-date" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off">
-        <button type="button" class="date-pick-btn" id="ci-date-pick" aria-label="Open calendar">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
-        </button>
-        <input type="date" id="ci-date-native" tabindex="-1" aria-hidden="true">
-      </div>
-      <label for="ci-time">Time</label>
-      <input type="time" id="ci-time">
-      <label>Type of injury</label>
-      <div class="chip-row" id="ci-type">
-        <button type="button" class="chip" data-val="Fall">Fall</button>
-        <button type="button" class="chip" data-val="Bump / bruise">Bump / bruise</button>
-        <button type="button" class="chip" data-val="Cut / scratch">Cut / scratch</button>
-        <button type="button" class="chip" data-val="Bite">Bite</button>
-        <button type="button" class="chip" data-val="Pinched finger">Pinched finger</button>
-        <button type="button" class="chip" data-val="Other">Other</button>
-      </div>
-      <input type="text" dir="auto" id="ci-type-other" placeholder="Describe the injury (body part, how bad)" style="margin-top:6px;">
-      <label for="ci-how">How did it happen?</label>
-      <textarea dir="auto" id="ci-how" rows="3" placeholder="Where, what the child was doing, what happened"></textarea>
-      <label for="ci-present">Who was present?</label>
-      <input type="text" dir="auto" id="ci-present" list="names-list" placeholder="Names, comma separated">
-      <label>Who has been informed?</label>
-      <div class="chip-row" id="ci-informed">
-        <button type="button" class="chip" data-val="HOD" aria-pressed="false">HOD</button>
-        <button type="button" class="chip" data-val="Parents" aria-pressed="false">Parents</button>
-        <button type="button" class="chip" data-val="DSL" aria-pressed="false">DSL</button>
-      </div>
-      <label for="ci-action">Action taken</label>
-      <textarea dir="auto" id="ci-action" rows="2" placeholder="First aid, ice, rest, called parents, doctor..."></textarea>
-      <button class="btn" id="ci-submit">Send incident report</button>
-      <p class="field-error" id="ci-error" style="display:none;"></p>
-    </div>
-  </div>
-  <p class="submit-confirm" id="ci-confirm" style="display:none;">Reported ✓ — the Technical Director and DSL are being emailed now.</p>
-
-  <!-- MEETING RULES (added 2026-12-11, change list §12) — visible to all
-       staff, no code. Mirrors the Work Policy / Penalties Regulation. -->
-  <div class="action" id="action-meetingrules" data-open="false">
-    <button class="action-head" data-toggle="action-meetingrules">
-      <span class="action-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"></rect><path d="M22 8l-6 4 6 4z"></path></svg>
-      </span>
-      <span class="action-text">
-        <div class="action-title">Meeting rules</div>
-        <div class="action-sub">What counts in a meeting, and how excuses work</div>
-      </span>
-      <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
-    </button>
-    <div class="action-body">
-      <ul style="margin:0; padding-inline-start:18px; line-height:1.6;">
-        <li>Meetings are logged <strong>by exception only</strong> — nothing is recorded if you are on time, on camera and engaged.</li>
-        <li>Late up to 10 minutes and late more than 10 minutes are recorded separately.</li>
-        <li><strong>Camera off</strong> means off for more than 5 minutes without permission from the meeting lead.</li>
-        <li><strong>Absent</strong> counts only when there was no notice and no replacement.</li>
-        <li><strong>Excuses:</strong> an excuse sent to the meeting lead <em>before</em> the meeting starts is accepted up to <strong>2 times a month</strong>. From the 3rd excuse in the same month it counts as a normal entry.</li>
-        <li>Meeting entries follow the same Penalties Regulation ladder as every other violation (counted over 6 months).</li>
-      </ul>
-      <div dir="rtl" style="margin-top:10px; line-height:1.7;">
-        <ul style="margin:0; padding-inline-start:18px;">
-          <li>الاجتماعات بتتسجل <strong>بالاستثناء بس</strong> — لو حضرت في ميعادك والكاميرا مفتوحة ومشارك، مفيش حاجة بتتسجل.</li>
-          <li>التأخير لحد ١٠ دقايق والتأخير أكتر من ١٠ دقايق بيتسجلوا كل واحد لوحده.</li>
-          <li><strong>الكاميرا مقفولة</strong> يعني أكتر من ٥ دقايق من غير إذن مدير الاجتماع.</li>
-          <li><strong>الغياب</strong> بيتحسب بس لو مفيش إخطار ومفيش بديل.</li>
-          <li><strong>الأعذار:</strong> العذر اللي بيتبعت لمدير الاجتماع <em>قبل</em> ما الاجتماع يبدأ بيتقبل لحد <strong>مرتين في الشهر</strong>. من تالت عذر في نفس الشهر بيتحسب عادي.</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-
+  <!-- Child Incident form and Meeting rules card were added 2026-12-11 and
+       removed the same evening at Haidy's request (she sends the rules by
+       email). The ChildIncidents table and its email step stay in place,
+       unused, so the form can be restored later. -->
   <!-- RECOGNITION — moved out of Manager Access into #team-only-cards
        (added 2026-09-04, reversing the original "manager-access only"
        decision from earlier the same engagement): per Haidy, an HOD
@@ -6842,6 +6753,8 @@
   })();
 
   // ================= CHILD INCIDENT (§6) =================
+  // Card removed 2026-12-11 (Haidy) — this block only runs if it comes back.
+  if (document.getElementById("ci-submit")) (function () {
   deptOptions(document.getElementById("ci-dept"), true, DEPTS.concat(["Daycare", "Other"]));
   wireDateField("ci-date", "ci-date-native", "ci-date-pick");
   var ciType = null, ciInformed = {};
@@ -6887,6 +6800,7 @@
       ciConfirm.show();
     }).catch(handleSaveFailure);
   });
+  })();
 
   function renderRegulation() {
     renderLangSwitches();
