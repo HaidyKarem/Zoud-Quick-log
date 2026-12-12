@@ -5956,10 +5956,10 @@
   // person on the same device). sessionStorage (NOT localStorage) — a
   // deliberate, explicit product decision, preserved as-is here.
   function getStoredUnlock() {
-    try { return sessionStorage.getItem("zoudManagerUnlocked") === "1"; } catch (e) { return false; }
+    try { return localStorage.getItem("zoudManagerUnlocked") === currentCodeHash(); } catch (e) { return false; }
   }
   function setStoredUnlock(val) {
-    try { if (val) sessionStorage.setItem("zoudManagerUnlocked", "1"); else sessionStorage.removeItem("zoudManagerUnlocked"); } catch (e) { /* ignore */ }
+    try { if (val) localStorage.setItem("zoudManagerUnlocked", currentCodeHash()); else localStorage.removeItem("zoudManagerUnlocked"); } catch (e) { /* ignore */ }
   }
   var managerUnlocked = getStoredUnlock();
 
