@@ -1063,6 +1063,43 @@
       <p class="section-label">Delays this month — working days late</p>
       <p class="hint" style="margin-top:0;">Working days are Sunday–Thursday (public holidays from Settings → <code>publicHolidays</code> are skipped). An item still open at close keeps the days reached at the close and carries into next month. Tick "Caused by someone else" when the delay was not this person's (HOD review, admin, the family) — it then does not count against them.</p>
       <div id="mc-delays"></div>
+
+      <!-- Lateness from Odoo (added 2026-12-12, Haidy): HR enters each shift
+           or session lateness from Odoo here, one row per incident, so the
+           monthly KPI package reads it instead of Haidy typing it by hand. -->
+      <p class="section-label" style="margin-top:18px;">Lateness from Odoo — shift &amp; session</p>
+      <p class="hint" style="margin-top:0;">One row per lateness, copied from Odoo. The KPI report reads these automatically: −10 if 10 min or less, −25 if over 10 min, −50 if over 60 min or the session was lost.</p>
+      <label for="lt-staff">Staff member</label>
+      <select id="lt-staff"></select>
+      <label for="lt-date">Date</label>
+      <div class="date-field">
+        <input type="text" id="lt-date" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off">
+        <button type="button" class="date-pick-btn" id="lt-date-pick" aria-label="Open calendar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+        </button>
+        <input type="date" id="lt-date-native" tabindex="-1" aria-hidden="true">
+      </div>
+      <label>Late to</label>
+      <div class="chip-row" id="lt-kind">
+        <button type="button" class="chip" data-val="Shift">Shift</button>
+        <button type="button" class="chip" data-val="Session">Session</button>
+      </div>
+      <label for="lt-minutes">Minutes late</label>
+      <input type="number" id="lt-minutes" min="1" max="600" inputmode="numeric" placeholder="e.g. 7 — leave empty if Odoo doesn't show it">
+      <div class="wish-anon-row" style="margin-top:8px;">
+        <input type="checkbox" id="lt-lost">
+        <label for="lt-lost">The session was lost because of it</label>
+      </div>
+      <label for="lt-note">Note (optional)</label>
+      <input type="text" dir="auto" id="lt-note" placeholder="Anything HR should remember about this one">
+      <button class="btn" id="lt-add" style="margin-top:8px;">Add lateness</button>
+      <p class="field-error" id="lt-error" style="display:none;"></p>
+      <div id="lt-list" style="margin-top:10px;"></div>
+      <div class="wish-anon-row" style="margin-top:12px;">
+        <input type="checkbox" id="mc-lateness-done">
+        <label for="mc-lateness-done">All of this month's shift and session lateness from Odoo is entered above (or there was none)</label>
+      </div>
+
       <p class="field-error" id="mc-error" style="display:none;"></p>
       <div class="esc-actions" style="margin-top:10px; flex-wrap:wrap; gap:6px;">
         <button class="btn" id="mc-ready">Mark Ready for TD final confirmation</button>
@@ -5956,10 +5993,10 @@
   // person on the same device). sessionStorage (NOT localStorage) — a
   // deliberate, explicit product decision, preserved as-is here.
   function getStoredUnlock() {
-    try { return localStorage.getItem("zoudManagerUnlocked") === currentCodeHash(); } catch (e) { return false; }
+    try { return sessionStorage.getItem("zoudManagerUnlocked") === "1"; } catch (e) { return false; }
   }
   function setStoredUnlock(val) {
-    try { if (val) localStorage.setItem("zoudManagerUnlocked", currentCodeHash()); else localStorage.removeItem("zoudManagerUnlocked"); } catch (e) { /* ignore */ }
+    try { if (val) sessionStorage.setItem("zoudManagerUnlocked", "1"); else sessionStorage.removeItem("zoudManagerUnlocked"); } catch (e) { /* ignore */ }
   }
   var managerUnlocked = getStoredUnlock();
 
@@ -6316,6 +6353,11 @@
         childSafety: f.childSafety === true, penalties: [f.penalty1 || "", f.penalty2 || "", f.penalty3 || "", f.penalty4 || ""], immediate: f.immediateMeasure || "",
         upgradeToBAt: f.upgradeToBAt || null, active: f.active === true, observationKey: f.observationKey || "", meetingFlag: f.meetingFlag || "" };
     }
+    if (key === "staffLateness") {
+      return { _rid: record.id, id: f.id || record.id, loggedAt: f.loggedAt || record.createdTime, staff: (f.staff || [])[0] || "", staffName: f.staffName || "",
+        date: f.date || "", month: f.month || (f.date || "").slice(0, 7), kind: f.kind || "", minutes: f.minutes === undefined || f.minutes === null ? null : f.minutes,
+        sessionLost: f.sessionLost === true, note: f.note || "", loggedByName: f.loggedByName || "" };
+    }
     if (key === "childIncidents") {
       return Object.assign({ _rid: record.id, id: f.id || record.id, loggedAt: f.loggedAt || record.createdTime }, f);
     }
@@ -6325,8 +6367,11 @@
   };
   TABLES.violationsCatalogue = "tbltePcc7mlEuYdxG";
   TABLES.childIncidents = "tblKkLvWbJix6ZOkX";
-  state.violationsCatalogue = []; state.childIncidents = [];
+  TABLES.staffLateness = "tbllWUXnus3LmgcaQ";
+  state.violationsCatalogue = []; state.childIncidents = []; state.staffLateness = [];
   TABLE_STATE_KEYS.push(["violationsCatalogue", TABLES.violationsCatalogue]);
+  TABLE_STATE_KEYS.push(["staffLateness", TABLES.staffLateness]);
+  DELETE_MAP.staffLateness = { arr: "staffLateness", table: TABLES.staffLateness };
   // Child incidents are written only (emailed by the scheduled task); the
   // page doesn't need to read them back, and the HR tab must not show them.
   DELETE_MAP.childIncident = { arr: "childIncidents", table: TABLES.childIncidents };
@@ -6724,6 +6769,7 @@
     document.getElementById("mc-ready").addEventListener("click", function () {
       var ym = document.getElementById("mc-month").value;
       if (!whoInput.value.trim()) return fail('Enter your name in "Logging as" at the top first.');
+      if (!document.getElementById("mc-lateness-done").checked) return fail("Tick the box confirming all of this month's Odoo lateness is entered (or that there was none).");
       err.style.display = "none";
       var btn = this; btn.disabled = true; btn.textContent = "Saving working days late…";
       var rows = delayRowsForMonth(ym);
@@ -6732,6 +6778,7 @@
         return atUpdate(r.kind === "esc" ? TABLES.escalations : TABLES.delayedReports, r.rec._rid, patch).then(function () { r.rec.workingDaysLate = r.late; r.rec.lateAsOf = r.asOf; });
       }).then(function () {
         var log = mcLog(ym); log.readyBy = whoInput.value.trim(); log.readyAt = new Date().toISOString(); delete log.confirmedBy; delete log.confirmedAt;
+        log.latenessEntered = true; log.latenessCount = state.staffLateness.filter(function (x) { return x.month === ym; }).length;
         return setSetting("kpiMonthLog|" + ym, JSON.stringify(log)).then(function () { return setSetting("kpiMonthStatus|" + ym, "Ready for TD final confirmation"); });
       }).then(function () { btn.textContent = "Mark Ready for TD final confirmation"; render(); ok.show(); })
         .catch(function (e) { btn.textContent = "Mark Ready for TD final confirmation"; btn.disabled = false; handleSaveFailure(e); });
@@ -6802,8 +6849,80 @@
   });
   })();
 
+  // ================= LATENESS FROM ODOO (2026-12-12) =================
+  // HR copies each shift/session lateness from Odoo; the monthly KPI package
+  // scores it with the standing rule below (same rule as before, when Haidy
+  // typed it by hand).
+  function latenessDeduction(x) {
+    if (x.sessionLost || (x.minutes && x.minutes > 60)) return 50;
+    if (x.minutes && x.minutes > 10) return 25;
+    return 10;
+  }
+  wireDateField("lt-date", "lt-date-native", "lt-date-pick");
+  var ltKind = null;
+  wireCovChips("lt-kind", function (v) { ltKind = v; });
+  function refreshLatenessStaff() {
+    var sel = document.getElementById("lt-staff");
+    if (!sel) return;
+    var cur = sel.value;
+    var active = state.staffDirectory.filter(function (p) { return p.active; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    sel.innerHTML = '<option value="" disabled selected>Choose the staff member</option>' + active.map(function (p) { return '<option value="' + escapeHtml(p._rid) + '">' + escapeHtml(p.name) + '</option>'; }).join("");
+    if (cur) sel.value = cur;
+  }
+  function renderLateness() {
+    refreshLatenessStaff();
+    var wrap = document.getElementById("lt-list"), mSel = document.getElementById("mc-month");
+    if (!wrap || !mSel) return;
+    var ym = mSel.value;
+    var rows = state.staffLateness.filter(function (x) { return x.month === ym; }).sort(function (a, b) { return (a.staffName + a.date).localeCompare(b.staffName + b.date); });
+    if (!rows.length) { wrap.innerHTML = '<p class="empty-note">No lateness entered for this month yet.</p>'; return; }
+    var byPerson = {};
+    rows.forEach(function (x) { (byPerson[x.staffName] = byPerson[x.staffName] || []).push(x); });
+    wrap.innerHTML = Object.keys(byPerson).map(function (name) {
+      var list = byPerson[name], total = list.reduce(function (s, x) { return s + latenessDeduction(x); }, 0);
+      return '<div class="esc-item"><div class="esc-info"><div class="esc-dept">' + escapeHtml(name) + ' — ' + list.length + ' time' + (list.length === 1 ? '' : 's') + '</div>' +
+        list.map(function (x) {
+          return '<div class="esc-meta">' + isoToDMY(x.date) + ' · ' + escapeHtml(x.kind) + ' · ' + (x.minutes ? x.minutes + ' min' : 'minutes unknown') + (x.sessionLost ? ' · <strong>session lost</strong>' : '') +
+            (x.note ? ' · <em>' + escapeHtml(x.note) + '</em>' : '') + ' <span class="hint">(−' + latenessDeduction(x) + ')</span> <button class="btn small danger" data-delete-lt="' + escapeHtml(x.id) + '"></button></div>';
+        }).join("") + '</div><span class="pill ' + (total >= 50 ? 'crit' : 'warn') + '">−' + Math.min(total, 100) + '</span></div>';
+    }).join("");
+    wrap.querySelectorAll("[data-delete-lt]").forEach(function (b) {
+      armConfirm(b, "Delete", "Confirm Delete", function () { deleteEntry("staffLateness", b.getAttribute("data-delete-lt")); });
+    });
+  }
+  document.getElementById("lt-add").addEventListener("click", function () {
+    var err = document.getElementById("lt-error");
+    function fail(m) { err.textContent = m; err.style.display = "block"; }
+    var rid = document.getElementById("lt-staff").value;
+    var date = parseDMY(document.getElementById("lt-date").value);
+    var minRaw = document.getElementById("lt-minutes").value.trim();
+    var minutes = minRaw ? parseInt(minRaw, 10) : null;
+    var lost = document.getElementById("lt-lost").checked;
+    var note = document.getElementById("lt-note").value.trim();
+    if (!whoInput.value.trim()) return fail('Enter your name in "Logging as" at the top first.');
+    if (!rid) return fail("Choose the staff member.");
+    if (!date) return fail("Enter a valid date (DD/MM/YYYY).");
+    if (!ltKind) return fail("Choose Shift or Session.");
+    if (minRaw && (!minutes || minutes < 1)) return fail("Minutes must be a number (or leave it empty if Odoo doesn't show it).");
+    err.style.display = "none";
+    var person = state.staffDirectory.filter(function (p) { return p._rid === rid; })[0];
+    var entry = { id: "lt" + Date.now(), staff: rid, staffName: person ? person.name : "", date: date, month: date.slice(0, 7), kind: ltKind, minutes: minutes, sessionLost: lost, note: note, loggedByName: whoInput.value.trim(), loggedAt: new Date().toISOString() };
+    var btn = this; btn.disabled = true;
+    atCreate(TABLES.staffLateness, compact({ id: entry.id, staff: [rid], staffName: entry.staffName, date: date, month: entry.month, kind: ltKind, minutes: minutes === null ? undefined : minutes, sessionLost: lost || undefined, note: note || undefined, source: "Odoo", loggedByName: entry.loggedByName, loggedAt: entry.loggedAt }))
+      .then(function (rec) {
+        entry._rid = rec.id; state.staffLateness.push(entry);
+        // Keep staff + date for quick entry of the next row; clear the rest.
+        document.getElementById("lt-minutes").value = ""; document.getElementById("lt-lost").checked = false; document.getElementById("lt-note").value = "";
+        btn.disabled = false;
+        var mSel = document.getElementById("mc-month");
+        if (mSel && mSel.value !== entry.month) mSel.value = entry.month;
+        render();
+      }).catch(function (e) { btn.disabled = false; handleSaveFailure(e); });
+  });
+
   function renderRegulation() {
     renderLangSwitches();
+    try { renderLateness(); } catch (e) { if (window.console) console.error(e); }
     try { renderMonthClose(); } catch (e) { if (window.console) console.error(e); }
   }
 
