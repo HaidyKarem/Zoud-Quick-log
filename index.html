@@ -647,6 +647,17 @@
     z-index: 50; white-space: nowrap;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .hr-guide { background: var(--surface-2, #f4f2ec); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px; }
+  .hr-guide ol { margin: 6px 0 0 18px; padding: 0; }
+  .hr-guide li { margin: 3px 0; }
+  .hr-step { font-size: 14px; border-top: 1px solid rgba(0,0,0,.08); padding-top: 10px; }
+  .sub-label { font-weight: 600; font-size: 13px; margin: 6px 0 4px; }
+  details.hr-record { border: 1px dashed rgba(0,0,0,.18); border-radius: 10px; padding: 10px 12px; }
+  details.hr-record summary { cursor: pointer; }
+
+  details.mc-fold { border: 1px solid rgba(0,0,0,.1); border-radius: 10px; padding: 8px 12px; margin: 10px 0; background: #fff; }
+  details.mc-fold > summary { cursor: pointer; list-style-position: inside; }
 </style>
 </head>
 <body>
@@ -749,7 +760,7 @@
   <div class="mgr-tabbar" id="mgr-tabbar">
     <button type="button" class="mgr-tab active" data-mgrtab="mgrgroup-staffperf">Staff Performance <span class="mgr-tab-count">3</span></button>
     <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-sessionsperf">Sessions Performance <span class="mgr-tab-count">1</span></button>
-    <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-hr">HR <span class="mgr-tab-count">5</span></button>
+    <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-hr">HR <span class="mgr-tab-count">4</span></button>
     <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-wishes">Wishes <span class="mgr-tab-count">1</span></button>
     <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-familyfeedback">Family Feedback <span class="mgr-tab-count">2</span></button>
   </div>
@@ -862,7 +873,17 @@
       <label for="dr-child">Child / Case Name</label>
       <input type="text" dir="auto" id="dr-child" list="child-names-list" placeholder="Pick from the list so it matches the roster exactly">
 
-      <label for="dr-screening-date">Screening Date</label>
+      <label>Which report?</label>
+      <div class="chip-row" id="dr-type">
+        <button type="button" class="chip" data-val="Screening">Screening</button>
+        <button type="button" class="chip" data-val="Initial Session">Initial Session</button>
+        <button type="button" class="chip" data-val="IEP">IEP</button>
+        <button type="button" class="chip" data-val="Progress report">Progress report</button>
+      </div>
+      <p class="hint" id="dr-type-rule" style="margin-top:4px;">One row = one report. The due date fills in by itself from the rule; change it only if the TD set a different date.</p>
+
+      <div id="dr-screening-wrap">
+      <label for="dr-screening-date" id="dr-screening-label">Assessment date</label>
       <div class="date-field">
         <input type="text" id="dr-screening-date" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off">
         <button type="button" class="date-pick-btn" id="dr-screening-date-pick" aria-label="Open calendar">
@@ -870,8 +891,9 @@
         </button>
         <input type="date" id="dr-screening-date-native" tabindex="-1" aria-hidden="true">
       </div>
+      </div>
 
-      <label for="dr-expected-date">Expected Delivery Date</label>
+      <label for="dr-expected-date" id="dr-expected-label">Due date</label>
       <div class="date-field">
         <input type="text" id="dr-expected-date" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off">
         <button type="button" class="date-pick-btn" id="dr-expected-date-pick" aria-label="Open calendar">
@@ -1044,6 +1066,16 @@
        A Settings row `hrCodeHash` exists, empty, for when a separate HR
        code is wanted later. This tab shows numbers and staff records only:
        no child names, no family survey comments. ===== -->
+  <!-- HR start-here guide (2026-12-18, Haidy: HR is new — make it obvious what to do and when) -->
+  <div class="hr-guide" style="margin-bottom:12px;">
+    <strong>HR — what to do, and when</strong>
+    <ul style="margin:6px 0 0 18px; padding:0;">
+      <li><strong>Every day:</strong> open <em>HR cases</em> (the number next to it = cases waiting for you) and <em>Leave Requests</em> → Stage 2.</li>
+      <li><strong>Every week:</strong> <em>Monthly close</em> → <em>Attendance problems</em>: copy lateness, absences without notice and early leaving from Odoo / the administration's weekly report.</li>
+      <li><strong>Last working day of the month:</strong> <em>Monthly close</em> → check the delays, tick "everything is entered", then press <strong>Mark Ready</strong> (by the 1st).</li>
+      <li><strong>When someone joins or something changes:</strong> <em>Staff Directory</em> (employment, pay type, hire date, leave by law).</li>
+    </ul>
+  </div>
   <div class="action" id="action-monthclose" data-open="false">
     <button class="action-head" data-toggle="action-monthclose">
       <span class="action-icon">
@@ -1058,17 +1090,31 @@
     <div class="action-body">
       <p class="hint" style="margin-top:0;">The monthly KPI report is not produced until this month is <strong>Confirmed by TD</strong>. It is due to the Operations Director by the 3rd for salaries.</p>
       <label for="mc-month">Month</label>
+      <p class="hint" style="margin-top:0;">Each month is its own page: only that month's items show here. Older months stay saved in Airtable — pick them from this list. In the first days of a month it opens on last month until it is closed.</p>
       <select id="mc-month"></select>
       <div id="mc-status" style="margin:8px 0;"></div>
-      <p class="section-label">Delays this month — working days late</p>
-      <p class="hint" style="margin-top:0;">Working days are Sunday–Thursday (public holidays from Settings → <code>publicHolidays</code> are skipped). An item still open at close keeps the days reached at the close and carries into next month. Tick "Caused by someone else" when the delay was not this person's (HOD review, admin, the family) — it then does not count against them.</p>
-      <div id="mc-delays"></div>
+      <!-- 2026-12-18 (Haidy): the delays SHE logs (reports + communication)
+           sit in a closed section so the page stays short; open it to check. -->
+      <details class="mc-fold" id="mc-delays-fold">
+        <summary><strong>Delays logged by the TD / TC — reports &amp; communication</strong> <span class="pill warn" id="mc-delays-count" style="margin-inline-start:6px;">0</span></summary>
+        <p class="hint" style="margin-top:0;">Working days are Sunday–Thursday (public holidays from Settings → <code>publicHolidays</code> are skipped). An item still open at close keeps the days reached at the close and carries into next month. Tick "Caused by someone else" when the delay was not this person's (HOD review, admin, the family) — it then does not count against them.</p>
+        <div id="mc-delays"></div>
+      </details>
 
-      <!-- Lateness from Odoo (added 2026-12-12, Haidy): HR enters each shift
-           or session lateness from Odoo here, one row per incident, so the
-           monthly KPI package reads it instead of Haidy typing it by hand. -->
-      <p class="section-label" style="margin-top:18px;">Lateness from Odoo — shift &amp; session</p>
-      <p class="hint" style="margin-top:0;">One row per lateness, copied from Odoo. The KPI report reads these automatically: −10 if 10 min or less, −25 if over 10 min, −50 if over 60 min or the session was lost.</p>
+      <!-- Attendance problems (2026-12-12 lateness from Odoo; widened
+           2026-12-18, regulation update 2 §3): ONE form for every attendance
+           problem. Late rows go to StaffLateness (unchanged for the KPI
+           package); no-show and left-early rows go to StaffAttendanceIssues.
+           HR only records what happened: no money is shown or worked out here. -->
+      <p class="section-label hr-step" style="margin-top:18px;">Attendance problems — one row for each problem</p>
+      <div class="hr-guide">
+        Copy each problem from <strong>Odoo</strong> or the <strong>administration's weekly report</strong>. You can do it every week; you don't have to wait for the end of the month.
+        <ol>
+          <li>Choose the staff member and the date.</li>
+          <li>Choose what happened.</li>
+          <li>Fill in the small box that appears (minutes or hours), then press <strong>Add</strong>.</li>
+        </ol>
+      </div>
       <label for="lt-staff">Staff member</label>
       <select id="lt-staff"></select>
       <label for="lt-date">Date</label>
@@ -1079,25 +1125,45 @@
         </button>
         <input type="date" id="lt-date-native" tabindex="-1" aria-hidden="true">
       </div>
-      <label>Late to</label>
+      <label>What happened?</label>
       <div class="chip-row" id="lt-kind">
-        <button type="button" class="chip" data-val="Shift">Shift</button>
-        <button type="button" class="chip" data-val="Session">Session</button>
+        <button type="button" class="chip" data-val="Shift">Late to shift</button>
+        <button type="button" class="chip" data-val="Session">Late to a session</button>
+        <button type="button" class="chip" data-val="No-show day">Absent all day without notice</button>
+        <button type="button" class="chip" data-val="No-show session">Missed a session without notice</button>
+        <button type="button" class="chip" data-val="Left early">Left early without permission</button>
       </div>
-      <label for="lt-minutes">Minutes late</label>
-      <input type="number" id="lt-minutes" min="1" max="600" inputmode="numeric" placeholder="e.g. 7 — leave empty if Odoo doesn't show it">
-      <div class="wish-anon-row" style="margin-top:8px;">
-        <input type="checkbox" id="lt-lost">
-        <label for="lt-lost">The session was lost because of it</label>
+      <div id="lt-late-fields" style="display:none;">
+        <label for="lt-minutes">Minutes late</label>
+        <input type="number" id="lt-minutes" min="1" max="600" inputmode="numeric" placeholder="e.g. 7 — leave empty if you don't know">
+        <div id="lt-session-fields" style="display:none;">
+          <div class="wish-anon-row" style="margin-top:8px;">
+            <input type="checkbox" id="lt-over5">
+            <label for="lt-over5">The session started more than 5 minutes late</label>
+          </div>
+          <div class="wish-anon-row" style="margin-top:4px;">
+            <input type="checkbox" id="lt-lost">
+            <label for="lt-lost">The session was lost because of it</label>
+          </div>
+        </div>
+      </div>
+      <div id="lt-early-fields" style="display:none;">
+        <label for="lt-hours">How many hours early?</label>
+        <input type="number" id="lt-hours" min="0.5" max="12" step="0.5" inputmode="decimal" placeholder="e.g. 1.5">
       </div>
       <label for="lt-note">Note (optional)</label>
       <input type="text" dir="auto" id="lt-note" placeholder="Anything HR should remember about this one">
-      <button class="btn" id="lt-add" style="margin-top:8px;">Add lateness</button>
+      <button class="btn" id="lt-add" style="margin-top:8px;">Add</button>
       <p class="field-error" id="lt-error" style="display:none;"></p>
-      <div id="lt-list" style="margin-top:10px;"></div>
+      <p class="submit-confirm" id="lt-saved" style="display:none;">Added ✓ — staff member and date are kept, so you can add the next one quickly.</p>
+      <div id="lt-summary" class="hint" style="margin-top:10px;"></div>
+      <details class="mc-fold" id="lt-fold">
+        <summary><strong>See this month's entries</strong> <span class="pill" id="lt-count" style="margin-inline-start:6px;">0</span></summary>
+        <div id="lt-list" style="margin-top:6px;"></div>
+      </details>
       <div class="wish-anon-row" style="margin-top:12px;">
         <input type="checkbox" id="mc-lateness-done">
-        <label for="mc-lateness-done">All of this month's shift and session lateness from Odoo is entered above (or there was none)</label>
+        <label for="mc-lateness-done">Everything for this month is entered: lateness, absences without notice and leaving early. <strong>Tick it even if there was nothing</strong> (zero is fine).</label>
       </div>
 
       <p class="field-error" id="mc-error" style="display:none;"></p>
@@ -1218,44 +1284,46 @@
     </div>
   </div>
   
-  <div class="action" id="action-managecomplaints" data-open="false">
-    <button class="action-head" data-toggle="action-managecomplaints">
+  <!-- HR CASES (2026-12-18, Haidy): the old "Complaints inbox" and
+       "Conduct & Policy" cards merged into ONE card so a new HR person has
+       one place to go. Data is unchanged: complaints stay in StaffComplaints,
+       violations in ConductPolicyIncidents; only the screen is combined.
+       Element ids are kept so all existing code still works. -->
+  <div class="action" id="action-hrcases" data-open="false">
+    <button class="action-head" data-toggle="action-hrcases">
       <span class="action-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-15a2 2 0 0 1 2-2h8l6 6v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"></path><path d="M14 4v5h5"></path><path d="M9 15h6M9 11h3"></path></svg>
       </span>
       <span class="action-text">
-        <div class="action-title">Complaints inbox</div>
-        <div class="action-sub">Every complaint goes to HR · investigate, confirm, decide · camera review</div>
+        <div class="action-title">HR cases <span id="hrcases-badge" class="hint" style="font-weight:600;"></span></div>
+        <div class="action-sub">Complaints and violations — everything HR needs to check, in one place</div>
       </span>
       <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
     </button>
     <div class="action-body">
-      <p class="hint" style="margin-top:0;">Only visible with manager access. Update status as each one is looked into. A "repeat name" flag appears when the same spelling shows up 3+ times in 60 days — it only catches exact matches, not the same person typed differently or in another language, so it's a hint to look closer, not a full count.</p>
-      <div id="cx-queue-list"></div>
-    </div>
-  </div>
-
-  <!-- CONDUCT & POLICY — rebuilt 2026-12-11 (change list §8 / §8b). Managers
-       record, HR confirms. Recording roles: Technical Director, CEO,
-       Operations Director, Daycare Program Manager, HR. Every record starts
-       "Under HR review" (an HR-recorded one too, until HR confirms it with a
-       case ID); only "Confirmed" counts anywhere. The violation is picked
-       from the ViolationsCatalogue table and stored as its code. -->
-  <div class="action" id="action-conductpolicy" data-open="false">
-    <button class="action-head" data-toggle="action-conductpolicy">
-      <span class="action-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.29 3.86l-8.18 14.14A2 2 0 0 0 3.82 21h16.36a2 2 0 0 0 1.71-3l-8.18-14.14a2 2 0 0 0-3.42 0z"></path></svg>
-      </span>
-      <span class="action-text">
-        <div class="action-title">Conduct &amp; Policy</div>
-        <div class="action-sub">Record a violation seen outside a session · HR review queue</div>
-      </span>
-      <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
-    </button>
-    <div class="action-body">
+      <div class="hr-guide">
+        <strong>How it works</strong>
+        <ol>
+          <li><strong>A case arrives</strong> — a staff member sends a complaint, the system opens one from an observation or meeting, or a manager records something they saw (form at the bottom).</li>
+          <li><strong>HR checks it</strong> in <em>Step 1</em> below: investigate, choose the violation, add the case ID.</li>
+          <li><strong>HR decides</strong>: Confirmed or Not confirmed. Only <strong>Confirmed</strong> cases count (6-month counter, KPI, penalties). They move to <em>Step 2</em>.</li>
+        </ol>
+      </div>
       <div class="lang-switch" data-langswitch="1"></div>
-      <p class="hint" style="margin-top:0;">Record it once, here. HR reviews every record and is the only one who sets <strong>Confirmed</strong> or <strong>Not confirmed</strong>, with the case ID. Nothing counts (6-month counter, KPI, penalties) until it is Confirmed. The staff member is told only when HR opens the case.</p>
 
+      <p class="section-label hr-step">Step 1 · Waiting for HR</p>
+      <p class="sub-label">A) Complaints (from staff, or opened automatically)</p>
+      <p class="hint" style="margin-top:0;">For each complaint: investigate, then press <strong>Record in HR review</strong> if it is a real violation. A "repeat name" flag appears when the same name is written 3+ times in 60 days (exact spelling only, so it is a hint, not a count).</p>
+      <div id="cx-queue-list"></div>
+      <p class="sub-label" style="margin-top:14px;">B) Violations recorded by a manager — HR confirms each one</p>
+      <div id="cpi-queue"></div>
+
+      <p class="section-label hr-step">Step 2 · Decided cases</p>
+      <div id="cpi-list"></div>
+
+      <details class="hr-record" style="margin-top:16px;">
+        <summary><strong>+ Record a violation I saw myself</strong> <span class="hint">(TD, CEO, Operations Director, Daycare PM, HR)</span></summary>
+        <p class="hint">Use this only when <strong>you saw it yourself</strong>. If a staff member told you about it, they should send it as a complaint instead (Staff Complaint form on the main page). It goes to Step 1 (B) for HR.</p>
       <label for="cpi-role">Recorded by (your role)</label>
       <select id="cpi-role">
         <option value="" disabled selected>Choose your role</option>
@@ -1301,10 +1369,7 @@
       <p class="field-error" id="cpi-error" style="display:none;"></p>
       <p class="submit-confirm" id="cpi-confirm" style="display:none;">Recorded ✓ — HR has been asked to review it.</p>
 
-      <p class="section-label">HR review queue</p>
-      <div id="cpi-queue"></div>
-      <p class="section-label">Decided</p>
-      <div id="cpi-list"></div>
+      </details>
     </div>
   </div>
 
@@ -1591,6 +1656,15 @@
       <div class="chip-row" id="leave-type">
         <button type="button" class="chip" data-val="annual">Annual</button>
         <button type="button" class="chip" data-val="casual">Casual</button>
+        <button type="button" class="chip" data-val="sick" id="leave-type-sick" style="display:none;">Sick</button>
+      </div>
+      <p class="hint" id="leave-rules-hint" style="display:none; margin-top:4px;"></p>
+      <div id="leave-sick-wrap" style="display:none;">
+        <div class="wish-anon-row" style="margin-top:8px;">
+          <input type="checkbox" id="leave-cert">
+          <label for="leave-cert">I sent the medical certificate to HR</label>
+        </div>
+        <p class="hint" style="margin-top:2px;">Up to 2 days without a certificate count as casual leave. With a certificate they don't count, even for one day. More than 2 days: a certificate is required.</p>
       </div>
 
       <label for="leave-start">Start Date</label>
@@ -1622,6 +1696,10 @@
       <div class="wish-anon-row" style="margin-top:16px;">
         <input type="checkbox" id="leave-coverage-confirmed">
         <label for="leave-coverage-confirmed">I informed my HOD</label>
+      </div>
+      <div class="wish-anon-row" id="leave-hod-wrap" style="margin-top:6px; display:none;">
+        <input type="checkbox" id="leave-by-hod">
+        <label for="leave-by-hod">I am the HOD, logging this for them because they didn't log it the same day</label>
       </div>
 
       <button class="btn" id="leave-submit">Submit Leave Request</button>
@@ -2043,7 +2121,7 @@
 
   function atCreate(tableId, fields) {
     var body = { records: [{ fields: fields }] };
-    if (tableId === TABLES.staffDirectory) body.typecast = true; // lets new title choices (e.g. Accountant) save
+    if (tableId === TABLES.staffDirectory || tableId === TABLES.leaveRequests) body.typecast = true; // lets new choices (a title, leave type "sick") save
     return withAutoLock(atRequest("POST", tableId, { body: body }).then(function (data) {
       return data.records[0];
     }));
@@ -2176,7 +2254,7 @@
       // every row here is explicitly created with active:true and only
       // ever explicitly PATCHed to active:false on deactivation — so
       // "not === true" correctly means inactive, never an ambiguous case.
-      return Object.assign(base, { name: f.name || "", email: f.email || "", hireDate: f.hireDate || "", roles: f.roles || [], department: f.department || "", active: f.active === true, payType: f.payType || "", birthday: f.birthday || "", employmentType: f.employmentType || "", workSetting: f.workSetting || "" });
+      return Object.assign(base, { name: f.name || "", email: f.email || "", hireDate: f.hireDate || "", roles: f.roles || [], department: f.department || "", active: f.active === true, payType: f.payType || "", birthday: f.birthday || "", employmentType: f.employmentType || "", workSetting: f.workSetting || "", annualLeaveOverride: typeof f.annualLeaveOverride === "number" ? f.annualLeaveOverride : null });
     }
     if (key === "leaveRequests") {
       return Object.assign(base, {
@@ -2202,7 +2280,8 @@
         // repeat the moment something reads it).
         firstApprovedByName: f.firstApprovedByName || "", firstApprovedAt: f.firstApprovedAt || "",
         rejectionReason: f.rejectionReason || "",
-        returnedToHodAt: f.returnedToHodAt || "", returnedNote: f.returnedNote || "", hodNotifiedAt: f.hodNotifiedAt || ""
+        returnedToHodAt: f.returnedToHodAt || "", returnedNote: f.returnedNote || "", hodNotifiedAt: f.hodNotifiedAt || "",
+        certificateSent: f.certificateSent === true, loggedByHod: f.loggedByHod === true
       });
     }
     if (key === "delayedReports") {
@@ -2367,6 +2446,7 @@
         } else {
           state.codeHash = DEFAULT_CODE_HASH;
         }
+        codeLoaded = true; checkRememberedCode();
         var annualRow = records.filter(function (r) { return r.fields && r.fields.key === "annualLeaveQuota"; })[0];
         if (annualRow) { state.annualLeaveQuota = parseFloat(annualRow.fields.value) || state.annualLeaveQuota; annualQuotaRid = annualRow.id; }
         var casualRow = records.filter(function (r) { return r.fields && r.fields.key === "casualLeaveQuota"; })[0];
@@ -2382,6 +2462,7 @@
       }).catch(function (e) {
         hadError = true;
         state.codeHash = state.codeHash || DEFAULT_CODE_HASH;
+        codeLoaded = true;
         if (window.console && console.error) console.error("Failed to load Settings", e);
       }).then(scheduleRender);
     }
@@ -2859,6 +2940,38 @@
     return daysBetweenISO(expectedIso, actualIso);
   }
 
+  // ---- report type + due date rule (2026-12-18, regulation update 2 §5) ----
+  // Screening / Initial Session: 5 working days (Sun–Thu, minus holidays)
+  // after the assessment. IEP: 2 weeks after sessions start. Progress
+  // report: the date the TD sets (typed by hand).
+  var drType = null;
+  function addWorkingDays(iso, n) {
+    var d = new Date(iso + "T00:00:00"), added = 0;
+    for (var g = 0; g < 400 && added < n; g++) { d.setDate(d.getDate() + 1); if (isWorkingDay(isoDate(d))) added++; }
+    return isoDate(d);
+  }
+  function drDueFromRule() {
+    var startIso = parseDMY(document.getElementById("dr-screening-date").value);
+    if (!startIso || !drType || drType === "Progress report") return null;
+    if (drType === "IEP") { var d = new Date(startIso + "T00:00:00"); d.setDate(d.getDate() + 14); return isoDate(d); }
+    return addWorkingDays(startIso, 5);
+  }
+  function drApplyType() {
+    var wrap = document.getElementById("dr-screening-wrap"), lab = document.getElementById("dr-screening-label"), rule = document.getElementById("dr-type-rule"), exp = document.getElementById("dr-expected-label");
+    wrap.style.display = drType === "Progress report" ? "none" : "block";
+    lab.textContent = drType === "IEP" ? "Date sessions started" : "Assessment date";
+    exp.textContent = drType === "Progress report" ? "Due date (the date the TD set)" : "Due date";
+    rule.textContent = drType === "IEP" ? "IEP is due 2 weeks after sessions start." :
+      drType === "Progress report" ? "Progress report: type the due date the TD set." :
+      drType ? drType + " report is due 5 working days (Sun–Thu) after the assessment." :
+      "One row = one report. The due date fills in by itself from the rule; change it only if the TD set a different date.";
+    var due = drDueFromRule();
+    if (due) document.getElementById("dr-expected-date").value = isoToDMY(due);
+  }
+  wireCovChips("dr-type", function (v) { drType = v; drApplyType(); });
+  ["change", "blur"].forEach(function (ev) { document.getElementById("dr-screening-date").addEventListener(ev, drApplyType); });
+  document.getElementById("dr-screening-date-native").addEventListener("change", drApplyType);
+
   var drConfirm = makeSubmitConfirm("dr-confirm");
   document.getElementById("dr-submit").addEventListener("click", function () {
     drConfirm.hide();
@@ -2881,8 +2994,9 @@
     if (!date) { err.textContent = "Enter a valid date (DD/MM/YYYY)."; err.style.display = "block"; return; }
     if (!dept) { err.textContent = "Choose a department."; err.style.display = "block"; return; }
     if (!child) { err.textContent = "Enter the child/case name."; err.style.display = "block"; return; }
-    if (!screeningDateIso) { err.textContent = "Enter a valid Screening Date (DD/MM/YYYY)."; err.style.display = "block"; return; }
-    if (!expectedDateIso) { err.textContent = "Enter a valid Expected Delivery Date (DD/MM/YYYY)."; err.style.display = "block"; return; }
+    if (!drType) { err.textContent = "Choose which report it is (Screening, Initial Session, IEP or Progress report)."; err.style.display = "block"; return; }
+    if (drType !== "Progress report" && !screeningDateIso) { err.textContent = (drType === "IEP" ? "Enter the date sessions started" : "Enter the assessment date") + " (DD/MM/YYYY)."; err.style.display = "block"; return; }
+    if (!expectedDateIso) { err.textContent = "Enter a valid due date (DD/MM/YYYY)."; err.style.display = "block"; return; }
     if (actualDateRaw && !actualDateIso) { err.textContent = "Actual Delivery Date isn't a valid date (DD/MM/YYYY) — or leave it blank if not delivered yet."; err.style.display = "block"; return; }
     if (!loggedBy) { err.textContent = "Choose who's logging this (Technical Coordinator or Technical Director)."; err.style.display = "block"; return; }
     err.style.display = "none";
@@ -2893,13 +3007,16 @@
     var entry = {
       id: "dr" + Date.now(),
       date: date, dept: dept, child: child,
-      screeningDate: screeningDateIso, expectedDeliveryDate: expectedDateIso, actualDeliveryDate: actualDateIso || "",
+      screeningDate: drType === "IEP" || drType === "Progress report" ? "" : screeningDateIso,
+      sessionsStartDate: drType === "IEP" ? screeningDateIso : "", reportType: drType,
+      expectedDeliveryDate: expectedDateIso, actualDeliveryDate: actualDateIso || "",
       daysDelayed: daysDelayed, loggedBy: loggedBy,
       loggedAt: new Date().toISOString()
     };
     var fields = compact({
       id: entry.id, date: entry.date, dept: entry.dept, child: entry.child,
-      screeningDate: entry.screeningDate, expectedDeliveryDate: entry.expectedDeliveryDate, actualDeliveryDate: entry.actualDeliveryDate,
+      screeningDate: entry.screeningDate, sessionsStartDate: entry.sessionsStartDate, reportType: entry.reportType,
+      expectedDeliveryDate: entry.expectedDeliveryDate, actualDeliveryDate: entry.actualDeliveryDate,
       daysDelayed: entry.daysDelayed, loggedBy: entry.loggedBy,
       loggedAt: entry.loggedAt
     });
@@ -4426,9 +4543,34 @@
     }
     return cycles;
   }
-  function leaveQuotaFor(leaveType, person) {
+  // From the 2027 leave year (Work Policy §7, update 2026-12-18): Full time
+  // 14 annual + 7 casual = 21, Part time 8 + 3 = 11. The Settings quotas
+  // above still drive the OLD model (until 31/12/2026) only. HR can set a
+  // higher total by law on the person (annualLeaveOverride, e.g. 30 or 45):
+  // casual stays 7 / 3 inside it, the rest is annual.
+  var LEAVE_2027 = { full: { annual: 14, casual: 7 }, part: { annual: 8, casual: 3 } };
+  function leaveQuotaFor(leaveType, person, calendar) {
+    if (calendar) {
+      var q = isPartTime(person) ? LEAVE_2027.part : LEAVE_2027.full;
+      if (leaveType === "casual") return q.casual;
+      if (person && person.annualLeaveOverride > 0) return Math.max(person.annualLeaveOverride - q.casual, 0);
+      return q.annual;
+    }
     if (isPartTime(person)) return leaveType === "casual" ? state.partCasualLeaveQuota : state.partAnnualLeaveQuota;
     return leaveType === "casual" ? state.casualLeaveQuota : state.annualLeaveQuota;
+  }
+  // Sick leave (from go-live): up to 2 days with no medical certificate
+  // counts as casual; with "certificate sent to HR" it never counts.
+  function sickCountsAsCasual(l) { return l.leaveType === "sick" && !l.certificateSent; }
+  // A no-show day (StaffAttendanceIssues) takes 1 day from the casual
+  // balance, from go-live, for Full / Part time.
+  function noShowCasualDays(staffName, year) {
+    var g = settingVal("regulationGoLiveDate");
+    if (!g) return 0;
+    var k = normalizeName(staffName);
+    return (state.staffAttendance || []).filter(function (x) {
+      return x.issue === "No-show day" && normalizeName(x.staffName) === k && x.date >= g && x.date.slice(0, 4) === String(year);
+    }).length;
   }
   function leaveStartDate(l) { var d = new Date((l.startDate || "") + "T00:00:00"); return isNaN(d.getTime()) ? null : d; }
   // refDate: the date the balance is evaluated at (default today). Pass a
@@ -4440,7 +4582,7 @@
     var today = new Date();
     var ref = refDate || today;
     var eligibleFrom = leaveEligibleFrom(person.hireDate);
-    var mine = state.leaveRequests.filter(function (l) { return l.staffName === staffName && l.leaveType === leaveType && l.id !== excludeId; });
+    var mine = state.leaveRequests.filter(function (l) { return l.staffName === staffName && (l.leaveType === leaveType || (leaveType === "casual" && sickCountsAsCasual(l))) && l.id !== excludeId; });
     var result;
     if (ref >= LEAVE_CAL_POLICY_FROM) {
       var year = ref.getFullYear();
@@ -4448,8 +4590,10 @@
       var taken = mine.filter(function (l) { return l.status === "approved" && inYear(l); }).reduce(function (s, l) { return s + (l.daysCount || 0); }, 0);
       var pending = mine.filter(function (l) { return l.status === "pending" && inYear(l); }).reduce(function (s, l) { return s + (l.daysCount || 0); }, 0);
       var freelance = isFreelance(person);
-      var granted = (!freelance && eligibleFrom && eligibleFrom <= ref) ? leaveQuotaFor(leaveType, person) : 0;
-      result = { granted: granted, taken: taken, pending: pending, remaining: granted - taken, freelance: freelance, year: year, calendar: true };
+      var granted = (!freelance && eligibleFrom && eligibleFrom <= ref) ? leaveQuotaFor(leaveType, person, true) : 0;
+      var noShows = (leaveType === "casual" && !freelance) ? noShowCasualDays(staffName, year) : 0;
+      taken += noShows;
+      result = { noShowDays: noShows, granted: granted, taken: taken, pending: pending, remaining: granted - taken, freelance: freelance, year: year, calendar: true };
     } else {
       // Old model (until 31/12/2026). Requests starting in 2027+ belong to the new year.
       var quota = leaveQuotaFor(leaveType, person);
@@ -4484,13 +4628,15 @@
   function leaveBalanceNote(l) {
     var start = leaveStartDate(l);
     var ref = start && start >= LEAVE_CAL_POLICY_FROM ? start : new Date();
-    var b = leaveBalance(l.staffName, l.leaveType, ref, l.id);
+    if (l.leaveType === "sick" && !sickCountsAsCasual(l)) return "Sick leave with medical certificate (sent to HR) — not counted in the balance";
+    var b = leaveBalance(l.staffName, l.leaveType === "sick" ? "casual" : l.leaveType, ref, l.id);
     if (!b) return "";
     if (b.freelance) return "Rate per session — no leave balance applies";
     var available = b.remaining - b.pending;
     var over = (l.daysCount || 0) - Math.max(available, 0);
     if (over <= 0) return "";
     var type = LEAVE_TYPE_LABEL[l.leaveType] || l.leaveType;
+    if (l.leaveType === "sick") type = "Casual (sick leave without certificate)";
     return "Exceeds " + type + " balance by " + over + " day(s) — extra days are deducted from salary (available before this request: " + Math.max(available, 0) + (b.calendar ? ", " + b.year : "") + ")";
   }
   function fmtBal(b) { return b.freelance ? "no balance" : b.remaining + "/" + b.granted; }
@@ -4517,7 +4663,7 @@
     if (!a || !c) { hint.textContent = "No hire date on file for " + name + " yet — add it in Staff Directory."; return; }
     var txt = a.label + " · " + (a.freelance
       ? "no leave balance (rate per session) — the request still goes for approval"
-      : "Annual: " + a.remaining + "/" + a.granted + " remaining · Casual: " + c.remaining + "/" + c.granted + " remaining" + (a.calendar ? " (" + a.year + ", ends 31/12, no carry-over)" : ""));
+      : "Annual: " + a.remaining + "/" + a.granted + " remaining · Casual: " + c.remaining + "/" + c.granted + " remaining" + (c.noShowDays ? " (includes " + c.noShowDays + " day(s) taken for absence without notice)" : "") + (a.calendar ? " (" + a.year + ", ends 31/12, no carry-over)" : ""));
     if (a.eligibleFrom) txt += " — no leave balance yet: eligible from " + formatDateDMY(a.eligibleFrom) + " (3 months after hire date)";
     // Over-balance warning for the request being filled in (Haidy 2026-11-27: allowed, but deducted)
     var warnEl = document.getElementById("leave-over-warning");
@@ -4529,7 +4675,18 @@
   }
 
   var leaveType = null;
-  wireCovChips("leave-type", function (v) { leaveType = v; updateLeaveBalanceHint(); });
+  function updateLeaveRuleUi() {
+    var live = regulationLive();
+    var sickChip = document.getElementById("leave-type-sick");
+    if (sickChip) sickChip.style.display = live ? "" : "none";
+    if (!live && leaveType === "sick") leaveType = null;
+    document.getElementById("leave-sick-wrap").style.display = leaveType === "sick" ? "block" : "none";
+    document.getElementById("leave-hod-wrap").style.display = (leaveType === "casual" || leaveType === "sick") ? "flex" : "none";
+    var h = document.getElementById("leave-rules-hint");
+    h.textContent = live && leaveType === "casual" ? "Casual leave: 2 days in a row at most per request." : "";
+    h.style.display = h.textContent ? "block" : "none";
+  }
+  wireCovChips("leave-type", function (v) { leaveType = v; updateLeaveRuleUi(); updateLeaveBalanceHint(); });
   document.getElementById("leave-staff").addEventListener("change", updateLeaveBalanceHint);
 
   function recomputeLeaveDays() {
@@ -4566,7 +4723,17 @@
     if (!end) { err.textContent = "Enter a valid end date (DD/MM/YYYY)."; err.style.display = "block"; return; }
     if (new Date(end) < new Date(start)) { err.textContent = "The end date can't be before the start date."; err.style.display = "block"; return; }
     if (!(days > 0)) { err.textContent = "Enter a number of days greater than 0."; err.style.display = "block"; return; }
-    if (!coverageConfirmedInput.checked) { err.textContent = "Please tick \"I informed my HOD\" before submitting."; err.style.display = "block"; return; }
+    var byHod = (leaveType === "casual" || leaveType === "sick") && document.getElementById("leave-by-hod").checked;
+    var certSent = leaveType === "sick" && document.getElementById("leave-cert").checked;
+    if (!coverageConfirmedInput.checked && !byHod) { err.textContent = "Please tick \"I informed my HOD\" before submitting."; err.style.display = "block"; return; }
+    // Work Policy §7 rules — only from the go-live date (Settings regulationGoLiveDate)
+    if (regulationLive()) {
+      var personR = state.staffDirectory.filter(function (p) { return p.name === staffName; })[0];
+      var elig = personR && personR.hireDate ? leaveEligibleFrom(personR.hireDate) : null;
+      if (leaveType !== "sick" && elig && new Date(start + "T00:00:00") < elig && !isFreelance(personR)) { err.textContent = "Leave can't be requested in the first 3 months after the hire date. " + staffName + " can request leave from " + formatDateDMY(elig) + "."; err.style.display = "block"; return; }
+      if (leaveType === "casual" && days > 2) { err.textContent = "Casual leave is 2 days in a row at most. For a longer leave, choose Annual."; err.style.display = "block"; return; }
+      if (leaveType === "sick" && days > 2 && !certSent) { err.textContent = "Sick leave of more than 2 days needs a medical certificate: send it to HR and tick the box."; err.style.display = "block"; return; }
+    }
     err.style.display = "none";
 
     var person = state.staffDirectory.filter(function (p) { return p.name === staffName; })[0];
@@ -4576,14 +4743,15 @@
       leaveType: leaveType, startDate: start, endDate: end, daysCount: days,
       note: noteInput.value.trim(), requestedByName: whoInput.value.trim(),
       status: "pending", loggedAt: new Date().toISOString(),
-      coverageConfirmed: true
+      coverageConfirmed: coverageConfirmedInput.checked, certificateSent: certSent, loggedByHod: byHod
     };
     entry.balanceNote = leaveBalanceNote(entry);
     var fields = compact({
       id: entry.id, staffName: entry.staffName, staffEmail: entry.staffEmail, leaveType: entry.leaveType,
       startDate: entry.startDate, endDate: entry.endDate, daysCount: entry.daysCount, note: entry.note,
       requestedByName: entry.requestedByName, status: entry.status, loggedAt: entry.loggedAt,
-      coverageConfirmed: entry.coverageConfirmed, balanceNote: entry.balanceNote
+      coverageConfirmed: entry.coverageConfirmed || undefined, balanceNote: entry.balanceNote,
+      certificateSent: entry.certificateSent || undefined, loggedByHod: entry.loggedByHod || undefined
     });
     atCreate(TABLES.leaveRequests, fields).then(function (rec) {
       entry._rid = rec.id;
@@ -4593,6 +4761,8 @@
       document.querySelectorAll("#leave-type .chip").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
       document.getElementById("leave-staff").value = "";
       coverageConfirmedInput.checked = false;
+      document.getElementById("leave-by-hod").checked = false; document.getElementById("leave-cert").checked = false;
+      updateLeaveRuleUi();
       updateLeaveBalanceHint();
       render();
       leaveConfirm.show();
@@ -4608,7 +4778,7 @@
     }).catch(handleSaveFailure);
   }
 
-  var LEAVE_TYPE_LABEL = { annual: "Annual", casual: "Casual" };
+  var LEAVE_TYPE_LABEL = { annual: "Annual", casual: "Casual", sick: "Sick" };
   // ---- Stage 1 coverage check (2026-12-11, change list §4) ----
   // The TD only checks that coverage EXISTS for each leave day: a Session
   // Coverage entry whose Original (absent) Therapist is this person on that
@@ -4651,6 +4821,8 @@
       '<div class="esc-info"><div class="esc-dept">' + escapeHtml(l.staffName) + ' — ' + (LEAVE_TYPE_LABEL[l.leaveType] || l.leaveType) + '</div>' +
       '<div class="esc-meta">' + isoToDMY(l.startDate) + ' → ' + isoToDMY(l.endDate) + ' · ' + l.daysCount + ' day(s) · requested by ' + escapeHtml(l.requestedByName) + '</div>' +
       (l.note ? '<div class="esc-meta">' + escapeHtml(l.note) + '</div>' : '') +
+      (l.leaveType === "sick" ? '<div class="esc-meta">' + (l.certificateSent ? '✓ Medical certificate sent to HR' : 'No medical certificate — counted as casual') + '</div>' : '') +
+      (l.loggedByHod ? '<div class="esc-meta">Logged by the HOD on their behalf (not logged the same day)</div>' : '') +
       (function () { var bn = leaveBalanceNote(l); return bn ? '<div class="esc-meta" style="color:#b4541a; font-weight:600;">⚠️ ' + escapeHtml(bn) + '</div>' : ''; })() +
       (l.firstApprovedAt ? '<div class="esc-meta">Stage 1 approved by ' + escapeHtml(l.firstApprovedByName || "") + ' · awaiting HR</div>' : '') +
       (!l.firstApprovedAt ? leaveCoverageHtml(l) : '') +
@@ -5002,10 +5174,12 @@
       // for leave purposes, but highlighted so HR sets it explicitly.
       var empHtml = '<select class="sd-emp-select" data-sd-empfor="' + p.id + '" style="margin-top:2px;' + (p.employmentType || !p.active ? "" : " border-color:#e8a33d;") + '">' +
         '<option value=""' + (p.employmentType ? "" : " selected") + ' disabled>Not set ⚠️ (counted as Full time)</option>' +
-        '<option value="Full time"' + (p.employmentType === "Full time" ? " selected" : "") + '>Full time — ' + state.annualLeaveQuota + ' annual + ' + state.casualLeaveQuota + ' casual</option>' +
-        '<option value="Part time"' + (p.employmentType === "Part time" ? " selected" : "") + '>Part time — ' + state.partAnnualLeaveQuota + ' annual + ' + state.partCasualLeaveQuota + ' casual</option>' +
+        '<option value="Full time"' + (p.employmentType === "Full time" ? " selected" : "") + '>Full time — 21 days (14 annual + 7 casual) from 2027</option>' +
+        '<option value="Part time"' + (p.employmentType === "Part time" ? " selected" : "") + '>Part time — 11 days (8 annual + 3 casual) from 2027</option>' +
         '<option value="Rate per session"' + (p.employmentType === "Rate per session" ? " selected" : "") + '>Rate per session — no leave balance from 2027</option>' +
         '</select>';
+      empHtml += '<p class="hint" style="margin:6px 0 0;">Leave days per year by law (only if higher — e.g. 30 or 45; leave empty for the normal ' + (isPartTime(p) ? 11 : 21) + '):</p>' +
+        '<input type="number" min="1" max="60" class="sd-override-input" data-sd-overridefor="' + p.id + '" value="' + (p.annualLeaveOverride || "") + '" placeholder="Normal" style="max-width:120px; margin-top:2px;">';
       if (isMixedPay(p)) empHtml += '<div class="hint" style="margin:2px 0 0;">Fixed + per session → always counted as Full time for leave</div>';
       // Pay type (added 2026-10-28, per Haidy): "Fixed salary" staff are not
       // paid per session, so the Session Log page hides them. Empty = per session.
@@ -5108,6 +5282,12 @@
     });
     wrap.querySelectorAll("[data-sd-deptfor]").forEach(function (sel) {
       sel.addEventListener("change", function () { updateStaffDirectory(sel.getAttribute("data-sd-deptfor"), { department: sel.value }); });
+    });
+    wrap.querySelectorAll("[data-sd-overridefor]").forEach(function (inp) {
+      inp.addEventListener("change", function () {
+        var v = parseInt(inp.value, 10);
+        updateStaffDirectory(inp.getAttribute("data-sd-overridefor"), { annualLeaveOverride: v > 0 ? v : null });
+      });
     });
     wrap.querySelectorAll("[data-sd-empfor]").forEach(function (sel) {
       sel.addEventListener("change", function () { updateStaffDirectory(sel.getAttribute("data-sd-empfor"), { employmentType: sel.value }); });
@@ -5992,11 +6172,37 @@
   // opened fresh (new tab, closed and reopened, a different day, a different
   // person on the same device). sessionStorage (NOT localStorage) — a
   // deliberate, explicit product decision, preserved as-is here.
+  // 2026-12-18 (Haidy: "it doesn't remember the password"): optional
+  // "Remember me on this device for 30 days" tick. Default stays the old
+  // behaviour (this tab only). The remembered unlock stores the code hash it
+  // was made with, so changing the manager code signs every device out.
+  // Haidy, same day: remember with no time limit — until "Lock" is pressed
+  // or the manager code is changed (which signs every device out).
+  var REMEMBER_DAYS = 36500;
   function getStoredUnlock() {
-    try { return sessionStorage.getItem("zoudManagerUnlocked") === "1"; } catch (e) { return false; }
+    try {
+      if (sessionStorage.getItem("zoudManagerUnlocked") === "1") return true;
+      var r = JSON.parse(localStorage.getItem("zoudManagerRemember") || "null");
+      if (r && r.until > Date.now()) { sessionStorage.setItem("zoudManagerUnlocked", "1"); return true; }
+    } catch (e) {}
+    return false;
   }
-  function setStoredUnlock(val) {
-    try { if (val) sessionStorage.setItem("zoudManagerUnlocked", "1"); else sessionStorage.removeItem("zoudManagerUnlocked"); } catch (e) { /* ignore */ }
+  function setStoredUnlock(val, remember) {
+    try {
+      if (val) sessionStorage.setItem("zoudManagerUnlocked", "1"); else sessionStorage.removeItem("zoudManagerUnlocked");
+      if (val && remember) localStorage.setItem("zoudManagerRemember", JSON.stringify({ until: Date.now() + REMEMBER_DAYS * DAY, hash: currentCodeHash() }));
+      if (!val) localStorage.removeItem("zoudManagerRemember");
+    } catch (e) { /* ignore */ }
+  }
+  // After the Settings row loads: a remembered unlock made with an old code is dropped.
+  function checkRememberedCode() {
+    try {
+      var r = JSON.parse(localStorage.getItem("zoudManagerRemember") || "null");
+      if (r && r.hash && r.hash !== currentCodeHash()) {
+        localStorage.removeItem("zoudManagerRemember"); sessionStorage.removeItem("zoudManagerUnlocked");
+        if (managerUnlocked) { managerUnlocked = false; applyAccessMode(); _gateState = null; renderAccessGate(); }
+      }
+    } catch (e) {}
   }
   var managerUnlocked = getStoredUnlock();
 
@@ -6073,8 +6279,17 @@
     }).catch(handleSaveFailure);
   }
 
+  // The gate is rebuilt ONLY when locked/unlocked changes. Before
+  // 2026-12-18 it was rebuilt on every render(), so when the page's data
+  // finished loading a few seconds after opening, whatever was being typed
+  // in the code box vanished and the box closed ("it freezes while I type").
+  var _gateState = null;
+  var codeLoaded = false;
   function renderAccessGate() {
     var gate = document.getElementById("access-gate");
+    var want = managerUnlocked ? "unlocked" : "locked";
+    if (_gateState === want && gate.innerHTML) return;
+    _gateState = want;
     if (managerUnlocked) {
       gate.innerHTML = '<div class="access-gate">' +
         '<div class="access-gate-row">' +
@@ -6082,7 +6297,7 @@
         '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>' +
         'Manager view — tap to lock</button>' +
         '<button type="button" class="access-link" id="open-changecode-form">Change code</button>' +
-        '<button type="button" class="access-link" id="open-leavequota-form">Leave quotas</button>' +
+        '<button type="button" class="access-link" id="open-leavequota-form" title="Only for leave until 31/12/2026. From 2027 the Work Policy numbers apply (Full time 14+7, Part time 8+3).">Leave quotas (2026 only)</button>' +
         '</div>' +
         '<div class="access-form" id="changecode-form" style="display:none;">' +
         '<input type="password" id="new-code" placeholder="New code (min 4 characters)" autocomplete="off">' +
@@ -6100,7 +6315,7 @@
         '</div></div>';
       document.getElementById("lock-btn").addEventListener("click", function () {
         managerUnlocked = false; setStoredUnlock(false); applyAccessMode(); renderAccessGate();
-        showToast("Locked to Observation only");
+        showToast("Locked — this device no longer remembers the code");
       });
       document.getElementById("open-changecode-form").addEventListener("click", function () {
         var f = document.getElementById("changecode-form");
@@ -6137,20 +6352,34 @@
         '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>' +
         'Manager access</button>' +
         '<div class="access-form" id="access-form" style="display:none;">' +
-        '<input type="password" id="access-code" placeholder="Manager code" autocomplete="off">' +
+        '<input type="text" name="username" value="Zoud manager" autocomplete="username" style="display:none;" aria-hidden="true">' +
+        '<input type="password" id="access-code" name="password" placeholder="Manager code" autocomplete="current-password">' +
         '<button type="button" class="btn small" id="access-submit" style="margin-top:0;">Unlock</button>' +
+        '<label class="hint" style="width:100%; margin:4px 0 0; display:flex; gap:6px; align-items:center;"><input type="checkbox" id="access-remember" style="width:auto;"> Remember me on this device (only on your own phone or laptop — stays until you press Lock)</label>' +
+        '<span class="hint" id="access-wait" style="display:none; width:100%; margin:2px 0 0;">Checking… one moment</span>' +
         '</div></div>';
       document.getElementById("open-access-form").addEventListener("click", function () {
         document.getElementById("access-form").style.display = "flex";
         document.getElementById("access-code").focus();
       });
       var submit = function () {
-        var val = document.getElementById("access-code").value;
+        var val = document.getElementById("access-code").value.trim();
+        if (!val) return;
+        // The real code comes from Airtable; if it hasn't arrived yet, wait
+        // for it instead of comparing against the built-in default.
+        if (!codeLoaded) {
+          document.getElementById("access-wait").style.display = "block";
+          setTimeout(submit, 400);
+          return;
+        }
+        document.getElementById("access-wait").style.display = "none";
         if (simpleHash(val) === currentCodeHash()) {
-          managerUnlocked = true; setStoredUnlock(true); applyAccessMode(); renderAccessGate();
+          managerUnlocked = true; setStoredUnlock(true, document.getElementById("access-remember").checked); applyAccessMode(); renderAccessGate();
+          render();
           showToast("Manager view unlocked");
         } else {
-          showToast("Incorrect code");
+          showToast("Incorrect code — check it and try again");
+          var inp = document.getElementById("access-code"); inp.select();
         }
       };
       document.getElementById("access-submit").addEventListener("click", submit);
@@ -6206,9 +6435,9 @@
   // ---- one violations catalogue (§8b) ----
   // Loaded from the ViolationsCatalogue table; this embedded copy is only a
   // fallback if that table can't be read. Records always store the CODE.
-  var VIOL_FALLBACK = [{"code":"V01","number":1,"level":"A","nameEn":"Dress code violation","nameAr":"مخالفة قواعد الزي","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"dresscode","meetingFlag":""},{"code":"V02","number":2,"level":"A","nameEn":"Using a mobile phone during a session","nameAr":"استخدام الموبايل أثناء الجلسة","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"personal_device","meetingFlag":""},{"code":"V03","number":3,"level":"A","nameEn":"Eating or drinking during a session","nameAr":"الأكل أو الشرب أثناء الجلسة","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"eating_drinking","meetingFlag":""},{"code":"V04","number":4,"level":"A","nameEn":"Loud noise that disturbs sessions","nameAr":"الأصوات العالية التي تزعج الجلسات","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"loud_noise","meetingFlag":""},{"code":"V05","number":5,"level":"A","nameEn":"Leaving the room or materials untidy after a session","nameAr":"ترك الغرفة أو الأدوات غير منظمة بعد الجلسة","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"untidy_room","meetingFlag":""},{"code":"V06","number":6,"level":"A","nameEn":"Entering a session room during a session without need","nameAr":"دخول غرفة جلسة أثناء الجلسة دون حاجة","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"","meetingFlag":""},{"code":"V07","number":7,"level":"A","nameEn":"Talking with a colleague or administration staff during a session","nameAr":"الحديث مع زميل أو أحد موظفي الإدارة أثناء الجلسة","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"interrupted","meetingFlag":""},{"code":"V08","number":8,"level":"B","nameEn":"Swapping a session without going through the HOD","nameAr":"تبديل جلسة دون الرجوع لرئيس القسم","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V09","number":9,"level":"B","nameEn":"HOD: a session change not logged as coverage on Quick Log","nameAr":"رئيس القسم: تغيير في جلسة لم يُسجل كـ Coverage على Quick Log","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V10","number":10,"level":"B","nameEn":"Casual leave without informing the HOD immediately and logging it on Quick Log the same day (so the HOD can arrange cover and inform the family, or the administration can cancel the session)","nameAr":"إجازة عارضة دون إبلاغ رئيس القسم فوراً وتسجيلها على Quick Log في نفس اليوم (حتى يرتب رئيس القسم البديل ويبلغ الأسرة، أو تلغي الإدارة الجلسة)","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V11","number":11,"level":"B","nameEn":"Disrespectful behavior toward a colleague","nameAr":"سلوك غير لائق تجاه زميل","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V12","number":12,"level":"B","nameEn":"Crossing a child's physical boundaries","nameAr":"تجاوز الحدود الجسدية مع الطفل","childSafety":true,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"contact_boundary","meetingFlag":""},{"code":"V13","number":13,"level":"B","nameEn":"Leaving a child unattended","nameAr":"ترك طفل دون رعاية","childSafety":true,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"left_child_alone","meetingFlag":""},{"code":"V14","number":14,"level":"B","nameEn":"Not reporting a child's injury to the HOD immediately","nameAr":"عدم إبلاغ رئيس القسم فوراً بإصابة طفل","childSafety":true,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V15","number":15,"level":"B","nameEn":"Using an unapproved technique with a child","nameAr":"استخدام أسلوب غير معتمد مع طفل","childSafety":false,"penalties":["Clinical review with the TD + training","Written warning","½ day","1 day"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"unapproved_technique","meetingFlag":""},{"code":"V16","number":16,"level":"B","nameEn":"Using Zoud tools, materials or platforms outside Zoud","nameAr":"استخدام أدوات أو مواد أو منصات زود خارج زود","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V17","number":17,"level":"B","nameEn":"Private sessions with Zoud families outside Zoud management","nameAr":"جلسات خاصة مع أسر زود دون الرجوع لإدارة زود","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V18","number":18,"level":"B","nameEn":"Working at another center in the same area — NOT ACTIVE until management decides","nameAr":"العمل في مركز آخر في نفس المنطقة","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":false,"observationKey":"","meetingFlag":""},{"code":"V19","number":19,"level":"C","nameEn":"No-show: absent without any notice","nameAr":"الغياب دون أي إخطار","childSafety":false,"penalties":["1 day","3 days","Final written warning","Referred for dismissal"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V20","number":20,"level":"C","nameEn":"Taking a child's file out of the center, or photographing files or reports","nameAr":"إخراج ملف طفل من المركز، أو تصوير الملفات أو التقارير","childSafety":false,"penalties":["1 day","3 days","Final written warning","Referred for dismissal"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V21","number":21,"level":"C","nameEn":"Sharing a child's information outside Zoud","nameAr":"مشاركة بيانات طفل خارج زود","childSafety":false,"penalties":["1 day","3 days","Final written warning","Referred for dismissal"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V22","number":22,"level":"C","nameEn":"Photographing or filming a child without authorization","nameAr":"تصوير طفل بالصور أو الفيديو دون تصريح","childSafety":false,"penalties":["1 day","3 days","Final written warning","Referred for dismissal"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"photo_child","meetingFlag":""},{"code":"V23","number":23,"level":"C","nameEn":"Releasing a child to an unauthorized person","nameAr":"تسليم طفل لشخص غير مصرح له","childSafety":false,"penalties":["3 days","Final written warning","Referred for dismissal",""],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V24","number":24,"level":"C","nameEn":"Making a complaint known to be false, to harm a colleague","nameAr":"تقديم شكوى مع العلم بأنها كاذبة، بقصد الإضرار بزميل","childSafety":false,"penalties":["1 day","3 days","Final written warning","Referred for dismissal"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V25","number":25,"level":"D","nameEn":"Mocking or using sarcasm toward a child or family","nameAr":"السخرية أو الاستهزاء بطفل أو بأسرة","childSafety":false,"penalties":["After investigation: From 3 days deduction up to dismissal, depending on the investigation","","",""],"immediate":"Removed from the case immediately","upgradeToBAt":null,"active":true,"observationKey":"mockery","meetingFlag":""},{"code":"V26","number":26,"level":"D","nameEn":"Any physical or psychological harm to a child","nameAr":"أي أذى جسدي أو نفسي لطفل","childSafety":false,"penalties":["After investigation: From final written warning up to dismissal, depending on the investigation","","",""],"immediate":"Removed from the case immediately","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V27","number":27,"level":"D","nameEn":"Retaliation against someone who made a complaint","nameAr":"الانتقام من شخص قدّم شكوى","childSafety":false,"penalties":["After investigation: From 3 days deduction up to dismissal, depending on the investigation","","",""],"immediate":"Removed from contact with the person concerned","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V28","number":28,"level":"A","nameEn":"Late to a meeting (up to 10 minutes)","nameAr":"التأخير عن اجتماع (حتى ١٠ دقائق)","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"","meetingFlag":"late"},{"code":"V29","number":29,"level":"A","nameEn":"Late to a meeting by more than 10 minutes (from the 4th time within 6 months → Level B)","nameAr":"التأخير عن اجتماع أكثر من ١٠ دقائق (من المرة الرابعة خلال ٦ أشهر يُعامل كمستوى (ب))","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":4,"active":true,"observationKey":"","meetingFlag":"lateOver10"},{"code":"V30","number":30,"level":"A","nameEn":"Camera off in an online meeting for more than 5 minutes without permission from the meeting lead (excuse sent before the meeting accepted up to twice a month)","nameAr":"إغلاق الكاميرا في اجتماع أونلاين أكثر من ٥ دقائق دون إذن من مدير الاجتماع (يُقبل العذر المُرسل قبل الاجتماع بحد أقصى مرتين في الشهر)","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"","meetingFlag":"cameraOff"},{"code":"V31","number":31,"level":"A","nameEn":"Not engaged in a meeting (busy with something else)","nameAr":"عدم المشاركة في الاجتماع (الانشغال بشيء آخر)","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"","meetingFlag":"engagement"},{"code":"V32","number":32,"level":"A","nameEn":"Inappropriate appearance in a meeting","nameAr":"مظهر غير لائق في الاجتماع","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"","meetingFlag":"appearance"},{"code":"V33","number":33,"level":"B","nameEn":"Absent from a meeting without notice and without a replacement","nameAr":"الغياب عن اجتماع دون إخطار ودون بديل","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":"absent"}];
+  var VIOL_FALLBACK = [{"code":"V01","number":1,"level":"A","area":"Session rules","nameEn":"Dress code violation","nameAr":"مخالفة قواعد الزي","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"dresscode","meetingFlag":""},{"code":"V02","number":2,"level":"A","area":"Session rules","nameEn":"Using a mobile phone during a session","nameAr":"استخدام الموبايل أثناء الجلسة","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"personal_device","meetingFlag":""},{"code":"V03","number":3,"level":"A","area":"Session rules","nameEn":"Eating or drinking during a session","nameAr":"الأكل أو الشرب أثناء الجلسة","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"eating_drinking","meetingFlag":""},{"code":"V04","number":4,"level":"A","area":"Session rules","nameEn":"Loud noise that disturbs sessions","nameAr":"الأصوات العالية التي تزعج الجلسات","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"loud_noise","meetingFlag":""},{"code":"V05","number":5,"level":"A","area":"Session rules","nameEn":"Leaving the room or materials untidy after a session","nameAr":"ترك الغرفة أو الأدوات غير منظمة بعد الجلسة","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"untidy_room","meetingFlag":""},{"code":"V06","number":6,"level":"A","area":"Session rules","nameEn":"Entering a session room during a session without need","nameAr":"دخول غرفة جلسة أثناء الجلسة دون حاجة","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"","meetingFlag":""},{"code":"V07","number":7,"level":"A","area":"Session rules","nameEn":"Talking with a colleague or administration staff during a session","nameAr":"الحديث مع زميل أو أحد موظفي الإدارة أثناء الجلسة","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"interrupted","meetingFlag":""},{"code":"V08","number":8,"level":"B","area":"Schedule and attendance","nameEn":"Swapping a session without going through the HOD","nameAr":"تبديل جلسة دون الرجوع لرئيس القسم","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V09","number":9,"level":"B","area":"Schedule and attendance","nameEn":"HOD: a session change not logged as coverage on Quick Log","nameAr":"رئيس القسم: تغيير في جلسة لم يُسجل كـ Coverage على Quick Log","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V11","number":11,"level":"B","area":"Respect","nameEn":"Disrespectful behavior toward a colleague","nameAr":"سلوك غير لائق تجاه زميل","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V12","number":12,"level":"B","area":"Child safety","nameEn":"Crossing a child's physical boundaries","nameAr":"تجاوز الحدود الجسدية مع الطفل","childSafety":true,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"contact_boundary","meetingFlag":""},{"code":"V13","number":13,"level":"B","area":"Child safety","nameEn":"Leaving a child unattended","nameAr":"ترك طفل دون رعاية","childSafety":true,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"left_child_alone","meetingFlag":""},{"code":"V14","number":14,"level":"B","area":"Child safety","nameEn":"Not reporting a child's injury to the HOD immediately","nameAr":"عدم إبلاغ رئيس القسم فوراً بإصابة طفل","childSafety":true,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V15","number":15,"level":"B","area":"Unapproved technique","nameEn":"Using an unapproved technique with a child","nameAr":"استخدام أسلوب غير معتمد مع طفل","childSafety":false,"penalties":["Clinical review with the TD and CEO + training","Written warning","½ day","1 day"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"unapproved_technique","meetingFlag":""},{"code":"V16","number":16,"level":"C","area":"Zoud materials and conflict of interest","nameEn":"Using Zoud tools, materials or platforms outside Zoud","nameAr":"استخدام أدوات أو مواد أو منصات زود خارج زود","childSafety":false,"penalties":["3 days","5 days + Final written warning","Referred for dismissal",""],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V17","number":17,"level":"C","area":"Zoud materials and conflict of interest","nameEn":"Private sessions with Zoud families outside Zoud management","nameAr":"جلسات خاصة مع أسر زود دون الرجوع لإدارة زود","childSafety":false,"penalties":["3 days","5 days + Final written warning","Referred for dismissal",""],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V18","number":18,"level":"B","area":"Zoud materials and conflict of interest","nameEn":"Working at another center in the same area without approval from HR and the Operations Director","nameAr":"العمل في مركز آخر في نفس المنطقة دون موافقة الموارد البشرية ومدير العمليات","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V20","number":20,"level":"C","area":"Child privacy","nameEn":"Taking a child's file out of the center, or photographing files or reports","nameAr":"إخراج ملف طفل من المركز، أو تصوير الملفات أو التقارير","childSafety":false,"penalties":["3 days","5 days + Final written warning","Referred for dismissal",""],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V21","number":21,"level":"C","area":"Child privacy","nameEn":"Sharing a child's information outside Zoud","nameAr":"مشاركة بيانات طفل خارج زود","childSafety":false,"penalties":["3 days","5 days + Final written warning","Referred for dismissal",""],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V22","number":22,"level":"C","area":"Child privacy","nameEn":"Photographing or filming a child without authorization","nameAr":"تصوير طفل بالصور أو الفيديو دون تصريح","childSafety":false,"penalties":["3 days","5 days + Final written warning","Referred for dismissal",""],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"photo_child","meetingFlag":""},{"code":"V23","number":23,"level":"C","area":"Releasing a child","nameEn":"Releasing a child to an unauthorized person","nameAr":"تسليم طفل لشخص غير مصرح له","childSafety":false,"penalties":["3 days","Final written warning","Referred for dismissal",""],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V25","number":25,"level":"D","area":"Zero tolerance","nameEn":"Mocking or using sarcasm toward a child or family","nameAr":"السخرية أو الاستهزاء بطفل أو بأسرة","childSafety":false,"penalties":["After investigation: From 3 days deduction up to dismissal, depending on the investigation","","",""],"immediate":"Removed from the case immediately","upgradeToBAt":null,"active":true,"observationKey":"mockery","meetingFlag":""},{"code":"V26","number":26,"level":"D","area":"Zero tolerance","nameEn":"Any physical or psychological harm to a child","nameAr":"أي أذى جسدي أو نفسي لطفل","childSafety":false,"penalties":["After investigation: From final written warning up to dismissal, depending on the investigation","","",""],"immediate":"Removed from the case immediately","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":""},{"code":"V28","number":28,"level":"A","area":"Meeting rules","nameEn":"Late to a meeting (up to 10 minutes)","nameAr":"التأخير عن اجتماع (حتى ١٠ دقائق)","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"","meetingFlag":"late"},{"code":"V29","number":29,"level":"A","area":"Meeting rules","nameEn":"Late to a meeting by more than 10 minutes (from the 2nd time within 6 months → Level B)","nameAr":"التأخير عن اجتماع أكثر من ١٠ دقائق (من المرة الثانية خلال ٦ أشهر يُعامل كمستوى (ب))","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":2,"active":true,"observationKey":"","meetingFlag":"lateOver10"},{"code":"V30","number":30,"level":"A","area":"Meeting rules","nameEn":"Camera off in an online meeting for more than 5 minutes without permission from the meeting lead (excuse sent before the meeting accepted up to twice a month)","nameAr":"إغلاق الكاميرا في اجتماع أونلاين أكثر من ٥ دقائق دون إذن من مدير الاجتماع (يُقبل العذر المُرسل قبل الاجتماع بحد أقصى مرتين في الشهر)","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"","meetingFlag":"cameraOff"},{"code":"V31","number":31,"level":"A","area":"Meeting rules","nameEn":"Not engaged in a meeting (busy with something else)","nameAr":"عدم المشاركة في الاجتماع (الانشغال بشيء آخر)","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"","meetingFlag":"engagement"},{"code":"V32","number":32,"level":"A","area":"Meeting rules","nameEn":"Inappropriate appearance in a meeting","nameAr":"مظهر غير لائق في الاجتماع","childSafety":false,"penalties":["Verbal note","Written warning","¼ day","½ day"],"immediate":"","upgradeToBAt":5,"active":true,"observationKey":"","meetingFlag":"appearance"},{"code":"V33","number":33,"level":"B","area":"Schedule and attendance","nameEn":"Absent from a meeting without notice and without a replacement","nameAr":"الغياب عن اجتماع دون إخطار ودون بديل","childSafety":false,"penalties":["Written warning","½ day","1 day","2 days"],"immediate":"","upgradeToBAt":null,"active":true,"observationKey":"","meetingFlag":"absent"}];
   var LADDER_B = ["Written warning", "½ day", "1 day", "2 days"];
-  var LADDER_C = ["1 day", "3 days", "Final written warning", "Referred for dismissal"];
+  var LADDER_C = ["3 days", "5 days + Final written warning", "Referred for dismissal", ""]; // regulation rev. 2026-12-18
   // The CEO is excluded from the Penalties Regulation (§12b): no counter,
   // no auto case, no penalty. M. Wagdi's StaffDirectory record.
   var CEO_RIDS = ["rec86tq7v2FY4TZ9R"];
@@ -6230,15 +6459,27 @@
     var v = violByCode(code);
     return v ? "#" + v.number + " · " + v.level + " · " + violName(v) : code;
   }
+  var VIOL_AREA_AR = { "Session rules": "قواعد الجلسات", "Meeting rules": "قواعد الاجتماعات", "Schedule and attendance": "المواعيد والحضور",
+    "Child safety": "سلامة الطفل", "Respect": "الاحترام", "Zoud materials and conflict of interest": "مواد زود وتعارض المصالح",
+    "Unapproved technique": "أسلوب غير معتمد", "Child privacy": "خصوصية الطفل", "Releasing a child": "تسليم الطفل", "Zero tolerance": "عدم التسامح", "Other": "أخرى" };
   function violOptionsHtml(selected, opts) {
     opts = opts || {};
     var html = '<option value=""' + (selected ? "" : " selected") + (opts.placeholderDisabled ? " disabled" : "") + '>' + (opts.placeholder || (violLang === "ar" ? "اختر المخالفة" : "Choose the violation")) + '</option>';
     if (opts.allowUnsure) html += '<option value="unsure"' + (selected === "unsure" ? " selected" : "") + '>' + (violLang === "ar" ? "غير متأكد" : "Not sure") + '</option>';
-    ["A", "B", "C", "D"].forEach(function (lvl) {
-      var items = catalogue().filter(function (v) { return v.level === lvl && (v.active || v.code === selected); });
-      if (!items.length) return;
-      html += '<optgroup label="' + (violLang === "ar" ? "المستوى " : "Level ") + lvl + '">' + items.map(function (v) {
-        return '<option value="' + v.code + '"' + (v.code === selected ? " selected" : "") + '>#' + v.number + ' ' + escapeHtml(violName(v)) + '</option>';
+    // Grouped like the regulation's document (area), each item shows its
+    // level (update 2026-12-18). Items with no area fall into "Other".
+    var groups = [];
+    catalogue().filter(function (v) { return v.active || v.code === selected; }).forEach(function (v) {
+      var a = v.area || "Other";
+      var g = groups.filter(function (x) { return x.area === a; })[0];
+      if (!g) { g = { area: a, items: [] }; groups.push(g); }
+      g.items.push(v);
+    });
+    var AREA_ORDER = ["Session rules", "Meeting rules", "Schedule and attendance", "Child safety", "Respect", "Zoud materials and conflict of interest", "Unapproved technique", "Child privacy", "Releasing a child", "Zero tolerance"];
+    groups.sort(function (a, b) { var ia = AREA_ORDER.indexOf(a.area), ib = AREA_ORDER.indexOf(b.area); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+    groups.forEach(function (g) {
+      html += '<optgroup label="' + escapeHtml(violLang === "ar" ? (VIOL_AREA_AR[g.area] || g.area) : g.area) + '">' + g.items.map(function (v) {
+        return '<option value="' + v.code + '"' + (v.code === selected ? " selected" : "") + '>#' + v.number + ' (' + v.level + ') ' + escapeHtml(violName(v)) + '</option>';
       }).join("") + '</optgroup>';
     });
     return html;
@@ -6332,7 +6573,7 @@
       var asOf = actual && actual <= mEnd ? actual : cap;
       var late = workingDaysAfter(r.expectedDeliveryDate, asOf);
       if (!late) return;
-      rows.push({ kind: "rep", rec: r, label: "Report", dept: r.dept, person: personNameByRid(r.personResponsible) || "HOD", from: r.expectedDeliveryDate, end: actual, open: !(actual && actual <= mEnd), asOf: asOf, late: late });
+      rows.push({ kind: "rep", rec: r, label: r.reportType ? r.reportType + " report" : "Report", dept: r.dept, person: personNameByRid(r.personResponsible) || "HOD", from: r.expectedDeliveryDate, end: actual, open: !(actual && actual <= mEnd), asOf: asOf, late: late });
     });
     return rows.sort(function (a, b) { return b.late - a.late; });
   }
@@ -6342,7 +6583,7 @@
     staffComplaints: ["receivedVia", "violationCode", "violationConfirmed", "decidedPenalty", "mergedInto", "autoSourceRef", "routedTo", "hrNotifiedAt", "hrLoggedAt"],
     conductIncidents: ["violationCode", "level", "childRisk", "occurrence", "suggestedPenalty", "finalPenalty", "finalPenaltyReason", "caseId", "recordedByRole", "status", "reviewedByName", "reviewedByRole", "reviewedAt", "conflictOfInterest", "caseOpenedAt", "hrNotifiedAt", "staffNotifiedAt"],
     escalations: ["workingDaysLate", "lateAsOf", "causedByOther", "causedByWho"],
-    delayedReports: ["workingDaysLate", "lateAsOf", "causedByOther", "causedByWho"],
+    delayedReports: ["workingDaysLate", "lateAsOf", "causedByOther", "causedByWho", "reportType", "sessionsStartDate"],
     observations: ["needsHrCase", "rulesProcessedAt"]
   };
   var _baseRecordToEntry = recordToEntry;
@@ -6351,12 +6592,16 @@
     if (key === "violationsCatalogue") {
       return { _rid: record.id, id: f.code, loggedAt: record.createdTime, code: f.code || "", number: f.number || 0, level: f.level || "", nameEn: f.nameEn || "", nameAr: f.nameAr || "",
         childSafety: f.childSafety === true, penalties: [f.penalty1 || "", f.penalty2 || "", f.penalty3 || "", f.penalty4 || ""], immediate: f.immediateMeasure || "",
-        upgradeToBAt: f.upgradeToBAt || null, active: f.active === true, observationKey: f.observationKey || "", meetingFlag: f.meetingFlag || "" };
+        upgradeToBAt: f.upgradeToBAt || null, active: f.active === true, area: f.area || "", observationKey: f.observationKey || "", meetingFlag: f.meetingFlag || "" };
     }
     if (key === "staffLateness") {
       return { _rid: record.id, id: f.id || record.id, loggedAt: f.loggedAt || record.createdTime, staff: (f.staff || [])[0] || "", staffName: f.staffName || "",
         date: f.date || "", month: f.month || (f.date || "").slice(0, 7), kind: f.kind || "", minutes: f.minutes === undefined || f.minutes === null ? null : f.minutes,
-        sessionLost: f.sessionLost === true, note: f.note || "", loggedByName: f.loggedByName || "" };
+        sessionLost: f.sessionLost === true, startedOver5: f.startedOver5 === true, note: f.note || "", loggedByName: f.loggedByName || "" };
+    }
+    if (key === "staffAttendance") {
+      return { _rid: record.id, id: f.id || record.id, loggedAt: f.loggedAt || record.createdTime, staff: (f.staff || [])[0] || "", staffName: f.staffName || "",
+        date: f.date || "", month: f.month || (f.date || "").slice(0, 7), issue: f.issue || "", hours: f.hours || null, note: f.note || "", loggedByName: f.loggedByName || "" };
     }
     if (key === "childIncidents") {
       return Object.assign({ _rid: record.id, id: f.id || record.id, loggedAt: f.loggedAt || record.createdTime }, f);
@@ -6371,6 +6616,10 @@
   state.violationsCatalogue = []; state.childIncidents = []; state.staffLateness = [];
   TABLE_STATE_KEYS.push(["violationsCatalogue", TABLES.violationsCatalogue]);
   TABLE_STATE_KEYS.push(["staffLateness", TABLES.staffLateness]);
+  TABLES.staffAttendance = "tbltm8uNWGzj517bX"; // no-show / left early (2026-12-18)
+  state.staffAttendance = [];
+  TABLE_STATE_KEYS.push(["staffAttendance", TABLES.staffAttendance]);
+  DELETE_MAP.staffAttendance = { arr: "staffAttendance", table: TABLES.staffAttendance };
   DELETE_MAP.staffLateness = { arr: "staffLateness", table: TABLES.staffLateness };
   // Child incidents are written only (emailed by the scheduled task); the
   // page doesn't need to read them back, and the HR tab must not show them.
@@ -6516,6 +6765,12 @@
     var queue = document.getElementById("cpi-queue"), done = document.getElementById("cpi-list");
     if (!queue || !done) return;
     var pending = state.conductIncidents.filter(function (c) { return c.status === "Under HR review"; });
+    var badge = document.getElementById("hrcases-badge");
+    if (badge) {
+      var openCx = state.staffComplaints.filter(function (x) { return x.status !== "resolved"; }).length;
+      var waiting = openCx + pending.length;
+      badge.textContent = waiting ? "· " + waiting + " waiting" : "";
+    }
     var decided = state.conductIncidents.filter(function (c) { return c.status !== "Under HR review"; }).slice(0, 15);
     var complaintIds = state.staffComplaints.map(function (x) { return x.id; });
     queue.innerHTML = pending.length ? pending.map(function (c) {
@@ -6534,7 +6789,7 @@
         (v && v.childSafety ? '<select data-cpi-risk="' + c.id + '" style="margin-top:4px;"><option value="none"' + (c.childRisk === "none" || !c.childRisk ? " selected" : "") + '>No real risk</option><option value="real risk"' + (c.childRisk === "real risk" ? " selected" : "") + '>Real risk → Level C</option><option value="harmed"' + (c.childRisk === "harmed" ? " selected" : "") + '>Child harmed → Level D</option></select>' : '') +
         '<div class="esc-meta" style="margin-top:4px;">Occurrence within 6 months: <strong>' + occ + '</strong> · Level <strong>' + pen.level + '</strong> · Suggested: <strong>' + escapeHtml(pen.penalty) + '</strong></div>' +
         '<p class="hint" style="margin:8px 0 2px;">Case / complaint ID (required to confirm):</p>' +
-        '<input type="text" data-cpi-case="' + c.id + '" list="cpi-case-ids" value="' + escapeHtml(c.caseId || "") + '" placeholder="e.g. x1765... (from Complaints inbox)">' +
+        '<input type="text" data-cpi-case="' + c.id + '" list="cpi-case-ids" value="' + escapeHtml(c.caseId || "") + '" placeholder="e.g. x1765... (complaint ID from Step 1 A)">' +
         '<p class="hint" style="margin:8px 0 2px;">Final penalty:</p>' +
         '<select data-cpi-final="' + c.id + '"><option value="">Same as suggested</option>' + penaltyChoices(v).map(function (p) { return '<option' + (c.finalPenalty === p ? " selected" : "") + '>' + escapeHtml(p) + '</option>'; }).join("") + '</select>' +
         '<textarea data-cpi-reason="' + c.id + '" rows="2" dir="auto" placeholder="Reason — required if the final penalty differs from the suggested one" style="margin-top:4px;">' + escapeHtml(c.finalPenaltyReason || "") + '</textarea>' +
@@ -6649,8 +6904,8 @@
       '<p class="hint" style="margin:6px 0 2px;">Decided penalty:</p>' +
       '<input type="text" dir="auto" data-cxr-pen="' + x.id + '" value="' + escapeHtml(x.decidedPenalty || "") + '" placeholder="e.g. Written warning">' +
       (x.violationConfirmed === "yes" && x.violationCode && x.violationCode !== "unsure"
-        ? (linked ? '<div class="esc-meta" style="margin-top:6px;">✓ In Conduct &amp; Policy: ' + escapeHtml(linked.status || "") + '</div>'
-          : '<div style="margin-top:6px;">' + staffSel + ' <button class="btn small secondary" data-cxr-record="' + x.id + '">Record in Conduct &amp; Policy (HR review queue)</button><p class="field-error" data-cxr-err="' + x.id + '" style="display:none;"></p></div>')
+        ? (linked ? '<div class="esc-meta" style="margin-top:6px;">✓ In HR review: ' + escapeHtml(linked.status || "") + '</div>'
+          : '<div style="margin-top:6px;">' + staffSel + ' <button class="btn small secondary" data-cxr-record="' + x.id + '">Record in HR review (Step 1 B)</button><p class="field-error" data-cxr-err="' + x.id + '" style="display:none;"></p></div>')
         : '') +
       '<p class="hint" style="margin:6px 0 2px;">Same act as another complaint? (one act = one record)</p>' +
       '<select data-cxr-merge="' + x.id + '"><option value="">Not a duplicate</option>' + others.slice(0, 40).map(function (y) {
@@ -6739,6 +6994,8 @@
       (log.confirmedAt ? '<div class="esc-meta">Confirmed: ' + escapeHtml(log.confirmedBy || "") + ' · ' + new Date(log.confirmedAt).toLocaleString("en-GB") + '</div>' : '') +
       (regulationLive() ? '' : '<div class="esc-meta" style="opacity:.75;">Penalties Regulation not live yet (Settings → regulationGoLiveDate is empty): data is recorded only.</div>');
     var rows = delayRowsForMonth(ym);
+    var dc = document.getElementById("mc-delays-count");
+    if (dc) { var own = rows.filter(function (r) { return r.rec.causedByOther !== "yes"; }).length; dc.textContent = rows.length + (rows.length === 1 ? " delay" : " delays"); dc.className = "pill " + (own ? "warn" : "ok"); }
     var locked = status === "Confirmed by TD";
     list.innerHTML = rows.length ? rows.map(function (r) {
       var key = r.kind + ":" + r.rec.id;
@@ -6769,7 +7026,7 @@
     document.getElementById("mc-ready").addEventListener("click", function () {
       var ym = document.getElementById("mc-month").value;
       if (!whoInput.value.trim()) return fail('Enter your name in "Logging as" at the top first.');
-      if (!document.getElementById("mc-lateness-done").checked) return fail("Tick the box confirming all of this month's Odoo lateness is entered (or that there was none).");
+      if (!document.getElementById("mc-lateness-done").checked) return fail("Before closing the month: tick the box confirming all of this month's attendance problems are entered (tick it even if there were none).");
       err.style.display = "none";
       var btn = this; btn.disabled = true; btn.textContent = "Saving working days late…";
       var rows = delayRowsForMonth(ym);
@@ -6779,6 +7036,8 @@
       }).then(function () {
         var log = mcLog(ym); log.readyBy = whoInput.value.trim(); log.readyAt = new Date().toISOString(); delete log.confirmedBy; delete log.confirmedAt;
         log.latenessEntered = true; log.latenessCount = state.staffLateness.filter(function (x) { return x.month === ym; }).length;
+        var ac = attendanceCounts(ym);
+        log.attendanceEntered = true; log.attendanceCounts = ac;
         return setSetting("kpiMonthLog|" + ym, JSON.stringify(log)).then(function () { return setSetting("kpiMonthStatus|" + ym, "Ready for TD final confirmation"); });
       }).then(function () { btn.textContent = "Mark Ready for TD final confirmation"; render(); ok.show(); })
         .catch(function (e) { btn.textContent = "Mark Ready for TD final confirmation"; btn.disabled = false; handleSaveFailure(e); });
@@ -6860,7 +7119,19 @@
   }
   wireDateField("lt-date", "lt-date-native", "lt-date-pick");
   var ltKind = null;
-  wireCovChips("lt-kind", function (v) { ltKind = v; });
+  var LT_LATE = ["Shift", "Session"];
+  var LT_LABEL = { "Shift": "Late to shift", "Session": "Late to a session", "No-show day": "Absent all day without notice", "No-show session": "Missed a session without notice", "Left early": "Left early without permission" };
+  function ltShowFields() {
+    document.getElementById("lt-late-fields").style.display = LT_LATE.indexOf(ltKind) !== -1 ? "block" : "none";
+    document.getElementById("lt-session-fields").style.display = ltKind === "Session" ? "block" : "none";
+    document.getElementById("lt-early-fields").style.display = ltKind === "Left early" ? "block" : "none";
+  }
+  wireCovChips("lt-kind", function (v) { ltKind = v; ltShowFields(); });
+  // Minutes over 5 on a session → tick "started more than 5 minutes late" for HR.
+  document.getElementById("lt-minutes").addEventListener("input", function () {
+    var m = parseInt(this.value, 10);
+    if (ltKind === "Session" && m > 5) document.getElementById("lt-over5").checked = true;
+  });
   function refreshLatenessStaff() {
     var sel = document.getElementById("lt-staff");
     if (!sel) return;
@@ -6869,59 +7140,101 @@
     sel.innerHTML = '<option value="" disabled selected>Choose the staff member</option>' + active.map(function (p) { return '<option value="' + escapeHtml(p._rid) + '">' + escapeHtml(p.name) + '</option>'; }).join("");
     if (cur) sel.value = cur;
   }
+  function attendanceCounts(ym) {
+    var late = state.staffLateness.filter(function (x) { return x.month === ym; });
+    var other = (state.staffAttendance || []).filter(function (x) { return x.month === ym; });
+    return {
+      lateArrivals: late.length,
+      sessionsStartedOver5: late.filter(function (x) { return x.kind === "Session" && x.startedOver5; }).length,
+      noShowDays: other.filter(function (x) { return x.issue === "No-show day"; }).length,
+      noShowSessions: other.filter(function (x) { return x.issue === "No-show session"; }).length,
+      leftEarly: other.filter(function (x) { return x.issue === "Left early"; }).length,
+      leftEarlyHours: other.filter(function (x) { return x.issue === "Left early"; }).reduce(function (s, x) { return s + (x.hours || 0); }, 0)
+    };
+  }
   function renderLateness() {
     refreshLatenessStaff();
     var wrap = document.getElementById("lt-list"), mSel = document.getElementById("mc-month");
     if (!wrap || !mSel) return;
     var ym = mSel.value;
-    var rows = state.staffLateness.filter(function (x) { return x.month === ym; }).sort(function (a, b) { return (a.staffName + a.date).localeCompare(b.staffName + b.date); });
-    if (!rows.length) { wrap.innerHTML = '<p class="empty-note">No lateness entered for this month yet.</p>'; return; }
+    var c = attendanceCounts(ym);
+    var sum = document.getElementById("lt-summary");
+    if (sum) sum.innerHTML = '<strong>This month so far:</strong> ' + c.lateArrivals + ' late · ' + c.sessionsStartedOver5 + ' session(s) started 5+ min late · ' +
+      c.noShowDays + ' day(s) absent without notice · ' + c.noShowSessions + ' session(s) missed without notice · ' + c.leftEarly + ' early leave(s)' + (c.leftEarlyHours ? ' (' + c.leftEarlyHours + ' h)' : '');
+    var rows = state.staffLateness.filter(function (x) { return x.month === ym; }).map(function (x) { return { src: "late", x: x, name: x.staffName, date: x.date }; })
+      .concat((state.staffAttendance || []).filter(function (x) { return x.month === ym; }).map(function (x) { return { src: "att", x: x, name: x.staffName, date: x.date }; }))
+      .sort(function (a, b) { return (a.name + a.date).localeCompare(b.name + b.date); });
+    var ltc = document.getElementById("lt-count"); if (ltc) ltc.textContent = rows.length;
+    if (!rows.length) { wrap.innerHTML = '<p class="empty-note">Nothing entered for this month yet.</p>'; return; }
     var byPerson = {};
-    rows.forEach(function (x) { (byPerson[x.staffName] = byPerson[x.staffName] || []).push(x); });
+    rows.forEach(function (r) { (byPerson[r.name] = byPerson[r.name] || []).push(r); });
     wrap.innerHTML = Object.keys(byPerson).map(function (name) {
-      var list = byPerson[name], total = list.reduce(function (s, x) { return s + latenessDeduction(x); }, 0);
-      return '<div class="esc-item"><div class="esc-info"><div class="esc-dept">' + escapeHtml(name) + ' — ' + list.length + ' time' + (list.length === 1 ? '' : 's') + '</div>' +
-        list.map(function (x) {
-          return '<div class="esc-meta">' + isoToDMY(x.date) + ' · ' + escapeHtml(x.kind) + ' · ' + (x.minutes ? x.minutes + ' min' : 'minutes unknown') + (x.sessionLost ? ' · <strong>session lost</strong>' : '') +
-            (x.note ? ' · <em>' + escapeHtml(x.note) + '</em>' : '') + ' <span class="hint">(−' + latenessDeduction(x) + ')</span> <button class="btn small danger" data-delete-lt="' + escapeHtml(x.id) + '"></button></div>';
-        }).join("") + '</div><span class="pill ' + (total >= 50 ? 'crit' : 'warn') + '">−' + Math.min(total, 100) + '</span></div>';
+      var list = byPerson[name];
+      return '<div class="esc-item"><div class="esc-info"><div class="esc-dept">' + escapeHtml(name) + ' — ' + list.length + ' problem' + (list.length === 1 ? '' : 's') + '</div>' +
+        list.map(function (r) {
+          var x = r.x, txt;
+          if (r.src === "late") txt = LT_LABEL[x.kind] + ' · ' + (x.minutes ? x.minutes + ' min' : 'minutes unknown') + (x.startedOver5 ? ' · session started 5+ min late' : '') + (x.sessionLost ? ' · <strong>session lost</strong>' : '');
+          else txt = (LT_LABEL[x.issue] || x.issue) + (x.issue === "Left early" && x.hours ? ' · ' + x.hours + ' h' : '');
+          return '<div class="esc-meta">' + isoToDMY(x.date) + ' · ' + txt + (x.note ? ' · <em>' + escapeHtml(x.note) + '</em>' : '') +
+            ' <button class="btn small danger" data-delete-' + (r.src === "late" ? 'lt' : 'att') + '="' + escapeHtml(x.id) + '"></button></div>';
+        }).join("") + '</div></div>';
     }).join("");
     wrap.querySelectorAll("[data-delete-lt]").forEach(function (b) {
       armConfirm(b, "Delete", "Confirm Delete", function () { deleteEntry("staffLateness", b.getAttribute("data-delete-lt")); });
     });
+    wrap.querySelectorAll("[data-delete-att]").forEach(function (b) {
+      armConfirm(b, "Delete", "Confirm Delete", function () { deleteEntry("staffAttendance", b.getAttribute("data-delete-att")); });
+    });
   }
+  var ltSaved = makeSubmitConfirm("lt-saved");
   document.getElementById("lt-add").addEventListener("click", function () {
+    ltSaved.hide();
     var err = document.getElementById("lt-error");
     function fail(m) { err.textContent = m; err.style.display = "block"; }
     var rid = document.getElementById("lt-staff").value;
     var date = parseDMY(document.getElementById("lt-date").value);
     var minRaw = document.getElementById("lt-minutes").value.trim();
     var minutes = minRaw ? parseInt(minRaw, 10) : null;
+    var hours = parseFloat(document.getElementById("lt-hours").value);
     var lost = document.getElementById("lt-lost").checked;
+    var over5 = document.getElementById("lt-over5").checked;
     var note = document.getElementById("lt-note").value.trim();
     if (!whoInput.value.trim()) return fail('Enter your name in "Logging as" at the top first.');
     if (!rid) return fail("Choose the staff member.");
     if (!date) return fail("Enter a valid date (DD/MM/YYYY).");
-    if (!ltKind) return fail("Choose Shift or Session.");
-    if (minRaw && (!minutes || minutes < 1)) return fail("Minutes must be a number (or leave it empty if Odoo doesn't show it).");
+    if (!ltKind) return fail("Choose what happened.");
+    var isLate = LT_LATE.indexOf(ltKind) !== -1;
+    if (isLate && minRaw && (!minutes || minutes < 1)) return fail("Minutes must be a number (or leave it empty if you don't know).");
+    if (ltKind === "Left early" && !(hours > 0)) return fail("Enter how many hours they left early (e.g. 1 or 1.5).");
     err.style.display = "none";
     var person = state.staffDirectory.filter(function (p) { return p._rid === rid; })[0];
-    var entry = { id: "lt" + Date.now(), staff: rid, staffName: person ? person.name : "", date: date, month: date.slice(0, 7), kind: ltKind, minutes: minutes, sessionLost: lost, note: note, loggedByName: whoInput.value.trim(), loggedAt: new Date().toISOString() };
+    var base = { staff: rid, staffName: person ? person.name : "", date: date, month: date.slice(0, 7), note: note, loggedByName: whoInput.value.trim(), loggedAt: new Date().toISOString() };
     var btn = this; btn.disabled = true;
-    atCreate(TABLES.staffLateness, compact({ id: entry.id, staff: [rid], staffName: entry.staffName, date: date, month: entry.month, kind: ltKind, minutes: minutes === null ? undefined : minutes, sessionLost: lost || undefined, note: note || undefined, source: "Odoo", loggedByName: entry.loggedByName, loggedAt: entry.loggedAt }))
-      .then(function (rec) {
-        entry._rid = rec.id; state.staffLateness.push(entry);
-        // Keep staff + date for quick entry of the next row; clear the rest.
-        document.getElementById("lt-minutes").value = ""; document.getElementById("lt-lost").checked = false; document.getElementById("lt-note").value = "";
-        btn.disabled = false;
-        var mSel = document.getElementById("mc-month");
-        if (mSel && mSel.value !== entry.month) mSel.value = entry.month;
-        render();
-      }).catch(function (e) { btn.disabled = false; handleSaveFailure(e); });
+    var p, entry;
+    if (isLate) {
+      if (ltKind !== "Session") { over5 = false; lost = false; }
+      entry = Object.assign({ id: "lt" + Date.now(), kind: ltKind, minutes: minutes, sessionLost: lost, startedOver5: over5 }, base);
+      p = atCreate(TABLES.staffLateness, compact({ id: entry.id, staff: [rid], staffName: entry.staffName, date: date, month: entry.month, kind: ltKind, minutes: minutes === null ? undefined : minutes, sessionLost: lost || undefined, startedOver5: over5 || undefined, note: note || undefined, source: "Odoo / weekly report", loggedByName: entry.loggedByName, loggedAt: entry.loggedAt }))
+        .then(function (rec) { entry._rid = rec.id; state.staffLateness.push(entry); });
+    } else {
+      entry = Object.assign({ id: "at" + Date.now(), issue: ltKind, hours: ltKind === "Left early" ? hours : null }, base);
+      p = atCreate(TABLES.staffAttendance, compact({ id: entry.id, staff: [rid], staffName: entry.staffName, date: date, month: entry.month, issue: ltKind, hours: ltKind === "Left early" ? hours : undefined, note: note || undefined, loggedByName: entry.loggedByName, loggedAt: entry.loggedAt }))
+        .then(function (rec) { entry._rid = rec.id; state.staffAttendance.push(entry); });
+    }
+    p.then(function () {
+      // Keep staff + date for quick entry of the next row; clear the rest.
+      ["lt-minutes", "lt-hours", "lt-note"].forEach(function (id) { document.getElementById(id).value = ""; });
+      document.getElementById("lt-lost").checked = false; document.getElementById("lt-over5").checked = false;
+      btn.disabled = false;
+      var mSel = document.getElementById("mc-month");
+      if (mSel && mSel.value !== entry.month) mSel.value = entry.month;
+      render(); ltSaved.show();
+    }).catch(function (e) { btn.disabled = false; handleSaveFailure(e); });
   });
 
   function renderRegulation() {
     renderLangSwitches();
+    try { updateLeaveRuleUi(); } catch (e) { if (window.console) console.error(e); }
     try { renderLateness(); } catch (e) { if (window.console) console.error(e); }
     try { renderMonthClose(); } catch (e) { if (window.console) console.error(e); }
   }
