@@ -5049,8 +5049,21 @@
       if (a.period !== b.period) return a.period < b.period ? 1 : -1;
       return (a.childName || "").localeCompare(b.childName || "");
     });
-    if (!all.length) { wrap.innerHTML = '<p class="empty-note">No suggested list yet — it’s generated automatically on the 1st of each month.</p>'; return; }
+    // Haidy 2026-12-18: the list is built on the 5th of each month (Cairo),
+    // when that month's active children are reliable. Until this month's
+    // list exists, show when the next one comes instead of an empty list.
+    // December 2026 was skipped (no survey that month).
+    var now = new Date(), ym = now.getFullYear() + "-" + pad2(now.getMonth() + 1);
+    var hasThisMonth = all.some(function (s) { return s.period === ym; });
     var html = "";
+    if (!hasThisMonth) {
+      var next = now.getDate() < 5 ? new Date(now.getFullYear(), now.getMonth(), 5) : new Date(now.getFullYear(), now.getMonth() + 1, 5);
+      var skipped = ym === "2026-12";
+      html += '<div class="hr-guide" style="margin-bottom:10px;"><strong>Next list on the 5th — ' + next.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + '</strong>' +
+        '<div class="hint" style="margin-top:4px;">' + (skipped ? "No survey is sent in December 2026. " : "") +
+        'The list is built on the 5th of each month from the children who are active that day.' + (all.length ? ' Earlier months are below.' : '') + '</div></div>';
+    }
+    if (!all.length) { wrap.innerHTML = html; return; }
     all.forEach(function (s) {
       var services = (s.servicesSnapshot || []).join(", ");
       html += '<div class="esc-item">' +
