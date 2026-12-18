@@ -4549,12 +4549,34 @@
   // higher total by law on the person (annualLeaveOverride, e.g. 30 or 45):
   // casual stays 7 / 3 inside it, the rest is annual.
   var LEAVE_2027 = { full: { annual: 14, casual: 7 }, part: { annual: 8, casual: 3 } };
-  function leaveQuotaFor(leaveType, person, calendar) {
+  // Pro-rated hire year (Haidy 2026-12-18, supersedes the 2026-11-27 "full
+  // year's quota, not prorated" choice): in the calendar year of the hire
+  // date the quota = full yearly quota × (months from the hire month to
+  // December, hire month included) ÷ 12, rounded to the nearest whole day.
+  // Casual is pro-rated the same way and stays inside the total (annual =
+  // total − casual). Applies to Full time, Part time and the override.
+  // From the next 1 January the full quota applies. The 3-month block from
+  // the hire date still applies on top.
+  function leaveProRate(person, year) {
+    if (!person || !person.hireDate || !year) return null;
+    var hire = new Date(person.hireDate + "T00:00:00");
+    if (isNaN(hire.getTime()) || hire.getFullYear() !== year) return null;
+    var months = 12 - hire.getMonth(); // hire month counted
+    return months >= 12 ? null : { months: months };
+  }
+  function leaveYearQuota(person, year) {
+    var q = isPartTime(person) ? LEAVE_2027.part : LEAVE_2027.full;
+    var total = person && person.annualLeaveOverride > 0 ? person.annualLeaveOverride : q.annual + q.casual;
+    var casual = q.casual;
+    var pr = leaveProRate(person, year);
+    if (pr) { total = Math.round(total * pr.months / 12); casual = Math.round(casual * pr.months / 12); }
+    casual = Math.min(casual, total);
+    return { total: total, casual: casual, annual: total - casual, proRate: pr };
+  }
+  function leaveQuotaFor(leaveType, person, calendar, year) {
     if (calendar) {
-      var q = isPartTime(person) ? LEAVE_2027.part : LEAVE_2027.full;
-      if (leaveType === "casual") return q.casual;
-      if (person && person.annualLeaveOverride > 0) return Math.max(person.annualLeaveOverride - q.casual, 0);
-      return q.annual;
+      var yq = leaveYearQuota(person, year);
+      return leaveType === "casual" ? yq.casual : yq.annual;
     }
     if (isPartTime(person)) return leaveType === "casual" ? state.partCasualLeaveQuota : state.partAnnualLeaveQuota;
     return leaveType === "casual" ? state.casualLeaveQuota : state.annualLeaveQuota;
@@ -4590,10 +4612,11 @@
       var taken = mine.filter(function (l) { return l.status === "approved" && inYear(l); }).reduce(function (s, l) { return s + (l.daysCount || 0); }, 0);
       var pending = mine.filter(function (l) { return l.status === "pending" && inYear(l); }).reduce(function (s, l) { return s + (l.daysCount || 0); }, 0);
       var freelance = isFreelance(person);
-      var granted = (!freelance && eligibleFrom && eligibleFrom <= ref) ? leaveQuotaFor(leaveType, person, true) : 0;
+      var granted = (!freelance && eligibleFrom && eligibleFrom <= ref) ? leaveQuotaFor(leaveType, person, true, year) : 0;
+      var yqInfo = freelance ? null : leaveYearQuota(person, year);
       var noShows = (leaveType === "casual" && !freelance) ? noShowCasualDays(staffName, year) : 0;
       taken += noShows;
-      result = { noShowDays: noShows, granted: granted, taken: taken, pending: pending, remaining: granted - taken, freelance: freelance, year: year, calendar: true };
+      result = { eligibleDate: eligibleFrom, yearQuota: yqInfo, noShowDays: noShows, granted: granted, taken: taken, pending: pending, remaining: granted - taken, freelance: freelance, year: year, calendar: true };
     } else {
       // Old model (until 31/12/2026). Requests starting in 2027+ belong to the new year.
       var quota = leaveQuotaFor(leaveType, person);
@@ -4639,6 +4662,21 @@
     if (l.leaveType === "sick") type = "Casual (sick leave without certificate)";
     return "Exceeds " + type + " balance by " + over + " day(s) — extra days are deducted from salary (available before this request: " + Math.max(available, 0) + (b.calendar ? ", " + b.year : "") + ")";
   }
+  // Plain-language line on how the year's balance was worked out.
+  function leaveCalcNote(b) {
+    if (!b || !b.calendar || b.freelance || !b.yearQuota) return "";
+    var y = b.yearQuota;
+    if (y.proRate) {
+      var line = "Joined in " + b.year + ": " + y.proRate.months + " of 12 months → " + y.total + " days this year (" + y.annual + " annual + " + y.casual + " casual). Full yearly balance from 1 January.";
+      // Haidy 2026-12-18: keep the 3-month rule and the 31/12 expiry for
+      // everyone (no carry-over, no reminder), but say it clearly.
+      var e = b.eligibleDate;
+      if (e && e.getFullYear() > b.year) line += " ⚠️ These " + y.total + " days can't be used this year because of the 3-month rule (leave can be requested from " + formatDateDMY(e) + "), and unused days end on 31/12/" + b.year + ".";
+      else if (e) line += " Note: leave can be requested from " + formatDateDMY(e) + " (3-month rule), and unused days end on 31/12/" + b.year + ".";
+      return line;
+    }
+    return y.total + " days in " + b.year + " (" + y.annual + " annual + " + y.casual + " casual).";
+  }
   function fmtBal(b) { return b.freelance ? "no balance" : b.remaining + "/" + b.granted; }
 
   function refreshLeaveStaffOptions() {
@@ -4664,7 +4702,9 @@
     var txt = a.label + " · " + (a.freelance
       ? "no leave balance (rate per session) — the request still goes for approval"
       : "Annual: " + a.remaining + "/" + a.granted + " remaining · Casual: " + c.remaining + "/" + c.granted + " remaining" + (c.noShowDays ? " (includes " + c.noShowDays + " day(s) taken for absence without notice)" : "") + (a.calendar ? " (" + a.year + ", ends 31/12, no carry-over)" : ""));
-    if (a.eligibleFrom) txt += " — no leave balance yet: eligible from " + formatDateDMY(a.eligibleFrom) + " (3 months after hire date)";
+    var calc = leaveCalcNote(a);
+    if (calc && !a.freelance) txt += " — " + calc;
+    if (a.eligibleFrom && !(a.yearQuota && a.yearQuota.proRate)) txt += " — no leave can be used yet: eligible from " + formatDateDMY(a.eligibleFrom) + " (3 months after hire date)";
     // Over-balance warning for the request being filled in (Haidy 2026-11-27: allowed, but deducted)
     var warnEl = document.getElementById("leave-over-warning");
     var s0 = parseDMY(document.getElementById("leave-start").value);
@@ -4892,7 +4932,8 @@
       html += '<div class="esc-item">' +
         '<div class="esc-info"><div class="esc-dept">' + escapeHtml(p.name) + '</div>' +
         '<div class="esc-meta">' + (a ? escapeHtml(a.label) + " · " : "") + (a && a.freelance ? "no leave balance" : 'Annual: ' + (a ? fmtBal(a) : "—") + ' · Casual: ' + (c ? fmtBal(c) : "—") + (a && a.calendar ? " (" + a.year + ")" : "")) +
-        (a && a.eligibleFrom ? ' · eligible from ' + formatDateDMY(a.eligibleFrom) : '') + '</div></div>' +
+        (a && a.eligibleFrom ? ' · eligible from ' + formatDateDMY(a.eligibleFrom) : '') + '</div>' +
+        (a && a.yearQuota && a.yearQuota.proRate ? '<div class="esc-meta">' + escapeHtml(leaveCalcNote(a)) + '</div>' : '') + '</div>' +
         '</div>';
     });
     wrap.innerHTML = html;
