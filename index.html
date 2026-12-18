@@ -1073,6 +1073,7 @@
       <li><strong>Every day:</strong> open <em>HR cases</em> (the number next to it = cases waiting for you) and <em>Leave Requests</em> → Stage 2.</li>
       <li><strong>Every week:</strong> <em>Monthly close</em> → <em>Attendance problems</em>: copy lateness, absences without notice and early leaving from Odoo / the administration's weekly report.</li>
       <li><strong>Last working day of the month:</strong> <em>Monthly close</em> → check the delays, tick "everything is entered", then press <strong>Mark Ready</strong> (by the 1st).</li>
+      <li><strong>When the government announces a public holiday:</strong> add it under <em>Public holidays</em> (in Monthly close) the same day, so delays and leave days don't count it.</li>
       <li><strong>When someone joins or something changes:</strong> <em>Staff Directory</em> (employment, pay type, hire date, leave by law).</li>
     </ul>
   </div>
@@ -1093,6 +1094,25 @@
       <p class="hint" style="margin-top:0;">Each month is its own page: only that month's items show here. Older months stay saved in Airtable — pick them from this list. In the first days of a month it opens on last month until it is closed.</p>
       <select id="mc-month"></select>
       <div id="mc-status" style="margin:8px 0;"></div>
+      <!-- Public holidays editor (2026-12-18): HR adds each holiday as soon as
+           the government announces it (dates move to Thursdays, Islamic dates
+           follow the moon, so they are never added in advance). Writes
+           Settings key publicHolidays (YYYY-MM-DD, comma separated). -->
+      <details class="mc-fold" id="ph-fold">
+        <summary><strong>Public holidays</strong> <span class="pill" id="ph-count" style="margin-inline-start:6px;">0</span></summary>
+        <p class="hint" style="margin-top:6px;">Add each holiday as soon as it is announced. These days are not counted as working days for late reports, communication delays or leave.</p>
+        <div id="ph-list"></div>
+        <div class="date-field" style="margin-top:6px;">
+          <input type="text" id="ph-date" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off">
+          <button type="button" class="date-pick-btn" id="ph-date-pick" aria-label="Open calendar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+          </button>
+          <input type="date" id="ph-date-native" tabindex="-1" aria-hidden="true">
+        </div>
+        <button class="btn small" id="ph-add" style="margin-top:6px;">Add holiday</button>
+        <p class="field-error" id="ph-error" style="display:none;"></p>
+      </details>
+
       <!-- 2026-12-18 (Haidy): the delays SHE logs (reports + communication)
            sit in a closed section so the page stays short; open it to check. -->
       <details class="mc-fold" id="mc-delays-fold">
@@ -1687,7 +1707,7 @@
 
       <label for="leave-days">Number of Days</label>
       <input type="number" id="leave-days" min="0.5" step="0.5" placeholder="Auto-filled from the dates above">
-      <p class="hint" style="margin-top:0;">Auto-filled by counting every calendar day between the dates (inclusive) — adjust it by hand if weekends/off-days shouldn't count.</p>
+      <p class="hint" style="margin-top:0;">Auto-filled with working days only: Fridays and public holidays are not counted (Saturdays are not counted for Daycare staff). Change it only if something is different.</p>
       <p class="hint" id="leave-over-warning" style="display:none; margin-top:0; color:#b4541a; font-weight:600;"></p>
 
       <label for="leave-note">Note (optional)</label>
@@ -4727,14 +4747,31 @@
     h.style.display = h.textContent ? "block" : "none";
   }
   wireCovChips("leave-type", function (v) { leaveType = v; updateLeaveRuleUi(); updateLeaveBalanceHint(); });
-  document.getElementById("leave-staff").addEventListener("change", updateLeaveBalanceHint);
+  document.getElementById("leave-staff").addEventListener("change", function () { recomputeLeaveDays(); updateLeaveBalanceHint(); });
 
+  // Leave counts WORKING days only (Haidy 2026-12-18): Fridays and Settings
+  // publicHolidays never count; Saturdays don't count only for staff whose
+  // "Works in" is Daycare (Out sessions work on Saturdays, so for everyone
+  // else Saturday is a working day). Same count is used by the
+  // "casual = 2 days in a row at most" check.
+  function leaveWorkingDays(startIso, endIso, person) {
+    var d = new Date(startIso + "T00:00:00"), end = new Date(endIso + "T00:00:00"), n = 0;
+    var satOff = !!person && person.workSetting === "Daycare";
+    var hol = publicHolidays();
+    for (var g = 0; d <= end && g < 400; g++) {
+      var w = d.getDay(), iso = isoDate(d);
+      if (w !== 5 && !(w === 6 && satOff) && hol.indexOf(iso) === -1) n++;
+      d.setDate(d.getDate() + 1);
+    }
+    return n;
+  }
   function recomputeLeaveDays() {
     var s = parseDMY(document.getElementById("leave-start").value);
     var e = parseDMY(document.getElementById("leave-end").value);
-    if (!s || !e) return;
-    var days = Math.round((new Date(e) - new Date(s)) / 86400000) + 1;
-    if (days > 0) document.getElementById("leave-days").value = days;
+    if (!s || !e || e < s) return;
+    var name = document.getElementById("leave-staff").value;
+    var person = state.staffDirectory.filter(function (p) { return p.name === name; })[0];
+    document.getElementById("leave-days").value = leaveWorkingDays(s, e, person);
     updateLeaveBalanceHint();
   }
   // recomputeLeaveDays also refreshes the balance hint / over-balance warning (2026-11-27)
@@ -4762,7 +4799,7 @@
     if (!start) { err.textContent = "Enter a valid start date (DD/MM/YYYY)."; err.style.display = "block"; return; }
     if (!end) { err.textContent = "Enter a valid end date (DD/MM/YYYY)."; err.style.display = "block"; return; }
     if (new Date(end) < new Date(start)) { err.textContent = "The end date can't be before the start date."; err.style.display = "block"; return; }
-    if (!(days > 0)) { err.textContent = "Enter a number of days greater than 0."; err.style.display = "block"; return; }
+    if (!(days > 0)) { err.textContent = "There are no working days between these dates (only Fridays / public holidays) — check the dates."; err.style.display = "block"; return; }
     var byHod = (leaveType === "casual" || leaveType === "sick") && document.getElementById("leave-by-hod").checked;
     var certSent = leaveType === "sick" && document.getElementById("leave-cert").checked;
     if (!coverageConfirmedInput.checked && !byHod) { err.textContent = "Please tick \"I informed my HOD\" before submitting."; err.style.display = "block"; return; }
@@ -6680,15 +6717,63 @@
     return { level: level, penalty: p };
   }
   var SIX_MONTHS_MS = 182.5 * DAY;
-  // Occurrence = 1 + CONFIRMED Conduct records for the same person and the
-  // same violation in the 6 months before this date (§8: only Confirmed counts).
-  function conductOccurrence(againstRid, code, dateIso, excludeId) {
+  // ONE 6-month counter (Haidy 2026-12-18), the same rule as the
+  // "Penalties Regulation Rules" task:
+  //   occurrence = 1
+  //     + observation / meeting events for the same person + violation,
+  //       dated from go-live and within the 182 days up to this date
+  //     + CONFIRMED Conduct records for the same person + violation in
+  //       that window that did NOT come from an automatic case (an automatic
+  //       case is already one of the events — never count an act twice).
+  // A Conduct record opened from an automatic case does not recount: it
+  // takes the occurrence written on that case by the Rules task.
+  function regulationEvents() {
+    var g = settingVal("regulationGoLiveDate");
+    if (!g) return [];
+    var byKey = {}, byFlag = {};
+    catalogue().forEach(function (v) { if (!v.active) return; if (v.observationKey) byKey[v.observationKey] = v.code; if (v.meetingFlag) byFlag[v.meetingFlag] = v.code; });
+    var ev = [];
+    (state.observations || []).forEach(function (o) {
+      if (!o.date || o.date < g) return;
+      Object.keys(o.behavior || {}).forEach(function (k) { if (o.behavior[k] === true && byKey[k]) ev.push({ name: normalizeName(o.observed), code: byKey[k], date: o.date }); });
+    });
+    (state.meetings || []).forEach(function (m) {
+      if (!m.date || m.date < g) return;
+      (m.entries || []).forEach(function (a) {
+        var excused = a.excused && !a.excuseOverCap, n = normalizeName(a.name);
+        function add(flag) { if (byFlag[flag]) ev.push({ name: n, code: byFlag[flag], date: m.date }); }
+        if (a.late && !a.lateOver10 && !excused) add("late");
+        if (a.lateOver10 && !excused) add("lateOver10");
+        if (a.cameraOff && !excused) add("cameraOff");
+        if (a.engagement) add("engagement");
+        if (a.appearance) add("appearance");
+        if (a.absent && !a.absentNotice && !excused) add("absent");
+      });
+    });
+    return ev;
+  }
+  function autoCaseFor(caseId) {
+    if (!caseId) return null;
+    return state.staffComplaints.filter(function (x) { return x.id === caseId && x.autoSourceRef; })[0] || null;
+  }
+  function autoCaseOccurrence(x) {
+    var m = x && /occurrence\s+(\d+)/i.exec(x.detail || "");
+    return m ? parseInt(m[1], 10) : null;
+  }
+  function conductOccurrence(againstRid, code, dateIso, excludeId, caseId) {
+    var fixed = autoCaseOccurrence(autoCaseFor(caseId));
+    if (fixed) return fixed;
     var t = new Date(dateIso + "T00:00:00").getTime();
-    return 1 + state.conductIncidents.filter(function (c) {
-      if (c.id === excludeId || c.against !== againstRid || c.violationCode !== code || c.status !== "Confirmed" || !c.date) return false;
-      var ct = new Date(c.date + "T00:00:00").getTime();
-      return ct <= t && t - ct <= SIX_MONTHS_MS;
+    function inWindow(d) { if (!d) return false; var ct = new Date(d + "T00:00:00").getTime(); return ct <= t && t - ct <= SIX_MONTHS_MS; }
+    var person = state.staffDirectory.filter(function (p) { return p._rid === againstRid; })[0];
+    var pname = person ? normalizeName(person.name) : "";
+    var events = pname ? regulationEvents().filter(function (e) { return e.name === pname && e.code === code && inWindow(e.date); }).length : 0;
+    var confirmed = state.conductIncidents.filter(function (c) {
+      if (c.id === excludeId || c.against !== againstRid || c.violationCode !== code || c.status !== "Confirmed") return false;
+      if (autoCaseFor(c.caseId)) return false;
+      return inWindow(c.date);
     }).length;
+    return 1 + events + confirmed;
   }
   function conductTypeFor(code) { return (code === "V20" || code === "V21") ? "Data Confidentiality" : "Professional Conduct"; }
 
@@ -6720,7 +6805,7 @@
     var occ = against ? conductOccurrence(against, v.code, date) : 1;
     var pen = regulationPenalty(v, occ, v.childSafety ? cpiRisk : "");
     info.innerHTML = 'Level <strong>' + pen.level + '</strong>' + (pen.level !== v.level ? ' (catalogue: ' + v.level + ')' : '') +
-      (against ? ' · occurrence within 6 months: <strong>' + occ + '</strong> (Confirmed records only)' : '') +
+      (against ? ' · occurrence within 6 months: <strong>' + occ + '</strong> (observations + meetings + Confirmed records, same counter as the automatic rules)' : '') +
       '<br>Suggested penalty per the regulation: <strong>' + escapeHtml(pen.penalty) + '</strong>' +
       '<br><span style="opacity:.75;">HR decides the final penalty at review.</span>';
   }
@@ -6816,7 +6901,7 @@
     var complaintIds = state.staffComplaints.map(function (x) { return x.id; });
     queue.innerHTML = pending.length ? pending.map(function (c) {
       var v = violByCode(c.violationCode);
-      var occ = conductOccurrence(c.against, c.violationCode, c.date || isoDate(new Date()), c.id);
+      var occ = conductOccurrence(c.against, c.violationCode, c.date || isoDate(new Date()), c.id, c.caseId);
       var pen = regulationPenalty(v, occ, c.childRisk);
       var ageWd = workingDaysAfter(tsToIsoDate(c.loggedAt), isoDate(new Date()));
       var reviewerDefault = c.conflictOfInterest ? (c.recordedByRole === "Technical Director" ? "CEO" : "Technical Director") : "HR";
@@ -6889,7 +6974,7 @@
       if (!c.conflictOfInterest && reviewer !== "HR") return rowErr(id, "Only HR confirms (unless HR ticks conflict of interest).");
       if (c.conflictOfInterest && c.recordedByRole === "Technical Director" && reviewer !== "CEO") return rowErr(id, "The Technical Director recorded this one, so the CEO reviews it.");
       var v = violByCode(c.violationCode);
-      var occ = conductOccurrence(c.against, c.violationCode, c.date, c.id);
+      var occ = conductOccurrence(c.against, c.violationCode, c.date, c.id, caseId || c.caseId);
       var pen = regulationPenalty(v, occ, c.childRisk);
       var patch = { status: status, reviewedByName: whoInput.value.trim(), reviewedByRole: reviewer, reviewedAt: new Date().toISOString(), caseId: caseId, occurrence: occ, level: pen.level, suggestedPenalty: pen.penalty };
       if (status === "Confirmed") {
@@ -6990,7 +7075,7 @@
         if (CEO_RIDS.indexOf(rid) !== -1) return fail("The CEO is excluded from the Penalties Regulation.");
         var v = violByCode(x.violationCode);
         var date = x.date || isoDate(new Date());
-        var occ = conductOccurrence(rid, x.violationCode, date);
+        var occ = conductOccurrence(rid, x.violationCode, date, null, x.id); // automatic case → its own occurrence
         var pen = regulationPenalty(v, occ, "");
         var entry = { id: "cpi" + Date.now(), date: date, type: conductTypeFor(x.violationCode), against: rid, dept: DEPTS.indexOf(x.againstDept) !== -1 ? x.againstDept : "",
           description: "From complaint " + x.id + ": " + (x.detail || ""), loggedByName: whoInput.value.trim(), loggedAt: new Date().toISOString(),
@@ -7273,8 +7358,36 @@
     }).catch(function (e) { btn.disabled = false; handleSaveFailure(e); });
   });
 
+  // ---- Public holidays editor ----
+  wireDateField("ph-date", "ph-date-native", "ph-date-pick");
+  function holidayList() { return publicHolidays().filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }).sort(); }
+  function saveHolidays(list) { return setSetting("publicHolidays", list.join(", ")).then(render).catch(handleSaveFailure); }
+  function renderHolidays() {
+    var wrap = document.getElementById("ph-list"); if (!wrap) return;
+    var list = holidayList(), thisYear = String(new Date().getFullYear() - 1);
+    var shown = list.filter(function (d) { return d.slice(0, 4) >= thisYear; });
+    document.getElementById("ph-count").textContent = shown.length;
+    wrap.innerHTML = shown.length ? shown.map(function (d) {
+      var dt = new Date(d + "T00:00:00");
+      return '<div class="esc-meta">' + isoToDMY(d) + ' · ' + dt.toLocaleDateString("en-GB", { weekday: "long" }) + ' <button class="btn small danger" data-ph-del="' + d + '"></button></div>';
+    }).join("") : '<p class="empty-note">No holidays entered yet.</p>';
+    wrap.querySelectorAll("[data-ph-del]").forEach(function (b) {
+      armConfirm(b, "Remove", "Confirm remove", function () { var d = b.getAttribute("data-ph-del"); saveHolidays(holidayList().filter(function (x) { return x !== d; })); });
+    });
+  }
+  document.getElementById("ph-add").addEventListener("click", function () {
+    var err = document.getElementById("ph-error");
+    var d = parseDMY(document.getElementById("ph-date").value);
+    if (!d) { err.textContent = "Enter a valid date (DD/MM/YYYY)."; err.style.display = "block"; return; }
+    err.style.display = "none";
+    var list = holidayList();
+    if (list.indexOf(d) === -1) list.push(d);
+    saveHolidays(list.sort());
+  });
+
   function renderRegulation() {
     renderLangSwitches();
+    try { renderHolidays(); } catch (e) { if (window.console) console.error(e); }
     try { updateLeaveRuleUi(); } catch (e) { if (window.console) console.error(e); }
     try { renderLateness(); } catch (e) { if (window.console) console.error(e); }
     try { renderMonthClose(); } catch (e) { if (window.console) console.error(e); }
