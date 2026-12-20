@@ -655,6 +655,17 @@
   .sub-label { font-weight: 600; font-size: 13px; margin: 6px 0 4px; }
   details.hr-record { border: 1px dashed rgba(0,0,0,.18); border-radius: 10px; padding: 10px 12px; }
   details.hr-record summary { cursor: pointer; }
+  /* HR cases tidy-up (2026-12-20, Haidy): each part opens/closes; closed items live in an archive. */
+  details.hr-sec { border: 1px solid rgba(0,0,0,.10); border-radius: 10px; padding: 0 12px; margin: 10px 0; background: #fff; }
+  details.hr-sec > summary { cursor: pointer; padding: 11px 0; font-weight: 700; font-size: 14px; list-style: none; display: flex; align-items: center; gap: 8px; }
+  details.hr-sec > summary::-webkit-details-marker { display: none; }
+  details.hr-sec > summary::before { content: "▸"; display: inline-block; transition: transform .15s; color: #888; }
+  details.hr-sec[open] > summary::before { transform: rotate(90deg); }
+  details.hr-sec > summary .hr-count { margin-left: auto; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #eee; color: #555; }
+  details.hr-sec > summary .hr-count.has { background: #fdecd8; color: #b4541a; }
+  details.hr-sec .hr-sec-help { font-size: 12.5px; color: #6b6880; margin: 0 0 8px; }
+  details.hr-sec.archive { background: #faf9f6; }
+  .hr-group-title { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8a879c; margin: 14px 0 4px; }
 
   details.mc-fold { border: 1px solid rgba(0,0,0,.1); border-radius: 10px; padding: 8px 12px; margin: 10px 0; background: #fff; }
   details.mc-fold > summary { cursor: pointer; list-style-position: inside; }
@@ -1324,26 +1335,28 @@
       <div class="hr-guide">
         <strong>How it works</strong>
         <ol>
-          <li><strong>A case arrives</strong> — a staff member sends a complaint, the system opens one from an observation or meeting, or a manager records something they saw (form at the bottom).</li>
-          <li><strong>HR checks it</strong> in <em>Step 1</em> below: investigate, choose the violation, add the case ID.</li>
-          <li><strong>HR decides</strong>: Confirmed or Not confirmed. Only <strong>Confirmed</strong> cases count (6-month counter, KPI, penalties). They move to <em>Step 2</em>.</li>
+          <li><strong>Part 1 · Investigate:</strong> every new case arrives here — staff complaints, things a manager saw (both through the Staff Complaint form), and automatic cases from observations and meetings.</li>
+          <li><strong>Part 2 · Decide:</strong> once HR confirms a real violation in part 1, it moves here for the final decision and penalty. Only <strong>Confirmed</strong> cases count (6-month counter, KPI, penalties).</li>
+          <li><strong>Archive:</strong> closed and decided cases, for reference.</li>
         </ol>
       </div>
       <div class="lang-switch" data-langswitch="1"></div>
 
-      <p class="section-label hr-step">Step 1 · Waiting for HR</p>
-      <p class="sub-label">A) Complaints (from staff, or opened automatically)</p>
-      <p class="hint" style="margin-top:0;">For each complaint: investigate, then press <strong>Record in HR review</strong> if it is a real violation. A "repeat name" flag appears when the same name is written 3+ times in 60 days (exact spelling only, so it is a hint, not a count).</p>
-      <div id="cx-queue-list"></div>
-      <p class="sub-label" style="margin-top:14px;">B) Violations recorded by a manager — HR confirms each one</p>
-      <div id="cpi-queue"></div>
+      <details class="hr-sec" id="hr-sec-cx">
+        <summary>1 · New cases — investigate <span class="hr-count" id="hr-count-cx">0</span></summary>
+        <p class="hr-sec-help">Everything new lands here: complaints from staff or managers (Staff Complaint form), and cases the system opens from observations and meetings. Investigate, set the violation, then press <strong>Record in HR review</strong> to send it to part 2 — or <strong>No — close, no violation</strong>. A "repeat name" flag appears when the same name is written 3+ times in 60 days (exact spelling only — a hint, not a count).</p>
+        <div id="cx-queue-list"></div>
+      </details>
 
-      <p class="section-label hr-step">Step 2 · Decided cases</p>
-      <div id="cpi-list"></div>
-
-      <details class="hr-record" style="margin-top:16px;">
+      <details class="hr-sec" id="hr-sec-cpi">
+        <summary>2 · Decide — confirm &amp; penalty <span class="hr-count" id="hr-count-cpi">0</span></summary>
+        <p class="hr-sec-help">Cases HR sent here from part 1. Check the violation and the suggested penalty, add the case ID, then press <strong>Confirmed</strong> or <strong>Not confirmed</strong>. Decided cases move to the Archive.</p>
+      <!-- 2026-12-20 (Haidy): managers now record what they saw through the
+           public Staff Complaint form. This form is hidden but kept so the
+           existing code that wires it still runs. -->
+      <details class="hr-record" style="margin:0 0 10px; display:none;">
         <summary><strong>+ Record a violation I saw myself</strong> <span class="hint">(TD, CEO, Operations Director, Daycare PM, HR)</span></summary>
-        <p class="hint">Use this only when <strong>you saw it yourself</strong>. If a staff member told you about it, they should send it as a complaint instead (Staff Complaint form on the main page). It goes to Step 1 (B) for HR.</p>
+        <p class="hint">Use this only when <strong>you saw it yourself</strong>. If a staff member told you about it, they should send it as a complaint instead (Staff Complaint form on the main page). After you press Record, it appears in the list just below, for HR to confirm.</p>
       <label for="cpi-role">Recorded by (your role)</label>
       <select id="cpi-role">
         <option value="" disabled selected>Choose your role</option>
@@ -1389,6 +1402,18 @@
       <p class="field-error" id="cpi-error" style="display:none;"></p>
       <p class="submit-confirm" id="cpi-confirm" style="display:none;">Recorded ✓ — HR has been asked to review it.</p>
 
+      </details>
+        <div id="cpi-queue"></div>
+      </details>
+
+
+      <details class="hr-sec archive" id="hr-sec-archive">
+        <summary>Archive — closed &amp; decided <span class="hr-count" id="hr-count-archive">0</span></summary>
+        <p class="hr-sec-help">Nothing to do here. Kept for reference only. Press <strong>Reopen</strong> on a complaint if it needs to go back to the waiting list.</p>
+        <p class="hr-group-title">Closed complaints</p>
+        <div id="cx-closed-list"></div>
+        <p class="hr-group-title">Decided violations</p>
+        <div id="cpi-list"></div>
       </details>
     </div>
   </div>
@@ -1736,12 +1761,13 @@
       </span>
       <span class="action-text">
         <div class="action-title">Staff Complaint</div>
-        <div class="action-sub">Raise a concern about a colleague, confidentially</div>
+        <div class="action-sub">Raise a concern about a colleague, confidentially — managers use this too</div>
       </span>
       <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
     </button>
     <div class="action-body">
       <p class="notice-purple">This goes only to management — it will not appear anywhere on this screen once submitted, or to anyone without manager access. Your name is recorded with every complaint (from "Logging as" at the top); complaints can't be filed anonymously.</p>
+      <p class="hint"><strong>Managers:</strong> if you saw a violation yourself (outside a session), record it here too — write your own name in "Who is raising this complaint?" and say in the description that you saw it yourself.</p>
 
       <label for="cx-date">Date of Incident</label>
       <div class="date-field">
@@ -1758,6 +1784,7 @@
       <label for="cx-complainant-name">Who is raising this complaint?</label>
       <p class="hint" style="margin-top:0;">The staff member who actually has the complaint — may be different from whoever is logging this entry.</p>
       <input type="text" dir="auto" id="cx-complainant-name" list="names-list" placeholder="Name">
+      <div class="wish-anon-row" style="margin-top:8px;"><input type="checkbox" id="cx-saw-myself"><label for="cx-saw-myself">I saw this myself (I'm not reporting what someone told me)</label></div>
 
       <label for="cx-against-name">Who is this about?</label>
       <input type="text" dir="auto" id="cx-against-name" list="names-list" placeholder="Name">
@@ -1791,6 +1818,14 @@
         <button type="button" class="chip" data-val="medium">Medium</button>
         <button type="button" class="chip" data-val="high">High</button>
       </div>
+
+      <label>Was a child at risk?</label>
+      <div class="chip-row" id="cx-childrisk">
+        <button type="button" class="chip" data-val="none">No child at risk</button>
+        <button type="button" class="chip" data-val="real risk">Real risk to a child</button>
+        <button type="button" class="chip" data-val="harmed">A child was harmed</button>
+      </div>
+      <p class="hint" id="cx-childrisk-note" style="display:none; color:#b4541a;">A child was harmed: also tell the Technical Director and the Safeguarding Lead (Operations Director) right away — don't wait for this form.</p>
 
       <label for="cx-detail">What happened?</label>
       <textarea dir="auto" id="cx-detail" placeholder="Describe the situation..."></textarea>
@@ -2256,6 +2291,7 @@
         againstDept: f.againstDept || "", location: f.location || "", witnesses: f.witnesses || "", nature: f.nature || "",
         severity: f.severity || "", detail: f.detail || "", filedBy: f.filedBy || "", status: f.status || "under_review",
         resolutionNote: f.resolutionNote || "",
+        childRisk: f.childRisk || "", sawItMyself: !!f.sawItMyself,
         cameraReviewRequestedAt: f.cameraReviewRequestedAt || "", cameraReviewDecision: f.cameraReviewDecision || "",
         cameraReviewDecidedByTitle: f.cameraReviewDecidedByTitle || "", cameraReviewDecidedAt: f.cameraReviewDecidedAt || ""
       });
@@ -5560,7 +5596,11 @@
   }
 
   // ================= STAFF COMPLAINT =================
-  var cxNature = null, cxSeverity = null;
+  var cxNature = null, cxSeverity = null, cxChildRisk = null;
+  wireCovChips("cx-childrisk", function (v) {
+    cxChildRisk = v;
+    var n = document.getElementById("cx-childrisk-note"); if (n) n.style.display = v === "harmed" ? "block" : "none";
+  });
   wireCovChips("cx-nature", function (v) { cxNature = v; });
   wireCovChips("cx-severity", function (v) { cxSeverity = v; });
 
@@ -5602,6 +5642,7 @@
     if (!againstDept) { err.textContent = "Choose their department/area."; err.style.display = "block"; return; }
     if (!cxNature) { err.textContent = "Choose the nature of the complaint."; err.style.display = "block"; return; }
     if (!cxSeverity) { err.textContent = "Choose a severity."; err.style.display = "block"; return; }
+    if (!cxChildRisk) { err.textContent = "Answer \"Was a child at risk?\"."; err.style.display = "block"; return; }
     if (!detailInput.value.trim()) { err.textContent = "Describe what happened."; err.style.display = "block"; return; }
     err.style.display = "none";
     var entry = {
@@ -5614,6 +5655,7 @@
       detail: detailInput.value.trim(),
       filedBy: filedBy,
       status: "under_review", resolutionNote: "",
+      childRisk: cxChildRisk, sawItMyself: document.getElementById("cx-saw-myself").checked,
       loggedAt: new Date().toISOString()
     };
     var fields = compact({
@@ -5622,7 +5664,8 @@
       witnesses: entry.witnesses, nature: entry.nature, severity: entry.severity, detail: entry.detail,
       filedBy: entry.filedBy, status: entry.status, loggedAt: entry.loggedAt,
       receivedVia: "Quick Log", routedTo: "HR",
-      violationCode: document.getElementById("cx-violation").value || "unsure"
+      violationCode: document.getElementById("cx-violation").value || "unsure",
+      childRisk: entry.childRisk, sawItMyself: entry.sawItMyself || undefined
     });
     entry.receivedVia = "Quick Log"; entry.routedTo = "HR"; entry.violationCode = fields.violationCode;
     atCreate(TABLES.staffComplaints, fields).then(function (rec) {
@@ -5631,9 +5674,11 @@
       complainantNameInput.value = ""; againstNameInput.value = ""; locationInput.value = ""; witnessesInput.value = ""; detailInput.value = "";
       timeInput.value = "";
       document.getElementById("cx-against-dept").value = "";
-      cxNature = null; cxSeverity = null;
+      cxNature = null; cxSeverity = null; cxChildRisk = null;
+      document.getElementById("cx-saw-myself").checked = false;
+      document.getElementById("cx-childrisk-note").style.display = "none";
       document.getElementById("cx-violation").value = "";
-      ["cx-nature", "cx-severity"].forEach(function (id) {
+      ["cx-nature", "cx-severity", "cx-childrisk"].forEach(function (id) {
         document.querySelectorAll("#" + id + " .chip").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
       });
       dateInput.value = formatDateDMY(new Date());
@@ -5706,13 +5751,55 @@
     });
   }
 
+  // HR cases tidy-up (2026-12-20): counts on each collapsible part. A part
+  // opens by itself the first time data loads only if it has something
+  // waiting; after that the user's open/closed choice is kept.
+  var hrSecInit = {};
+  function hrSetCount(secId, countId, n) {
+    var c = document.getElementById(countId);
+    if (c) { c.textContent = n; c.classList.toggle("has", n > 0 && secId !== "hr-sec-archive"); }
+    var sec = document.getElementById(secId);
+    var ready = secId === "hr-sec-cx" ? state.loaded.staffComplaints : secId === "hr-sec-cpi" ? state.loaded.conductIncidents : true;
+    if (sec && !hrSecInit[secId] && ready) {
+      hrSecInit[secId] = true;
+      if (secId !== "hr-sec-archive") sec.open = n > 0;
+    }
+  }
+  var hrArchiveCounts = { cx: 0, cpi: 0 };
+  function hrArchiveCount(kind, n) {
+    hrArchiveCounts[kind] = n;
+    hrSetCount("hr-sec-archive", "hr-count-archive", hrArchiveCounts.cx + hrArchiveCounts.cpi);
+  }
+  function renderClosedComplaints(list) {
+    var wrap = document.getElementById("cx-closed-list");
+    hrArchiveCount("cx", list.length);
+    if (!wrap) return;
+    if (!list.length) { wrap.innerHTML = '<p class="empty-note">No closed complaints.</p>'; return; }
+    wrap.innerHTML = list.map(function (x) {
+      return '<div class="esc-item"><div class="esc-info">' +
+        '<div class="esc-dept">' + escapeHtml(x.againstName) + (x.againstDept ? ' — ' + escapeHtml(x.againstDept) : '') + '</div>' +
+        '<div class="esc-meta">' + (x.date ? isoToDMY(x.date) + ' · ' : '') + 'Filed by ' + escapeHtml(x.filedBy || "") + ' · ' + escapeHtml(x.id) + '</div>' +
+        (x.detail ? '<div class="esc-meta" style="margin-top:4px;">' + escapeHtml(x.detail) + '</div>' : '') +
+        (x.resolutionNote ? '<div class="esc-meta" style="margin-top:4px;"><em>Resolution: ' + escapeHtml(x.resolutionNote) + '</em></div>' : '') +
+        '</div><span class="pill ok">Closed</span>' +
+        '<div class="esc-actions"><button class="btn small secondary" data-cx-reopen="' + x.id + '">Reopen</button></div></div>';
+    }).join("");
+    wrap.querySelectorAll("[data-cx-reopen]").forEach(function (b) {
+      armConfirm(b, "Reopen", "Confirm — reopen", function () { updateStaffComplaint(b.getAttribute("data-cx-reopen"), { status: "under_review" }); });
+    });
+  }
+
   function renderComplaintQueue() {
     var wrap = document.getElementById("cx-queue-list");
     if (!wrap) return;
-    if (!state.staffComplaints.length) { wrap.innerHTML = '<p class="empty-note">No complaints on file.</p>'; return; }
+    var openCx = state.staffComplaints.filter(function (x) { return x.status !== "resolved"; });
+    var closedCx = state.staffComplaints.filter(function (x) { return x.status === "resolved"; });
+    renderClosedComplaints(closedCx);
+    hrSetCount("hr-sec-cx", "hr-count-cx", openCx.length);
+    if (!openCx.length) { wrap.innerHTML = '<p class="empty-note">No new cases.</p>'; return; }
     var html = "";
     var now = Date.now();
-    state.staffComplaints.forEach(function (x) {
+    openCx.forEach(function (x) {
       var statusCls = x.status === "resolved" ? "ok" : "warn";
       var severityCls = x.severity === "high" ? "crit" : (x.severity === "medium" ? "warn" : "ok");
       var repeatCount = state.staffComplaints.filter(function (y) {
@@ -5724,6 +5811,9 @@
         '<div class="esc-dept">' + escapeHtml(x.againstName) + ' — ' + escapeHtml(x.againstDept) + '</div>' +
         '<div class="esc-meta">' + (x.date ? isoToDMY(x.date) + " " + fmtTime12(x.time) + " · " : "") +
         CX_NATURE_LABELS[x.nature] + (x.location ? " · " + escapeHtml(x.location) : "") + '</div>' +
+        ((x.sawItMyself || x.childRisk === "real risk" || x.childRisk === "harmed") ? '<div style="margin:4px 0;">' +
+          (x.sawItMyself ? '<span class="pill">👁 Reporter saw it first-hand</span> ' : '') +
+          (x.childRisk === "harmed" ? '<span class="pill crit">Child was harmed → Level D</span>' : x.childRisk === "real risk" ? '<span class="pill crit">Real risk to a child → Level C</span>' : '') + '</div>' : '') +
         '<div class="esc-meta">Filed by ' + escapeHtml(x.filedBy) + (x.witnesses ? " · Witnesses: " + escapeHtml(x.witnesses) : "") + ' · ' + relTime(x.loggedAt) + '</div>' +
         '<div class="esc-meta" style="margin-top:4px;">' + escapeHtml(x.detail) + '</div>' +
         (x.resolutionNote ? '<div class="esc-meta" style="margin-top:4px;"><em>Resolution: ' + escapeHtml(x.resolutionNote) + '</em></div>' : '') +
@@ -6910,7 +7000,10 @@
       var waiting = openCx + pending.length;
       badge.textContent = waiting ? "· " + waiting + " waiting" : "";
     }
-    var decided = state.conductIncidents.filter(function (c) { return c.status !== "Under HR review"; }).slice(0, 15);
+    var decidedAll = state.conductIncidents.filter(function (c) { return c.status !== "Under HR review"; });
+    var decided = decidedAll.slice(0, 30);
+    hrSetCount("hr-sec-cpi", "hr-count-cpi", pending.length);
+    hrArchiveCount("cpi", decidedAll.length);
     var complaintIds = state.staffComplaints.map(function (x) { return x.id; });
     queue.innerHTML = pending.length ? pending.map(function (c) {
       var v = violByCode(c.violationCode);
@@ -6928,7 +7021,7 @@
         (v && v.childSafety ? '<select data-cpi-risk="' + c.id + '" style="margin-top:4px;"><option value="none"' + (c.childRisk === "none" || !c.childRisk ? " selected" : "") + '>No real risk</option><option value="real risk"' + (c.childRisk === "real risk" ? " selected" : "") + '>Real risk → Level C</option><option value="harmed"' + (c.childRisk === "harmed" ? " selected" : "") + '>Child harmed → Level D</option></select>' : '') +
         '<div class="esc-meta" style="margin-top:4px;">Occurrence within 6 months: <strong>' + occ + '</strong> · Level <strong>' + pen.level + '</strong> · Suggested: <strong>' + escapeHtml(pen.penalty) + '</strong></div>' +
         '<p class="hint" style="margin:8px 0 2px;">Case / complaint ID (required to confirm):</p>' +
-        '<input type="text" data-cpi-case="' + c.id + '" list="cpi-case-ids" value="' + escapeHtml(c.caseId || "") + '" placeholder="e.g. x1765... (complaint ID from Step 1 A)">' +
+        '<input type="text" data-cpi-case="' + c.id + '" list="cpi-case-ids" value="' + escapeHtml(c.caseId || "") + '" placeholder="e.g. x1765... (case ID from part 1)">' +
         '<p class="hint" style="margin:8px 0 2px;">Final penalty:</p>' +
         '<select data-cpi-final="' + c.id + '"><option value="">Same as suggested</option>' + penaltyChoices(v).map(function (p) { return '<option' + (c.finalPenalty === p ? " selected" : "") + '>' + escapeHtml(p) + '</option>'; }).join("") + '</select>' +
         '<textarea data-cpi-reason="' + c.id + '" rows="2" dir="auto" placeholder="Reason — required if the final penalty differs from the suggested one" style="margin-top:4px;">' + escapeHtml(c.finalPenaltyReason || "") + '</textarea>' +
@@ -6943,7 +7036,7 @@
         '<button class="btn small danger" data-delete-cpi="' + c.id + '"></button>' +
         '</div></div></div>';
     }).join("") + '<datalist id="cpi-case-ids">' + complaintIds.map(function (id) { return '<option value="' + escapeHtml(id) + '">'; }).join("") + '</datalist>'
-      : '<p class="empty-note">Nothing waiting for HR review.</p>';
+      : '<p class="empty-note">Nothing waiting for a decision.</p>';
     done.innerHTML = decided.length ? decided.map(function (c) {
       var st = c.status || "Pre-regulation";
       return '<div class="esc-item"><div class="esc-info">' + conductRowHead(c) +
@@ -6953,7 +7046,7 @@
         (c.reviewedByRole ? ' <span class="hint">by ' + escapeHtml(c.reviewedByRole) + ' (' + escapeHtml(c.reviewedByName || "") + ')' + (c.reviewedAt ? ' · ' + relTime(c.reviewedAt) : '') + '</span>' : '') + '</div>' +
         (c.finalPenaltyReason ? '<div class="esc-meta"><em>Reason: ' + escapeHtml(c.finalPenaltyReason) + '</em></div>' : '') +
         '</div></div>';
-    }).join("") : '<p class="empty-note">No decided records yet.</p>';
+    }).join("") : '<p class="empty-note">No decided violations yet.</p>';
 
     function rowErr(id, msg) { var e = queue.querySelector('[data-cpi-err="' + id + '"]'); if (e) { e.textContent = msg; e.style.display = msg ? "block" : "none"; } }
     queue.querySelectorAll("[data-cpi-fix]").forEach(function (sel) {
@@ -7043,8 +7136,8 @@
       '<p class="hint" style="margin:6px 0 2px;">Decided penalty:</p>' +
       '<input type="text" dir="auto" data-cxr-pen="' + x.id + '" value="' + escapeHtml(x.decidedPenalty || "") + '" placeholder="e.g. Written warning">' +
       (x.violationConfirmed === "yes" && x.violationCode && x.violationCode !== "unsure"
-        ? (linked ? '<div class="esc-meta" style="margin-top:6px;">✓ In HR review: ' + escapeHtml(linked.status || "") + '</div>'
-          : '<div style="margin-top:6px;">' + staffSel + ' <button class="btn small secondary" data-cxr-record="' + x.id + '">Record in HR review (Step 1 B)</button><p class="field-error" data-cxr-err="' + x.id + '" style="display:none;"></p></div>')
+        ? (linked ? '<div class="esc-meta" style="margin-top:6px;">✓ Sent to part 2: ' + escapeHtml(linked.status || "") + '</div>'
+          : '<div style="margin-top:6px;">' + staffSel + ' <button class="btn small secondary" data-cxr-record="' + x.id + '">Record in HR review → part 2</button><p class="field-error" data-cxr-err="' + x.id + '" style="display:none;"></p></div>')
         : '') +
       '<p class="hint" style="margin:6px 0 2px;">Same act as another complaint? (one act = one record)</p>' +
       '<select data-cxr-merge="' + x.id + '"><option value="">Not a duplicate</option>' + others.slice(0, 40).map(function (y) {
@@ -7089,14 +7182,15 @@
         var v = violByCode(x.violationCode);
         var date = x.date || isoDate(new Date());
         var occ = conductOccurrence(rid, x.violationCode, date, null, x.id); // automatic case → its own occurrence
-        var pen = regulationPenalty(v, occ, "");
+        var risk = v && v.childSafety && (x.childRisk === "real risk" || x.childRisk === "harmed") ? x.childRisk : "";
+        var pen = regulationPenalty(v, occ, risk);
         var entry = { id: "cpi" + Date.now(), date: date, type: conductTypeFor(x.violationCode), against: rid, dept: DEPTS.indexOf(x.againstDept) !== -1 ? x.againstDept : "",
           description: "From complaint " + x.id + ": " + (x.detail || ""), loggedByName: whoInput.value.trim(), loggedAt: new Date().toISOString(),
-          violationCode: x.violationCode, level: pen.level, childRisk: "", occurrence: occ, suggestedPenalty: pen.penalty, recordedByRole: "HR",
+          violationCode: x.violationCode, level: pen.level, childRisk: risk, occurrence: occ, suggestedPenalty: pen.penalty, recordedByRole: "HR",
           status: "Under HR review", caseId: x.id, finalPenalty: x.decidedPenalty || "", finalPenaltyReason: "", conflictOfInterest: false, caseOpenedAt: "" };
         atCreate(TABLES.conductIncidents, compact({ id: entry.id, date: entry.date, type: entry.type, against: [rid], dept: entry.dept || undefined, description: entry.description,
           loggedByName: entry.loggedByName, loggedAt: entry.loggedAt, violationCode: entry.violationCode, level: entry.level, occurrence: occ,
-          suggestedPenalty: entry.suggestedPenalty, recordedByRole: "HR", status: "Under HR review", caseId: x.id, finalPenalty: entry.finalPenalty || undefined
+          suggestedPenalty: entry.suggestedPenalty, recordedByRole: "HR", status: "Under HR review", caseId: x.id, finalPenalty: entry.finalPenalty || undefined, childRisk: risk || undefined
         })).then(function (rec) { entry._rid = rec.id; state.conductIncidents.unshift(entry); render(); }).catch(handleSaveFailure);
       });
     });
