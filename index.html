@@ -1409,11 +1409,10 @@
 
       <details class="hr-sec archive" id="hr-sec-archive">
         <summary>Archive — closed &amp; decided <span class="hr-count" id="hr-count-archive">0</span></summary>
-        <p class="hr-sec-help">Nothing to do here. Kept for reference only. Press <strong>Reopen</strong> on a complaint if it needs to go back to the waiting list.</p>
-        <p class="hr-group-title">Closed complaints</p>
-        <div id="cx-closed-list"></div>
-        <p class="hr-group-title">Decided violations</p>
-        <div id="cpi-list"></div>
+        <p class="hr-sec-help">Nothing to do here — history only. The tag on each case says whether it counts.</p>
+        <div id="hr-archive-list"></div>
+        <div id="cx-closed-list" style="display:none;"></div>
+        <div id="cpi-list" style="display:none;"></div>
       </details>
     </div>
   </div>
@@ -5770,7 +5769,44 @@
     hrArchiveCounts[kind] = n;
     hrSetCount("hr-sec-archive", "hr-count-archive", hrArchiveCounts.cx + hrArchiveCounts.cpi);
   }
+  // 2026-12-20 (Haidy): the Archive is ONE list, newest first, mixing closed
+  // complaints and decided violations. Each card carries one plain tag that
+  // says whether it counts. (Old per-type lists stay in the DOM, hidden.)
+  var hrArchive = { cx: [], cpi: [] };
+  function renderHrArchive() {
+    var wrap = document.getElementById("hr-archive-list");
+    if (!wrap) return;
+    var items = hrArchive.cx.map(function (x) { return { kind: "cx", x: x, d: x.date || tsToIsoDate(x.loggedAt) }; })
+      .concat(hrArchive.cpi.map(function (c) { return { kind: "cpi", x: c, d: c.date || tsToIsoDate(c.loggedAt) }; }))
+      .sort(function (a, b) { return String(b.d).localeCompare(String(a.d)); });
+    if (!items.length) { wrap.innerHTML = '<p class="empty-note">Nothing in the archive yet.</p>'; return; }
+    wrap.innerHTML = items.map(function (it) {
+      var x = it.x;
+      if (it.kind === "cx") {
+        return '<div class="esc-item"><div class="esc-info">' +
+          '<div class="esc-dept">' + escapeHtml(x.againstName) + (x.againstDept ? ' (' + escapeHtml(x.againstDept) + ')' : '') + '</div>' +
+          '<div class="esc-meta">' + (x.date ? isoToDMY(x.date) + ' · ' : '') + 'complaint by ' + escapeHtml(x.filedBy || "") + '</div>' +
+          (x.detail ? '<div class="esc-meta" style="margin-top:4px;">' + escapeHtml(x.detail) + '</div>' : '') +
+          (x.resolutionNote ? '<div class="esc-meta"><em>' + escapeHtml(x.resolutionNote) + '</em></div>' : '') +
+          '<div style="margin-top:6px;"><span class="pill ok">Closed · does not count</span> <button class="btn small secondary" data-cx-reopen="' + x.id + '">Reopen</button></div>' +
+          '</div></div>';
+      }
+      var st = x.status;
+      var tag = st === "Confirmed" ? '<span class="pill crit">Confirmed · counts</span>'
+        : st === "Not confirmed" ? '<span class="pill ok">Not confirmed · does not count</span>'
+        : '<span class="pill ok">Before the regulation · does not count</span>';
+      return '<div class="esc-item"><div class="esc-info">' + conductRowHead(x) +
+        '<div style="margin-top:6px;">' + tag +
+        (st === "Confirmed" && (x.finalPenalty || x.suggestedPenalty) ? ' <span class="pill">' + escapeHtml(x.finalPenalty || x.suggestedPenalty) + '</span>' : '') + '</div>' +
+        (x.finalPenaltyReason ? '<div class="esc-meta"><em>Reason: ' + escapeHtml(x.finalPenaltyReason) + '</em></div>' : '') +
+        '</div></div>';
+    }).join("");
+    wrap.querySelectorAll("[data-cx-reopen]").forEach(function (b) {
+      armConfirm(b, "Reopen", "Confirm — reopen", function () { updateStaffComplaint(b.getAttribute("data-cx-reopen"), { status: "under_review" }); });
+    });
+  }
   function renderClosedComplaints(list) {
+    hrArchive.cx = list; renderHrArchive();
     var wrap = document.getElementById("cx-closed-list");
     hrArchiveCount("cx", list.length);
     if (!wrap) return;
@@ -6986,7 +7022,7 @@
     var v = violByCode(c.violationCode);
     return '<div class="esc-dept">' + escapeHtml(personNameByRid(c.against) || "?") + (c.dept ? ' (' + escapeHtml(c.dept) + ')' : '') + '</div>' +
       '<div class="esc-meta">' + (c.violationCode ? escapeHtml(violLabel(c.violationCode)) : escapeHtml(c.type)) + (c.childRisk && c.childRisk !== "none" ? ' · child: ' + escapeHtml(c.childRisk) : '') + '</div>' +
-      '<div class="esc-meta">' + (c.date ? isoToDMY(c.date) + ' · ' : '') + 'recorded by ' + escapeHtml(c.recordedByRole || "—") + ' (' + escapeHtml(c.loggedByName || "") + ') · ' + relTime(c.loggedAt) + '</div>' +
+      '<div class="esc-meta">' + (c.date ? isoToDMY(c.date) + ' · ' : '') + 'recorded by ' + (c.recordedByRole ? escapeHtml(c.recordedByRole) + (c.loggedByName ? ' (' + escapeHtml(c.loggedByName) + ')' : '') : escapeHtml(c.loggedByName || "—")) + ' · ' + relTime(c.loggedAt) + '</div>' +
       (c.description ? '<div class="esc-meta" style="margin-top:4px;">' + escapeHtml(c.description) + '</div>' : '') +
       (v ? '' : '');
   }
@@ -7001,7 +7037,9 @@
       badge.textContent = waiting ? "· " + waiting + " waiting" : "";
     }
     var decidedAll = state.conductIncidents.filter(function (c) { return c.status !== "Under HR review"; });
-    var decided = decidedAll.slice(0, 30);
+    var decided = decidedAll.slice(0, 40);
+    hrArchive.cpi = decided; renderHrArchive();
+
     hrSetCount("hr-sec-cpi", "hr-count-cpi", pending.length);
     hrArchiveCount("cpi", decidedAll.length);
     var complaintIds = state.staffComplaints.map(function (x) { return x.id; });
