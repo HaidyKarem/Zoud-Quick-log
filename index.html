@@ -669,6 +669,22 @@
 
   details.mc-fold { border: 1px solid rgba(0,0,0,.1); border-radius: 10px; padding: 8px 12px; margin: 10px 0; background: #fff; }
   details.mc-fold > summary { cursor: pointer; list-style-position: inside; }
+
+  /* Purchase & Repair Requests (2026-12-22) */
+  .pr-scope[dir="rtl"] { text-align: right; }
+  .pr-scope textarea { min-height: 64px; }
+  .pr-safety-line { background: var(--critical-soft); color: var(--critical); font-weight: 700; font-size: 13.5px; line-height: 1.5; padding: 10px 12px; border-radius: var(--radius-sm); margin: 8px 0 0; }
+  .pr-card { border: 1px solid var(--border); border-inline-start: 4px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-top: 10px; }
+  .pr-card.late { border-inline-start-color: var(--critical); }
+  .pr-card.wait { border-inline-start-color: var(--warn); }
+  .pr-pills { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-bottom: 5px; }
+  .pr-item { font-size: 14px; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .pr-card .esc-meta { font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .pr-act { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+  .pr-act input { flex: 1 1 150px; width: auto; min-width: 0; }
+  .pr-act .btn.small { flex: 0 0 auto; }
+  .pr-photo { display: block; max-width: 100%; border-radius: var(--radius-sm); margin-top: 8px; }
+  .pr-scope input[type="number"], .pr-scope input[type="password"] { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -774,6 +790,7 @@
     <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-hr">HR <span class="mgr-tab-count">4</span></button>
     <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-wishes">Wishes <span class="mgr-tab-count">1</span></button>
     <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-familyfeedback">Family Feedback <span class="mgr-tab-count">2</span></button>
+    <button type="button" class="mgr-tab" data-mgrtab="mgrgroup-purchase">Purchases &amp; Repairs <span class="mgr-tab-count">1</span></button>
   </div>
   </div>
 
@@ -1498,6 +1515,32 @@
     </div>
   </div>
   </div>
+
+  <!-- PURCHASE & REPAIR REQUESTS — manager list (2026-12-22, Haidy).
+       Record only: nothing here feeds the KPI, deductions or penalties. -->
+  <div class="mgr-group" id="mgrgroup-purchase">
+  <div class="action" id="action-purchasemgr" data-open="false">
+    <button class="action-head" data-toggle="action-purchasemgr">
+      <span class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"></path></svg></span>
+      <span class="action-text">
+        <div class="action-title">Purchase &amp; Repair Requests</div>
+        <div class="action-sub">Open requests, overdue first — approve or reject</div>
+      </span>
+      <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+    <div class="action-body pr-scope">
+      <div class="lang-switch" data-langswitch="1"></div>
+      <p class="hint" data-pr="mgrHelp" style="margin-top:0;"></p>
+      <button type="button" class="btn small secondary" id="pr-refresh-mgr" data-pr="refresh"></button>
+      <div id="pr-mgr-list"></div>
+      <details class="mc-fold"><summary><strong data-pr="closed"></strong></summary><div id="pr-mgr-closed"></div></details>
+      <details class="mc-fold"><summary><strong data-pr="ycSet"></strong></summary>
+        <p class="hint" data-pr="ycSetHelp"></p>
+        <div class="pr-act"><input type="password" id="pr-newcode" autocomplete="new-password"><button type="button" class="btn small" id="pr-newcode-save" data-pr="save"></button></div>
+      </details>
+    </div>
+  </div>
+  </div>
   </div>
 
   <datalist id="names-list"></datalist>
@@ -1751,6 +1794,77 @@
     </div>
   </div>
   <p class="submit-confirm" id="leave-confirm" style="display:none;">Leave request submitted — pending manager approval ✓</p>
+
+  <!-- PURCHASE & REPAIR REQUEST (2026-12-22, Haidy) — replaces HR's paper
+       form. Repair: all staff. Purchase: Heads of Department only. -->
+  <div class="action" id="action-purchase" data-open="false">
+    <button class="action-head" data-toggle="action-purchase">
+      <span class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"></path></svg></span>
+      <span class="action-text">
+        <div class="action-title">Purchase &amp; Repair Requests</div>
+        <div class="action-sub">Something is broken, or your department needs something · طلب شراء أو إصلاح</div>
+      </span>
+      <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+    <div class="action-body pr-scope">
+      <div class="lang-switch" data-langswitch="1"></div>
+      <p class="notice-purple" data-pr="path"></p>
+      <label data-pr="type"></label>
+      <div class="chip-row" id="pr-type">
+        <button type="button" class="chip" data-val="Repair" data-pr="Repair" aria-pressed="false"></button>
+        <button type="button" class="chip" data-val="Purchase" data-pr="Purchase" aria-pressed="false"></button>
+      </div>
+      <p class="hint" data-pr="typeHint" style="margin-top:4px;"></p>
+      <div id="pr-safety-wrap" style="display:none;">
+        <label data-pr="safetyQ"></label>
+        <div class="chip-row" id="pr-safety">
+          <button type="button" class="chip crit" data-val="Yes" data-pr="yes" aria-pressed="false"></button>
+          <button type="button" class="chip" data-val="No" data-pr="no" aria-pressed="false"></button>
+        </div>
+        <p class="pr-safety-line" id="pr-safety-line" data-pr="safetyLine" style="display:none;"></p>
+      </div>
+      <label for="pr-by" data-pr="by"></label>
+      <select id="pr-by"></select>
+      <label for="pr-dept" data-pr="dept"></label>
+      <select id="pr-dept"></select>
+      <label for="pr-item" id="pr-item-label"></label>
+      <textarea dir="auto" id="pr-item" rows="2"></textarea>
+      <div id="pr-qty-wrap" style="display:none;">
+        <label for="pr-qty" data-pr="qty"></label>
+        <input type="text" dir="auto" id="pr-qty">
+      </div>
+      <div id="pr-loc-wrap" style="display:none;">
+        <label for="pr-loc" data-pr="loc"></label>
+        <input type="text" dir="auto" id="pr-loc">
+      </div>
+      <label for="pr-reason" data-pr="reason"></label>
+      <textarea dir="auto" id="pr-reason" rows="2"></textarea>
+      <label for="pr-photo" data-pr="photo"></label>
+      <input type="file" id="pr-photo" accept="image/*">
+      <p class="hint" id="pr-photo-note" style="display:none;"></p>
+      <button class="btn" id="pr-submit" data-pr="submit"></button>
+      <p class="field-error" id="pr-error"></p>
+      <p class="submit-confirm" id="pr-confirm" style="display:none;"></p>
+
+      <details class="mc-fold" id="pr-track" style="margin-top:18px;"><summary><strong data-pr="trTitle"></strong></summary>
+        <p class="hint" data-pr="trPick"></p>
+        <select id="pr-track-by" aria-label="Name"></select>
+        <div id="pr-track-list"></div>
+      </details>
+      <details class="mc-fold" id="pr-y" style="display:none;"><summary><strong data-pr="yTitle"></strong></summary>
+        <div id="pr-y-lock">
+          <p class="hint" data-pr="yHelp"></p>
+          <div class="pr-act"><input type="password" id="pr-ycode" autocomplete="off"><button type="button" class="btn small" id="pr-ycode-open" data-pr="open"></button></div>
+          <p class="field-error" id="pr-yerr"></p>
+        </div>
+        <div id="pr-y-body" style="display:none;">
+          <button type="button" class="btn small secondary" id="pr-refresh-y" data-pr="refresh"></button>
+          <button type="button" class="btn small secondary" id="pr-ylock" data-pr="lock"></button>
+          <div id="pr-y-list"></div>
+        </div>
+      </details>
+    </div>
+  </div>
 
   <!-- STAFF COMPLAINT -->
   <div class="action" id="action-complaint" data-open="false">
@@ -7533,10 +7647,369 @@
   function renderRegulation() {
     renderLangSwitches();
     try { renderHolidays(); } catch (e) { if (window.console) console.error(e); }
+    try { prRender(); } catch (e) { if (window.console) console.error(e); }
     try { updateLeaveRuleUi(); } catch (e) { if (window.console) console.error(e); }
     try { renderLateness(); } catch (e) { if (window.console) console.error(e); }
     try { renderMonthClose(); } catch (e) { if (window.console) console.error(e); }
   }
+
+  // =====================================================================
+  // ================= PURCHASE & REPAIR REQUESTS (2026-12-22) ============
+  // Replaces HR's paper form. RECORD ONLY: nothing here is read by the KPI
+  // report, deductions or penalties. Emails are sent by the scheduled task
+  // "Zoud Quick Log — Purchase & Repair Emails". Loaded only when a manager
+  // or the purchasing person opens it, so the page is not slower for others.
+  // =====================================================================
+  var PR_TABLE = "tblxsFbVpmexFQXi9";
+  var PR_WAIT = "Waiting for approval", PR_PROG = "In progress", PR_PRICE = "Waiting for approval (higher price)", PR_REJ = "Rejected", PR_DONE = "Done";
+  var PR_LIMIT_SAFETY = 5, PR_LIMIT_OTHER = 10;
+  var PR_FIELDS = ["id", "requestNo", "type", "safety", "requestedByName", "requesterRid", "department", "item", "quantity", "reason", "location", "hasPhoto", "status", "loggedAt", "maxAmount", "approvedByName", "approvedAt", "limitDays", "pausedDays", "dueDate", "newPrice", "priceNote", "priceReturnedAt", "priceDecidedAt", "rejectionReason", "rejectedByName", "rejectedAt", "completedAt"];
+  var PR_TX = {
+    en: { type: "Type", Repair: "Repair", Purchase: "Purchase", typeHint: "Repair: all staff. Purchase: Heads of Department only.",
+      path: "All purchase and repair requests are submitted through this form. 1) The Operations Director approves. 2) The Purchasing Officer completes the request: safety repairs within 5 working days, all other requests within 10.",
+      withN: "Now with: the Operations Director, for approval", withY: "Now with: the Purchasing Officer", trTitle: "Where is my request?", trPick: "Choose your name to see your requests.", trNone: "No open or recent requests under this name.",
+      safetyQ: "Safety issue?", yes: "Yes", no: "No", safetyLine: "Do not use the item or area until it is fixed.",
+      by: "Requested by", dept: "Department", item: "Item", problem: "Problem — what needs fixing?", qty: "Quantity", loc: "Location", reason: "Reason", photo: "Photo (optional)",
+      submit: "Send request", choosePerson: "Choose your name", chooseHod: "Choose the Head of Department", chooseDept: "Choose the department",
+      sent: "Request #{n} sent ✓ — waiting for the Operations Director's approval.", photoReady: "Photo added ✓", photoBad: "This photo could not be read. Try another one, or send without a photo.",
+      eType: "Choose Repair or Purchase.", eSafety: "Answer \"Safety issue?\".", eBy: "Choose who is requesting.", eDept: "Choose the department.", eItem: "Write the item needed.", eProblem: "Describe the problem.", eQty: "Enter the quantity.", eLoc: "Enter the location.", eReason: "Enter the reason.", ePhotoWait: "The photo is still being prepared. Try again in a moment.",
+      mgrHelp: "Approval is by the Operations Director. Time limits start at approval: safety repair 5 working days, everything else 10 (Sunday–Thursday, without public holidays).",
+      refresh: "Refresh", closed: "Closed — done and rejected", none: "No open requests.", noneY: "Nothing in progress.", noneClosed: "Nothing closed yet.", loading: "Loading…", loadErr: "Could not load the requests. Press Refresh.",
+      wait: "Waiting for approval", prog: "In progress", price: "Waiting: higher price", rej: "Rejected", done: "Done", safety: "SAFETY",
+      late: "{n} working day(s) late", waiting: "waiting {n} working day(s)", today: "sent today", due: "Due", paused: "Due date paused until the price is approved", noDue: "Due date starts at approval",
+      max: "Maximum amount", noMax: "no maximum set", egp: "EGP", newPrice: "New price", asked: "Requested", approved: "Approved", by2: "by", tookA: "Approval took {n} working day(s)", tookD: "Done {n} working day(s) after approval", whyRej: "Reason for rejection",
+      maxPh: "Maximum amount EGP (optional)", maxPh2: "New maximum amount EGP", approve: "Approve", reject: "Reject", rejPh: "Reason (required to reject)", confirmRej: "Confirm reject",
+      sendBack: "Send back for approval", pricePh: "New price EGP", priceNotePh: "Note (optional)", markDone: "Mark Done", confirmDone: "Confirm: done", showPhoto: "Show photo",
+      eRej: "Write the reason for rejecting.", eMax: "Enter a valid amount.", ePrice: "Enter a price above the maximum amount ({n} EGP).", eWho: "Write your name in \"Logging as\" at the top first.",
+      changed: "This request was already updated. The list has been refreshed.", saved: "Saved ✓",
+      yTitle: "Purchasing Officer — requests in progress", yHelp: "This section is for the Purchasing Officer only. Enter your access code.", open: "Open", lock: "Lock", badCode: "Incorrect code.", waitCode: "Still loading. Try again in a moment.", noCode: "No code has been set yet. Ask the Operations Director.",
+      ycSet: "Change the Purchasing Officer's code", ycSetHelp: "This code opens the list of requests in progress. Changing it signs out the Purchasing Officer's device.", save: "Save", eCode: "At least 4 characters." },
+    ar: { type: "نوع الطلب", Repair: "إصلاح", Purchase: "شراء", typeHint: "طلبات الإصلاح متاحة لجميع الموظفين، وطلبات الشراء لرؤساء الأقسام فقط.",
+      path: "تُقدَّم جميع طلبات الشراء والإصلاح من خلال هذا النموذج. 1) يعتمد مدير العمليات الطلب. 2) ينفّذ مسئول المشتريات الطلب خلال 5 أيام عمل لإصلاحات السلامة، و10 أيام عمل لباقي الطلبات.",
+      withN: "الطلب حاليًا لدى: مدير العمليات للاعتماد", withY: "الطلب حاليًا لدى: مسئول المشتريات للتنفيذ", trTitle: "متابعة طلباتي", trPick: "اختر اسمك لعرض طلباتك.", trNone: "لا توجد طلبات مفتوحة أو حديثة بهذا الاسم.",
+      safetyQ: "هل يمثل العطل خطرًا على السلامة؟", yes: "نعم", no: "لا", safetyLine: "يُمنع استخدام الجهاز أو المكان حتى يتم الإصلاح.",
+      by: "مقدم الطلب", dept: "القسم", item: "الصنف المطلوب", problem: "وصف العطل", qty: "الكمية", loc: "المكان", reason: "سبب الطلب", photo: "صورة (اختياري)",
+      submit: "إرسال الطلب", choosePerson: "اختر الاسم", chooseHod: "اختر رئيس القسم", chooseDept: "اختر القسم",
+      sent: "تم إرسال الطلب رقم {n} ✓ — في انتظار اعتماد مدير العمليات.", photoReady: "تمت إضافة الصورة ✓", photoBad: "تعذّرت قراءة الصورة. يرجى اختيار صورة أخرى أو إرسال الطلب بدون صورة.",
+      eType: "يرجى اختيار نوع الطلب.", eSafety: "يرجى تحديد ما إذا كان العطل يمثل خطرًا على السلامة.", eBy: "يرجى اختيار مقدم الطلب.", eDept: "يرجى اختيار القسم.", eItem: "يرجى كتابة الصنف المطلوب.", eProblem: "يرجى كتابة وصف العطل.", eQty: "يرجى كتابة الكمية.", eLoc: "يرجى كتابة المكان.", eReason: "يرجى كتابة سبب الطلب.", ePhotoWait: "جارٍ تجهيز الصورة. يرجى المحاولة بعد لحظات.",
+      mgrHelp: "الاعتماد من صلاحية مدير العمليات. تبدأ مدة التنفيذ من تاريخ الاعتماد: 5 أيام عمل لإصلاحات السلامة، و10 أيام عمل لباقي الطلبات (من الأحد إلى الخميس، باستثناء الإجازات الرسمية).",
+      refresh: "تحديث", closed: "الطلبات المغلقة — منفذة ومرفوضة", none: "لا توجد طلبات مفتوحة.", noneY: "لا توجد طلبات قيد التنفيذ.", noneClosed: "لا توجد طلبات مغلقة.", loading: "جارٍ التحميل…", loadErr: "تعذّر تحميل البيانات. يرجى الضغط على «تحديث».",
+      wait: "في انتظار الاعتماد", prog: "قيد التنفيذ", price: "في انتظار اعتماد سعر أعلى", rej: "مرفوض", done: "تم التنفيذ", safety: "سلامة",
+      late: "أيام التأخير: {n}", waiting: "أيام الانتظار: {n}", today: "أُرسل اليوم", due: "الموعد النهائي", paused: "الموعد النهائي متوقف لحين اعتماد السعر", noDue: "يُحدد الموعد النهائي عند الاعتماد",
+      max: "الحد الأقصى للتكلفة", noMax: "غير محدد", egp: "جنيه", newPrice: "السعر الجديد", asked: "تاريخ الطلب", approved: "تاريخ الاعتماد", by2: "بواسطة", tookA: "مدة الاعتماد بأيام العمل: {n}", tookD: "مدة التنفيذ بأيام العمل: {n}", whyRej: "سبب الرفض",
+      maxPh: "الحد الأقصى للتكلفة بالجنيه (اختياري)", maxPh2: "الحد الأقصى الجديد بالجنيه", approve: "اعتماد", reject: "رفض", rejPh: "سبب الرفض (إلزامي عند الرفض)", confirmRej: "تأكيد الرفض",
+      sendBack: "إعادة للاعتماد", pricePh: "السعر الجديد بالجنيه", priceNotePh: "ملاحظات (اختياري)", markDone: "تم التنفيذ", confirmDone: "تأكيد التنفيذ", showPhoto: "عرض الصورة",
+      eRej: "يرجى كتابة سبب الرفض.", eMax: "يرجى إدخال مبلغ صحيح.", ePrice: "يجب أن يكون السعر أعلى من الحد الأقصى المعتمد ({n} جنيه).", eWho: "يرجى كتابة اسمك أولًا في خانة \"Logging as\" أعلى الصفحة.",
+      changed: "تم تحديث هذا الطلب مسبقًا، وجرى تحديث القائمة.", saved: "تم الحفظ ✓",
+      yTitle: "مسئول المشتريات — الطلبات قيد التنفيذ", yHelp: "هذا القسم مخصص لمسئول المشتريات. يرجى إدخال رمز الدخول.", open: "دخول", lock: "خروج", badCode: "رمز الدخول غير صحيح.", waitCode: "جارٍ التحميل. يرجى المحاولة بعد لحظات.", noCode: "لم يتم تعيين رمز دخول. يرجى التواصل مع مدير العمليات.",
+      ycSet: "تغيير رمز دخول مسئول المشتريات", ycSetHelp: "يُستخدم هذا الرمز لفتح قائمة الطلبات قيد التنفيذ. تغييره يُلغي الدخول المحفوظ على جهاز مسئول المشتريات.", save: "حفظ", eCode: "يجب ألا يقل الرمز عن 4 أحرف أو أرقام." }
+  };
+  function prT(k, n) { var t = (PR_TX[violLang] || PR_TX.en)[k]; if (t === undefined) t = PR_TX.en[k] || k; return t.replace("{n}", n === undefined ? "" : n); }
+  function prEl(id) { return document.getElementById(id); }
+  function prErr(el, msg) { el.textContent = msg || ""; el.style.display = msg ? "block" : "none"; }
+  var prList = null, prLoading = false, prLoadFailed = false, prType = null, prSafety = null, prPhoto = "", prPhotoBusy = false, prPhotoSeq = 0, prLang = "", prSentNo = null, prSentTimer = null;
+
+  // ---- due date ----
+  // limit + paused working days after the first approval. Worked out live, so
+  // a public holiday HR adds later moves the due date by itself.
+  function prDue(r) { return r.approvedAt ? addWorkingDays(tsToIsoDate(r.approvedAt), (r.limitDays || 0) + (r.pausedDays || 0)) : ""; }
+  function prLate(r) {
+    if (r.status !== PR_PROG && r.status !== PR_PRICE) return 0;
+    // While back with the Operations Director the count is frozen.
+    return workingDaysAfter(prDue(r), r.status === PR_PRICE ? tsToIsoDate(r.priceReturnedAt) : isoDate(new Date()));
+  }
+  function prIsWaiting(r) { return r.status === PR_WAIT || r.status === PR_PRICE; }
+  function prIsOpen(r) { return prIsWaiting(r) || r.status === PR_PROG; }
+  function prSort(a, b) {
+    var la = prLate(a), lb = prLate(b);
+    if (la !== lb) return lb - la;
+    var sa = a.safety === "Yes" ? 0 : 1, sb = b.safety === "Yes" ? 0 : 1;
+    if (sa !== sb) return sa - sb;
+    var wa = prIsWaiting(a) ? 0 : 1, wb = prIsWaiting(b) ? 0 : 1;
+    if (wa !== wb) return wa - wb;
+    var ka = wa ? prDue(a) : (a.loggedAt || ""), kb = wb ? prDue(b) : (b.loggedAt || "");
+    return ka < kb ? -1 : ka > kb ? 1 : 0;
+  }
+
+  // ---- load (never downloads photos with the list) ----
+  function prLoad() {
+    if (prLoading) return Promise.resolve();
+    prLoading = true;
+    var all = [], fq = PR_FIELDS.map(function (f) { return "fields%5B%5D=" + f; }).join("&");
+    function page(offset) {
+      return atRequest("GET", PR_TABLE, { query: "pageSize=100&" + fq + (offset ? "&offset=" + encodeURIComponent(offset) : "") }).then(function (d) {
+        all = all.concat(d.records || []);
+        return d.offset ? page(d.offset) : all;
+      });
+    }
+    return page(null).then(function (recs) {
+      prList = recs.filter(function (r) { return r.fields && r.fields.status; }).map(function (r) { return Object.assign({ _rid: r.id }, r.fields); });
+      prLoadFailed = false;
+    }, function (e) { prLoadFailed = true; if (window.console) console.error("Purchase requests load failed", e); })
+      .then(function () { prLoading = false; prRenderLists(); });
+  }
+
+  // ---- purchasing person's own code (Settings: purchaseOfficerCodeHash) ----
+  function prCodeHash() { return settingVal("purchaseOfficerCodeHash"); }
+  function prYOpen() { try { return !!prCodeHash() && localStorage.getItem("zoudPurchaseCode") === prCodeHash(); } catch (e) { return false; } }
+
+  // ---- form ----
+  // Heads of Department. A department with no HOD in the directory (Vision)
+  // is headed by M. Wagdi, the same rule the other Quick Log emails use.
+  function prIsHod(p) {
+    if ((p.roles || []).indexOf("HOD") !== -1) return true;
+    return CEO_RIDS.indexOf(p._rid) !== -1 && !!p.department && !state.staffDirectory.some(function (x) { return x.active && x.department === p.department && (x.roles || []).indexOf("HOD") !== -1; });
+  }
+  function prFillPeople() {
+    var sel = prEl("pr-by"), cur = sel.value;
+    var list = state.staffDirectory.filter(function (p) { return p.active && p.name && (prType !== "Purchase" || prIsHod(p)); })
+      .sort(function (a, b) { return a.name.localeCompare(b.name); });
+    sel.innerHTML = '<option value="" disabled selected>' + escapeHtml(prT(prType === "Purchase" ? "chooseHod" : "choosePerson")) + "</option>" +
+      list.map(function (p) { return '<option value="' + p._rid + '">' + escapeHtml(p.name) + "</option>"; }).join("");
+    if (cur && list.some(function (p) { return p._rid === cur; })) sel.value = cur;
+    var tr = prEl("pr-track-by"), tcur = tr.value;
+    tr.innerHTML = '<option value="" disabled selected>' + escapeHtml(prT("choosePerson")) + "</option>" + state.staffDirectory.filter(function (p) { return p.active && p.name; })
+      .sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (p) { return '<option value="' + p._rid + '">' + escapeHtml(p.name) + "</option>"; }).join("");
+    if (tcur) tr.value = tcur;
+  }
+  function prFillDept() {
+    var sel = prEl("pr-dept"), cur = sel.value;
+    deptOptions(sel, true, STAFF_DEPTS);
+    sel.options[0].textContent = prT("chooseDept");
+    if (cur) sel.value = cur;
+  }
+  function prFormUi() {
+    prEl("pr-safety-wrap").style.display = prType === "Repair" ? "block" : "none";
+    prEl("pr-safety-line").style.display = prType === "Repair" && prSafety === "Yes" ? "block" : "none";
+    prEl("pr-loc-wrap").style.display = prType === "Repair" ? "block" : "none";
+    prEl("pr-qty-wrap").style.display = prType === "Purchase" ? "block" : "none";
+    prEl("pr-item-label").textContent = prT(prType === "Repair" ? "problem" : "item");
+    [["pr-type", prType], ["pr-safety", prSafety]].forEach(function (x) {
+      document.querySelectorAll("#" + x[0] + " .chip").forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-val") === x[1] ? "true" : "false"); });
+    });
+  }
+  wireCovChips("pr-type", function (v) { prType = v; prErr(prEl("pr-error"), ""); if (v !== "Repair") prSafety = null; prFillPeople(); prFormUi(); });
+  wireCovChips("pr-safety", function (v) { prSafety = v; prErr(prEl("pr-error"), ""); prFormUi(); });
+  prEl("pr-by").addEventListener("change", function () {
+    var p = state.staffDirectory.filter(function (x) { return x._rid === prEl("pr-by").value; })[0];
+    if (p && p.department) prEl("pr-dept").value = p.department;
+  });
+
+  // Photo: shrunk on the device until it fits one Airtable text cell (100,000 characters).
+  function prShrink(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("image")); };
+      img.onload = function () {
+        var out = "", dims = [1100, 900, 720, 560, 420], qs = [0.72, 0.58, 0.45];
+        outer: for (var i = 0; i < dims.length; i++) {
+          var k = Math.min(1, dims[i] / Math.max(img.width, img.height)), c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+          var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+          for (var j = 0; j < qs.length; j++) { var d = c.toDataURL("image/jpeg", qs[j]); if (d.length < 95000) { out = d; break outer; } }
+        }
+        URL.revokeObjectURL(url);
+        if (out) resolve(out); else reject(new Error("size"));
+      };
+      img.src = url;
+    });
+  }
+  prEl("pr-photo").addEventListener("change", function () {
+    var f = this.files && this.files[0], note = prEl("pr-photo-note"), seq = ++prPhotoSeq;
+    prPhoto = ""; note.style.display = "none"; prPhotoBusy = !!f;
+    if (!f) return;
+    prShrink(f).then(function (d) { if (seq !== prPhotoSeq) return; prPhoto = d; note.textContent = prT("photoReady"); }, function () { if (seq !== prPhotoSeq) return; note.textContent = prT("photoBad"); prEl("pr-photo").value = ""; })
+      .then(function () { if (seq !== prPhotoSeq) return; prPhotoBusy = false; note.style.display = "block"; });
+  });
+
+  prEl("pr-submit").addEventListener("click", function () {
+    var err = prEl("pr-error"), v = function (id) { return prEl(id).value.trim(); };
+    prEl("pr-confirm").style.display = "none"; prSentNo = null;
+    var bad = !prType ? "eType" : prType === "Repair" && !prSafety ? "eSafety" : !v("pr-by") ? "eBy" : !v("pr-dept") ? "eDept" :
+      !v("pr-item") ? (prType === "Repair" ? "eProblem" : "eItem") : prType === "Purchase" && !v("pr-qty") ? "eQty" : prType === "Repair" && !v("pr-loc") ? "eLoc" :
+      !v("pr-reason") ? "eReason" : prPhotoBusy ? "ePhotoWait" : "";
+    if (bad) { prErr(err, prT(bad)); return; }
+    prErr(err, "");
+    var person = state.staffDirectory.filter(function (p) { return p._rid === v("pr-by"); })[0];
+    atCreate(PR_TABLE, compact({
+      id: "pr" + Date.now(), type: prType, safety: prType === "Repair" ? prSafety : undefined,
+      requestedByName: person ? person.name : "", requesterRid: v("pr-by"), department: v("pr-dept"), item: v("pr-item"),
+      quantity: prType === "Purchase" ? v("pr-qty") : undefined, location: prType === "Repair" ? v("pr-loc") : undefined, reason: v("pr-reason"),
+      hasPhoto: prPhoto ? true : undefined, photoData: prPhoto || undefined, status: PR_WAIT, loggedAt: new Date().toISOString()
+    })).then(function (rec) {
+      ["pr-item", "pr-qty", "pr-loc", "pr-reason", "pr-photo"].forEach(function (id) { prEl(id).value = ""; });
+      prPhoto = ""; prPhotoSeq++; prEl("pr-photo-note").style.display = "none";
+      prType = null; prSafety = null; prFillPeople(); prFormUi();
+      prSentNo = rec.fields.requestNo; prEl("pr-confirm").textContent = prT("sent", prSentNo); prEl("pr-confirm").style.display = "block";
+      clearTimeout(prSentTimer); prSentTimer = setTimeout(function () { prSentNo = null; prEl("pr-confirm").style.display = "none"; }, 12000);
+      if (prList) prLoad();
+    }).catch(handleSaveFailure);
+  });
+
+  prEl("action-purchase").addEventListener("input", function (e) { if (/^pr-(by|dept|item|qty|loc|reason)$/.test(e.target.id)) prErr(prEl("pr-error"), ""); });
+
+  // ---- lists ----
+  var PR_STATUS_KEY = {}; PR_STATUS_KEY[PR_WAIT] = "wait"; PR_STATUS_KEY[PR_PROG] = "prog"; PR_STATUS_KEY[PR_PRICE] = "price"; PR_STATUS_KEY[PR_REJ] = "rej"; PR_STATUS_KEY[PR_DONE] = "done";
+  function prMoney(n) { return Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " " + prT("egp"); }
+  function prDay(ts) { return isoToDMY(tsToIsoDate(ts)); }
+  function prHasMax(r) { return typeof r.maxAmount === "number" && r.maxAmount > 0; }
+  function prCard(r, mode) {
+    var late = prLate(r), today = isoDate(new Date()), line = function (t) { return '<div class="esc-meta">' + t + "</div>"; };
+    var pill = function (c, t) { return '<span class="pill ' + c + '">' + escapeHtml(t) + "</span>"; };
+    var h = '<div class="pr-card' + (late ? " late" : prIsWaiting(r) ? " wait" : "") + '" data-pr-card="' + r._rid + '"><div class="pr-pills"><strong>#' + (r.requestNo || "?") + "</strong>" +
+      pill("", prT(r.type)) + (r.safety === "Yes" ? pill("crit", "⚠ " + prT("safety")) : "") +
+      pill(r.status === PR_DONE ? "ok" : r.status === PR_REJ ? "crit" : "warn", prT(PR_STATUS_KEY[r.status])) + (late ? pill("crit", prT("late", late)) : "") + "</div>";
+    h += '<div class="pr-item" dir="auto">' + escapeHtml(r.item) + (r.quantity ? " × " + escapeHtml(r.quantity) : "") + "</div>";
+    h += line(escapeHtml(r.requestedByName) + " · " + escapeHtml(r.department) + (r.location ? " · " + escapeHtml(r.location) : "")) + line(prT("reason") + ": " + escapeHtml(r.reason));
+    var w = prIsWaiting(r) ? workingDaysAfter(tsToIsoDate(r.status === PR_PRICE ? r.priceReturnedAt : r.loggedAt), today) : 0;
+    h += line(prT("asked") + ": " + prDay(r.loggedAt) + (prIsWaiting(r) ? " · <strong>" + (w || r.status === PR_PRICE ? prT("waiting", w) : tsToIsoDate(r.loggedAt) === today ? prT("today") : prT("waiting", 0)) + "</strong>" : ""));
+    if (prIsOpen(r)) h += line("<strong>" + prT(prIsWaiting(r) ? "withN" : "withY") + "</strong>");
+    if (r.approvedAt) h += line(prT("approved") + ": " + prDay(r.approvedAt) + (r.approvedByName ? " " + prT("by2") + " " + escapeHtml(r.approvedByName) : "") + (mode === "track" ? "" : " · " + prT("max") + ": " + (prHasMax(r) ? prMoney(r.maxAmount) : prT("noMax"))));
+    if (r.status === PR_PROG) h += line("<strong>" + prT("due") + ": " + isoToDMY(prDue(r)) + "</strong>");
+    if (r.status === PR_WAIT) h += line(prT("noDue"));
+    if (r.status === PR_PRICE) h += (mode === "track" ? "" : line("<strong>" + prT("newPrice") + ": " + prMoney(r.newPrice) + "</strong>" + (r.priceNote ? " · " + escapeHtml(r.priceNote) : ""))) + line(prT("paused"));
+    if (r.status === PR_REJ) h += line(prT("whyRej") + ": " + escapeHtml(r.rejectionReason) + " · " + prDay(r.rejectedAt));
+    if (r.status === PR_DONE) h += line(prT("done") + ": " + prDay(r.completedAt) + " · " + prT("tookA", workingDaysAfter(tsToIsoDate(r.loggedAt), tsToIsoDate(r.approvedAt))) + " · " + prT("tookD", workingDaysAfter(tsToIsoDate(r.approvedAt), tsToIsoDate(r.completedAt))));
+    if (r.hasPhoto) h += '<div class="pr-act"><button type="button" class="btn small secondary" data-pr-photo>' + prT("showPhoto") + "</button></div>";
+    if (mode === "mgr" && prIsWaiting(r)) {
+      h += '<div class="pr-act"><input type="number" min="1" step="any" inputmode="decimal" data-pr-max placeholder="' + escapeHtml(prT(r.status === PR_PRICE ? "maxPh2" : "maxPh")) + '" aria-label="' + escapeHtml(prT("max")) + '"' + (r.status === PR_PRICE ? ' value="' + Number(r.newPrice) + '"' : "") + '><button type="button" class="btn small" data-pr-approve>' + prT("approve") + "</button></div>" +
+        '<div class="pr-act"><input type="text" dir="auto" data-pr-why placeholder="' + escapeHtml(prT("rejPh")) + '"><button type="button" class="btn small danger" data-pr-reject></button></div><p class="field-error" data-pr-err></p>';
+    }
+    if (mode === "y" && r.status === PR_PROG) {
+      h += '<div class="pr-act"><button type="button" class="btn small" data-pr-done></button></div>';
+      if (prHasMax(r)) h += '<details style="margin-top:8px;"><summary class="esc-meta" style="cursor:pointer;">' + prT("newPrice") + " &gt; " + prMoney(r.maxAmount) + '</summary><div class="pr-act"><input type="number" min="1" step="any" inputmode="decimal" data-pr-price placeholder="' + escapeHtml(prT("pricePh")) + '"><input type="text" dir="auto" data-pr-pnote placeholder="' + escapeHtml(prT("priceNotePh")) + '"><button type="button" class="btn small secondary" data-pr-back>' + prT("sendBack") + "</button></div></details>";
+      h += '<p class="field-error" data-pr-err></p>';
+    }
+    return h + "</div>";
+  }
+  // Checks the live record first, so two people can't act on the same request twice.
+  function prAct(r, patch, btn) {
+    var unlock = lockSaveBtn(btn);
+    return atRequest("GET", PR_TABLE, { path: "/" + r._rid }).then(function (live) {
+      if ((live.fields || {}).status !== r.status) { showToast(prT("changed")); return; }
+      return atUpdate(PR_TABLE, r._rid, patch).then(function () { showToast(prT("saved")); });
+    }).then(function () { unlock(); return prLoad(); }, function (e) { unlock(); handleSaveFailure(e); });
+  }
+  function prBind(wrap) {
+    wrap.querySelectorAll("[data-pr-card]").forEach(function (card) {
+      var r = prList.filter(function (x) { return x._rid === card.getAttribute("data-pr-card"); })[0];
+      var q = function (n) { return card.querySelector("[data-pr-" + n + "]"); };
+      var fail = function (m) { prErr(q("err"), m); };
+      var b;
+      if ((b = q("photo"))) b.addEventListener("click", function () {
+        var btn = this; btn.disabled = true;
+        atRequest("GET", PR_TABLE, { path: "/" + r._rid }).then(function (rec) {
+          var d = (rec.fields || {}).photoData || "";
+          if (!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d)) throw new Error("photo");
+          var img = new Image(); img.className = "pr-photo"; img.alt = "#" + r.requestNo; img.src = d;
+          btn.parentNode.replaceWith(img);
+        }).catch(function () { btn.disabled = false; showToast(prT("loadErr")); });
+      });
+      if ((b = q("approve"))) b.addEventListener("click", function () {
+        var who = whoInput.value.trim(), raw = q("max").value.trim(), max = parseFloat(raw), now = new Date();
+        if (!who) return fail(prT("eWho"));
+        if ((raw || q("max").validity.badInput || r.status === PR_PRICE) && !(max > 0)) return fail(prT("eMax"));
+        fail("");
+        var patch = { status: PR_PROG, maxAmount: raw ? max : null, approvedByName: who };
+        if (r.status === PR_PRICE) {
+          patch.pausedDays = (r.pausedDays || 0) + workingDaysAfter(tsToIsoDate(r.priceReturnedAt), isoDate(now));
+          patch.priceDecidedAt = now.toISOString(); patch.approvedEmailedAt = "";
+          patch.dueDate = prDue(Object.assign({}, r, { pausedDays: patch.pausedDays }));
+        } else {
+          patch.approvedAt = now.toISOString(); patch.pausedDays = 0;
+          patch.limitDays = r.type === "Repair" && r.safety === "Yes" ? PR_LIMIT_SAFETY : PR_LIMIT_OTHER;
+          patch.dueDate = prDue(patch);
+        }
+        prAct(r, patch, this);
+      });
+      if ((b = q("reject"))) armConfirm(b, prT("reject"), prT("confirmRej"), (function (btn) { return function () {
+        var who = whoInput.value.trim(), why = q("why").value.trim();
+        if (!who) return fail(prT("eWho"));
+        if (!why) return fail(prT("eRej"));
+        fail(""); prAct(r, { status: PR_REJ, rejectionReason: why, rejectedByName: who, rejectedAt: new Date().toISOString() }, btn);
+      }; })(b));
+      if ((b = q("done"))) armConfirm(b, prT("markDone"), prT("confirmDone"), (function (btn) { return function () { prAct(r, { status: PR_DONE, completedAt: new Date().toISOString() }, btn); }; })(b));
+      if ((b = q("back"))) b.addEventListener("click", function () {
+        var p = parseFloat(q("price").value);
+        if (!(p > r.maxAmount)) return fail(prT("ePrice", r.maxAmount));
+        fail(""); prAct(r, { status: PR_PRICE, newPrice: p, priceNote: q("pnote").value.trim(), priceReturnedAt: new Date().toISOString(), priceEmailedAt: "", approvalReminderAt: "" }, this);
+      });
+    });
+  }
+  function prFill(id, list, mode, emptyKey) {
+    var wrap = prEl(id);
+    if (prList === null || prLoadFailed) { wrap.innerHTML = '<p class="empty-note">' + prT(prLoadFailed ? "loadErr" : "loading") + "</p>"; return; }
+    wrap.innerHTML = list.length ? list.map(function (r) { return prCard(r, mode); }).join("") : '<p class="empty-note">' + prT(emptyKey) + "</p>";
+    prBind(wrap);
+  }
+  function prRenderLists() {
+    var all = prList || [];
+    if (managerUnlocked) {
+      prFill("pr-mgr-list", all.filter(prIsOpen).sort(prSort), "mgr", "none");
+      prFill("pr-mgr-closed", all.filter(function (r) { return !prIsOpen(r); }).sort(function (a, b) { return (b.requestNo || 0) - (a.requestNo || 0); }).slice(0, 30), "", "noneClosed");
+    }
+    var who = prEl("pr-track-by").value, recent = Date.now() - 30 * DAY;
+    if (who) prFill("pr-track-list", all.filter(function (r) { return r.requesterRid === who && (prIsOpen(r) || new Date(r.completedAt || r.rejectedAt || 0).getTime() > recent); }).sort(function (a, b) { return (b.requestNo || 0) - (a.requestNo || 0); }), "track", "trNone");
+    else prEl("pr-track-list").innerHTML = "";
+    var y = prYOpen();
+    prEl("pr-y-lock").style.display = y ? "none" : "block"; prEl("pr-y-body").style.display = y ? "block" : "none";
+    if (y) prFill("pr-y-list", all.filter(function (r) { return r.status === PR_PROG || r.status === PR_PRICE; }).sort(prSort), "y", "noneY"); else prEl("pr-y-list").innerHTML = "";
+  }
+  var prListsFor = "";
+  // The Purchasing Officer's section is not shown to staff. It appears only
+  // from the link in his emails (…/#purchasing) or on a device he signed in on.
+  function prYVisible() { try { return location.hash === "#purchasing" || !!localStorage.getItem("zoudPurchaseCode"); } catch (e) { return location.hash === "#purchasing"; } }
+  function prGoOfficer() {
+    if (location.hash !== "#purchasing") return;
+    document.querySelectorAll(".action").forEach(function (a) { a.setAttribute("data-open", "false"); });
+    prEl("action-purchase").setAttribute("data-open", "true");
+    prEl("pr-y").style.display = "block"; prEl("pr-y").open = true;
+    prEl("pr-y").scrollIntoView({ block: "start" });
+  }
+  window.addEventListener("hashchange", function () { prRender(); prGoOfficer(); });
+  setTimeout(prGoOfficer, 0);
+  function prRender() {
+    prEl("pr-y").style.display = prYVisible() ? "block" : "none";
+    var langChanged = prLang !== violLang;
+    if (langChanged) {
+      prLang = violLang;
+      document.querySelectorAll(".pr-scope").forEach(function (el) { el.dir = violLang === "ar" ? "rtl" : "ltr"; });
+      document.querySelectorAll("[data-pr]").forEach(function (el) { var t = prT(el.getAttribute("data-pr")); if (el._lockCount) el._savedLabel = t; else el.textContent = t; });
+      prErr(prEl("pr-error"), ""); prErr(prEl("pr-yerr"), ""); prEl("pr-photo-note").textContent = prPhoto ? prT("photoReady") : prEl("pr-photo-note").textContent;
+      if (prSentNo) prEl("pr-confirm").textContent = prT("sent", prSentNo);
+      prFillDept();
+    }
+    prFillPeople(); prFormUi();
+    // Lists are redrawn only when access or language changes (or after a load),
+    // so an amount or a reason being typed is not wiped by other page updates.
+    var key = managerUnlocked + "|" + prYOpen() + "|" + violLang + "|" + settingVal("publicHolidays");
+    if (key !== prListsFor) { prListsFor = key; prRenderLists(); }
+    if ((managerUnlocked || prYOpen()) && prList === null && !prLoadFailed) prLoad();
+  }
+  prEl("pr-track-by").addEventListener("change", function () { prRenderLists(); prLoad(); });
+  ["pr-refresh-mgr", "pr-refresh-y"].forEach(function (id) { prEl(id).addEventListener("click", prLoad); });
+  prEl("pr-ycode-open").addEventListener("click", function () {
+    var c = prEl("pr-ycode").value.trim(), err = prEl("pr-yerr");
+    if (!c) return;
+    if (!codeLoaded) return prErr(err, prT("waitCode"));
+    if (!prCodeHash()) return prErr(err, prT("noCode"));
+    if (simpleHash(c) !== prCodeHash()) return prErr(err, prT("badCode"));
+    prErr(err, ""); prEl("pr-ycode").value = "";
+    try { localStorage.setItem("zoudPurchaseCode", prCodeHash()); } catch (e) {}
+    prRender();
+  });
+  prEl("pr-ycode").addEventListener("keydown", function (e) { if (e.key === "Enter") prEl("pr-ycode-open").click(); });
+  prEl("pr-ylock").addEventListener("click", function () { try { localStorage.removeItem("zoudPurchaseCode"); } catch (e) {} prRender(); });
+  prEl("pr-newcode-save").addEventListener("click", function () {
+    var inp = prEl("pr-newcode"), c = inp.value.trim();
+    if (c.length < 4) return showToast(prT("eCode"));
+    setSetting("purchaseOfficerCodeHash", simpleHash(c)).then(function () { inp.value = ""; showToast(prT("saved")); prRender(); }).catch(handleSaveFailure);
+  });
+  document.querySelector('[data-mgrtab="mgrgroup-purchase"]').addEventListener("click", function () {
+    document.querySelectorAll(".action").forEach(function (a) { a.setAttribute("data-open", "false"); });
+    prEl("action-purchasemgr").setAttribute("data-open", "true");
+    prLoad();
+  });
 
   // ---- initial load ----
   // Render once immediately with empty arrays so the page (accordion, date
