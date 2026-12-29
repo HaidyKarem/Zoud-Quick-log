@@ -166,6 +166,39 @@
   .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 9px 16px; border-radius: 999px; font-weight: 700; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 10; }
   .toast.show { opacity: 1; }
 </style>
+<script>
+/* Self-update: when the page is opened or comes back to the front, ask the server when it was last changed.
+   Newer than this copy: reload at once if nothing is being filled in, otherwise show a Refresh bar. */
+(function () {
+  if (!/^https?:/.test(location.protocol) || !window.fetch) return;
+  var mine = Date.parse(document.lastModified), last = 0;
+  function busy() {
+    if (document.querySelector('.editor')) return true; // a session or a code is being filled in
+    var sb = document.getElementById("save-banner"); if (sb && !sb.hidden) return true; // the last change is not saved yet
+    var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+    return [].some.call(document.querySelectorAll('textarea, input[type="password"]'), function (x) { return x.value && x.offsetParent; });
+  }
+  function bar() {
+    if (document.getElementById("zv-bar")) return;
+    var b = document.createElement("button"); b.id = "zv-bar"; b.type = "button"; b.textContent = "A new version is ready. Finish what you are writing, then tap here to refresh.";
+    b.style.cssText = "position:fixed;left:12px;right:12px;top:12px;z-index:9999;padding:12px 16px;border:none;border-radius:12px;background:#2C2140;color:#fff;font:600 14px/1.4 inherit;font-family:inherit;box-shadow:0 6px 24px rgba(0,0,0,.35);cursor:pointer";
+    b.onclick = function () { location.reload(); }; document.body.appendChild(b);
+  }
+  function check() {
+    if (document.hidden || Date.now() - last < 60000) return; last = Date.now();
+    fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then(function (r) {
+      var t = r.ok && Date.parse(r.headers.get("last-modified") || ""); if (!t || !mine || t - mine < 2000) return;
+      var tried = ""; try { tried = sessionStorage.getItem("zv_tried"); } catch (e) { return bar(); }
+      if (busy()) return bar();
+      if (tried === String(t)) return; // already reloaded for this version once: never loop
+      try { sessionStorage.setItem("zv_tried", String(t)); } catch (e) { return bar(); }
+      location.reload();
+    }).catch(function () {});
+  }
+  window.addEventListener("load", check); window.addEventListener("pageshow", check);
+  document.addEventListener("visibilitychange", check);
+})();
+</script>
 </head>
 <body>
 <div class="shell" id="shell">
@@ -175,8 +208,8 @@
     <h1>Session Log</h1>
   </header>
 
-  <p class="banner bad ar" id="conn-banner" dir="rtl" hidden>⚠️ في مشكلة في الاتصال بقاعدة البيانات. اتأكدي من الإنترنت وافتحي الصفحة تاني.</p>
-  <div class="banner bad" id="save-banner" hidden><span class="ar" dir="rtl">⚠️ آخر تعديل لم يتم حفظه. اتأكدي من الإنترنت ودوسي Retry.</span> <button class="btn small" id="save-retry">Retry</button></div>
+  <p class="banner bad" id="conn-banner" hidden>Could not reach the database. Check your internet and open the page again.</p>
+  <div class="banner bad" id="save-banner" hidden><span>Your last change was not saved. Check your internet and tap Retry.</span> <button class="btn small" id="save-retry">Retry</button></div>
 
   <div class="viewtabs" role="tablist">
     <button class="viewtab" role="tab" id="tab-therapist" aria-selected="true">My sessions</button>
