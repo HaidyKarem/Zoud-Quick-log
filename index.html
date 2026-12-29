@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Install on the phone's home screen (added 2026-12-29): app.webmanifest + icon.png -->
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zoud Log">
 <title>Zoud Quick Log</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
@@ -648,26 +655,26 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  .hr-guide { background: var(--surface-2, #f4f2ec); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px; }
+  .hr-guide { background: var(--surface-sunken); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px; }
   .hr-guide ol { margin: 6px 0 0 18px; padding: 0; }
   .hr-guide li { margin: 3px 0; }
   .hr-step { font-size: 14px; border-top: 1px solid rgba(0,0,0,.08); padding-top: 10px; }
   .sub-label { font-weight: 600; font-size: 13px; margin: 6px 0 4px; }
-  details.hr-record { border: 1px dashed rgba(0,0,0,.18); border-radius: 10px; padding: 10px 12px; }
+  details.hr-record { border: 1px dashed var(--border); border-radius: 10px; padding: 10px 12px; }
   details.hr-record summary { cursor: pointer; }
   /* HR cases tidy-up (2026-12-20, Haidy): each part opens/closes; closed items live in an archive. */
-  details.hr-sec { border: 1px solid rgba(0,0,0,.10); border-radius: 10px; padding: 0 12px; margin: 10px 0; background: #fff; }
+  details.hr-sec { border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; margin: 10px 0; background: var(--surface); }
   details.hr-sec > summary { cursor: pointer; padding: 11px 0; font-weight: 700; font-size: 14px; list-style: none; display: flex; align-items: center; gap: 8px; }
   details.hr-sec > summary::-webkit-details-marker { display: none; }
-  details.hr-sec > summary::before { content: "▸"; display: inline-block; transition: transform .15s; color: #888; }
+  details.hr-sec > summary::before { content: "▸"; display: inline-block; transition: transform .15s; color: var(--ink-soft); }
   details.hr-sec[open] > summary::before { transform: rotate(90deg); }
-  details.hr-sec > summary .hr-count { margin-left: auto; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #eee; color: #555; }
-  details.hr-sec > summary .hr-count.has { background: #fdecd8; color: #b4541a; }
-  details.hr-sec .hr-sec-help { font-size: 12.5px; color: #6b6880; margin: 0 0 8px; }
-  details.hr-sec.archive { background: #faf9f6; }
-  .hr-group-title { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8a879c; margin: 14px 0 4px; }
+  details.hr-sec > summary .hr-count { margin-left: auto; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-sunken); color: var(--ink-soft); }
+  details.hr-sec > summary .hr-count.has { background: var(--warn-soft); color: var(--warn); }
+  details.hr-sec .hr-sec-help { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 8px; }
+  details.hr-sec.archive { background: var(--surface-sunken); }
+  .hr-group-title { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); margin: 14px 0 4px; }
 
-  details.mc-fold { border: 1px solid rgba(0,0,0,.1); border-radius: 10px; padding: 8px 12px; margin: 10px 0; background: #fff; }
+  details.mc-fold { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; margin: 10px 0; background: var(--surface); }
   details.mc-fold > summary { cursor: pointer; list-style-position: inside; }
 
   /* Purchase & Repair Requests (2026-12-22) */
@@ -685,12 +692,93 @@
   .pr-act .btn.small { flex: 0 0 auto; }
   .pr-photo { display: block; max-width: 100%; border-radius: var(--radius-sm); margin-top: 8px; }
   .pr-scope input[type="number"], .pr-scope input[type="password"] { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-family: inherit; font-size: 14px; }
+
+  /* ===== HOME SCREEN (added 2026-12-29, Haidy): short start page with tiles, one form at a time.
+     Visual layer only: every form, id and save handler below is unchanged.
+     body.hm-home = tiles; body.hm-form = one open form; neither = Manager view (as before). ===== */
+  .hm, .hm-back { display: none; }
+  .hm-home .brand-badge, .hm-home .eyebrow, .hm-home .subtitle, .hm-home footer, .hm-home .sl-link, .hm-home .action, .hm-home #team-only-cards,
+  .hm-form .brand-badge, .hm-form .eyebrow, .hm-form h1.title, .hm-form .subtitle, .hm-form footer, .hm-form .sl-link, .hm-form #access-gate,
+  .hm-form .action:not([data-open="true"]) { display: none !important; }
+  .hm-home .shell { padding-top: 16px; padding-bottom: 28px; }
+  .hm-home h1.title { font-size: 23px; margin-bottom: 10px; }
+  .hm-home .whoami, .hm-form .whoami { margin-bottom: 14px; }
+  .hm-home .whoami input, .hm-form .whoami input { flex: 1; min-width: 0; max-width: 260px !important; }
+  .hm-home .hm { display: block; margin-bottom: 14px; }
+  .hm-big, .hm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .hm-label { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); margin: 14px 0 6px; }
+  .hm-tile { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 58px; padding: 10px 12px; text-align: start; font: inherit; font-weight: 700; font-size: 14px; line-height: 1.25;
+    color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); cursor: pointer; text-decoration: none; }
+  .hm-tile svg { width: 21px; height: 21px; flex-shrink: 0; color: var(--accent); }
+  .hm-big .hm-tile { min-height: 72px; font-size: 16px; background: var(--accent); border-color: var(--accent); color: #fff; }
+  .hm-big .hm-tile svg { color: inherit; }
+  .hm-big .hm-tile:only-child { grid-column: 1 / -1; }
+  .hm-tile:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+  .hm-more { margin-top: 12px; background: none; border: none; padding: 8px 0; font: inherit; font-size: 13px; font-weight: 600; color: var(--accent); cursor: pointer; }
+  .hm-hint { font-size: 12.5px; color: var(--ink-soft); margin: 10px 0 0; }
+  .hm-form .hm-back, .hm-mgr .hm-back, .hm-mform .hm-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; min-height: 40px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 700; color: var(--accent-ink); background: var(--accent-soft); border: none; border-radius: 10px; cursor: pointer; }
+  .hm-form .action .chevron { display: none; }
+  /* Manager access: hm-mgr = its own tiles, hm-mform = one open manager card */
+  #manager-only-top, .hm-home #manager-only-cards, .hm-home #manager-only-feed, .hm-form #manager-only-cards, .hm-form #manager-only-feed, .hm-mgr #manager-only-cards, .hm-mgr #manager-only-feed { display: none !important; }
+  .hm-form #team-only-cards { display: block !important; }
+  .hm-mform .mgr-group:has(> .action[data-open="true"]), .hm-mform #manager-only-cards, .hm-mform #manager-only-feed { display: block !important; }
+  .hmm { display: none; }
+  .hm-mgr .hmm { display: block; margin-bottom: 18px; }
+  .hm-mgr .brand-badge, .hm-mgr .eyebrow, .hm-mgr h1.title, .hm-mgr .subtitle, .hm-mgr footer, .hm-mgr .sl-link, .hm-mgr .action, .hm-mgr #team-only-cards, .hm-mgr .whoami,
+  .hm-mform .brand-badge, .hm-mform .eyebrow, .hm-mform h1.title, .hm-mform .subtitle, .hm-mform footer, .hm-mform .sl-link, .hm-mform #team-only-cards, .hm-mform #access-gate,
+  .hm-mform .action:not([data-open="true"]), .hm-unlocked.hm-home #access-gate { display: none !important; }
+  .hm-mgr .shell, .hm-mform .shell { padding-top: 16px; }
+  .hm-mform .whoami { margin-bottom: 14px; } .hm-mform .whoami input { flex: 1; min-width: 0; max-width: 260px !important; }
+  .hm-mform .action .action-head .chevron { display: none; }
+  .hmm h2 { font-family: 'Public Sans', 'Segoe UI', Arial, sans-serif; font-weight: 800; font-size: 23px; line-height: 1.25; margin: 0 0 12px; }
+  .hm-todo { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+  .hm-todo button, .hm-todo p { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 11px 14px; min-height: 46px; background: none; border: none; border-top: 1px solid var(--border); font: inherit; font-size: 14px; line-height: 1.4; color: var(--ink); text-align: start; }
+  .hm-todo > :first-child { border-top: none; }
+  .hm-todo button { cursor: pointer; } .hm-todo button::after { content: "›"; margin-inline-start: auto; font-size: 20px; color: var(--ink-faint); }
+  .hm-num { flex-shrink: 0; min-width: 28px; padding: 2px 7px; border-radius: 999px; text-align: center; font-weight: 700; font-size: 13px; background: var(--accent-soft); color: var(--accent-ink); }
+  .hm-num.crit { background: var(--critical-soft); color: var(--critical); }
+  .hmm .hm-tile { position: relative; } .hm-tile .hm-num { position: absolute; top: -7px; inset-inline-end: 8px; min-width: 24px; background: var(--accent); color: var(--surface); }
+  .hm-hr { margin-top: 14px; padding: 2px 12px 12px; background: var(--accent-soft); border-radius: 16px; } .hm-hr .hm-label { color: var(--accent-ink); font-size: 14px; }
+  .hm-home .access-gate { margin: 0 0 14px; } .hm-home .access-btn { padding: 9px 16px; font-size: 14px; } #hm-mgr-btn { margin: 0 0 14px; } #hm-mgr-btn svg { width: 16px; height: 16px; }
+  .hm-mform .mgr-group:not(:has(> .action[data-open="true"])) { display: none !important; }
+  details.hr-guide > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+  .action-body input[type="number"]:not([style*="width"]), .action-body input[type="email"]:not([style*="width"]) { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--ink); font: inherit; font-size: 14.5px; }
+  .hm-mgr #access-gate { border-top: 1px solid var(--border); padding-top: 14px; }
+  @media (prefers-color-scheme: dark) { .hm-big .hm-tile { color: #1B1330; } }
+  @media (min-width: 760px) {
+    .hm-home .shell { max-width: 1040px; padding-top: 40px; }
+    .hm-form .shell { max-width: 960px; padding-top: 32px; }
+    .hm-mgr .shell { max-width: 1040px; padding-top: 32px; } .hm-mform .shell { max-width: 960px; padding-top: 32px; }
+    .hmm h2 { font-size: 28px; } .hmm .hm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hmm .hm-tile { min-height: 70px; padding: 14px 16px; }
+    .hm-home h1.title { font-size: 28px; }
+    .hm-home .whoami { max-width: 420px; }
+    .hm-big { gap: 16px; } .hm-big .hm-tile { min-height: 100px; font-size: 19px; padding: 20px; }
+    .hm-groups { display: flex; gap: 20px; margin-top: 10px; }
+    .hm-groups section { flex: 1 1 0; min-width: 0; }
+    .hm-grid { gap: 12px; } .hm-groups:not(.few) .hm-grid { grid-template-columns: 1fr; }
+    .hm-groups:not(.few) .hm-team { flex-grow: 2; } .hm-groups:not(.few) .hm-team .hm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hm-groups .hm-tile { min-height: 70px; padding: 14px 16px; }
+  }
+  .hm-f { display: contents; } .hm-f:not(:first-child) > label:first-child { margin-top: 12px; }
+  @media (min-width: 900px) {
+    .action[data-open="true"] > .action-body.hm-cols, .cov-row.hm-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; }
+    .hm-cols > * { grid-column: 1 / -1; min-width: 0; }
+    .hm-cols > .hm-f { display: block; grid-column: auto; } .hm-cols > .hm-f.full { grid-column: 1 / -1; }
+    .hm-cols > .hm-f:first-child:not(.full) + .hm-f:not(.full) > label:first-child { margin-top: 0; }
+    #ob-rubric { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+    .hm-cols > .btn { justify-self: start; width: auto; min-width: 260px; }
+    .hm-mgr .shell { max-width: 1180px; }
+    .hm-mgr .hmm.split { display: grid; grid-template-columns: 350px minmax(0, 1fr); column-gap: 28px; align-items: start; }
+    .hmm.split > h2 { grid-column: 1 / -1; } .hmm .hm-side + .hm-main > div:first-child { margin-top: 0; }
+    .hmm .hm-main .hm-tile { min-height: 64px; padding: 10px 12px; gap: 9px; }
+  }
 </style>
 </head>
 <body>
 
 
 <div class="shell">
+  <button type="button" class="hm-back" id="hm-back">← Back</button>
 
   <p id="not-connected-banner" dir="rtl" style="display:none; background:var(--critical-soft); color:var(--critical); font-weight:700; font-size:13.5px; line-height:1.6; padding:12px 14px; border-radius:var(--radius-sm); margin:0 0 16px;">⚠️ في مشكلة في الاتصال بقاعدة البيانات — أي تسجيل هتعمليه دلوقتي مش هيتحفظ. جربي تقفلي الصفحة وتفتحيها تاني، أو اتأكدي من اتصال الإنترنت. لو المشكلة استمرت كلمي المسؤول.</p>
 
@@ -704,6 +792,10 @@
     <input type="text" dir="auto" id="who-input" list="names-list" placeholder="Your name" style="max-width:140px;">
   </div>
 
+  <div id="access-gate"></div>
+  <div class="hm" id="hm"></div>
+  <div class="hmm" id="hmm"></div>
+
   <!-- SESSION LOG (added 2026-10-07) — link to the standalone page
        (session-log/index.html, same repo, same Airtable base) where
        specialists log their sessions day by day; the Admin count and the
@@ -712,6 +804,13 @@
   <a class="sl-link" href="session-log/">
     <span class="sl-link-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path><path d="M8 15l3 3 5-6"></path></svg></span>
     <span><div class="sl-link-title">Session Log</div><div class="sl-link-sub">Log your sessions for today and submit them</div></span>
+  </a>
+
+  <!-- TASKS (added 2026-12-29): link to tasks.html, where each HOD sees
+       their own open tasks (progress report calls + action items) and presses Done. -->
+  <a class="sl-link" href="tasks.html">
+    <span class="sl-link-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"></path></svg></span>
+    <span><div class="sl-link-title">Tasks</div><div class="sl-link-sub">Heads of Department: your parent calls and action items</div></span>
   </a>
 
   <div class="action" id="action-wish" data-open="false">
@@ -756,7 +855,6 @@
   </div>
   <p class="wish-confirm" id="wish-confirm" dir="rtl" style="display:none;"><strong>تم إرسال أمنيتك ✓</strong><br>شكرًا لمشاركتنا رأيك</p>
 
-  <div id="access-gate"></div>
 
   <div id="manager-only-top">
   <div class="stats" id="stats-strip"></div>
@@ -1095,8 +1193,8 @@
        code is wanted later. This tab shows numbers and staff records only:
        no child names, no family survey comments. ===== -->
   <!-- HR start-here guide (2026-12-18, Haidy: HR is new — make it obvious what to do and when) -->
-  <div class="hr-guide" style="margin-bottom:12px;">
-    <strong>HR — what to do, and when</strong>
+  <details class="hr-guide" style="margin-bottom:12px;">
+    <summary>HR — what to do, and when</summary>
     <ul style="margin:6px 0 0 18px; padding:0;">
       <li><strong>Every day:</strong> open <em>HR cases</em> (the number next to it = cases waiting for you) and <em>Leave Requests</em> → Stage 2.</li>
       <li><strong>Every week:</strong> <em>Monthly close</em> → <em>Attendance problems</em>: copy lateness, absences without notice and early leaving from Odoo / the administration's weekly report.</li>
@@ -1104,7 +1202,7 @@
       <li><strong>When the government announces a public holiday:</strong> add it under <em>Public holidays</em> (in Monthly close) the same day, so delays and leave days don't count it.</li>
       <li><strong>When someone joins or something changes:</strong> <em>Staff Directory</em> (employment, pay type, hire date, leave by law).</li>
     </ul>
-  </div>
+  </details>
   <div class="action" id="action-monthclose" data-open="false">
     <button class="action-head" data-toggle="action-monthclose">
       <span class="action-icon">
@@ -1147,6 +1245,16 @@
         <summary><strong>Delays logged by the TD / TC — reports &amp; communication</strong> <span class="pill warn" id="mc-delays-count" style="margin-inline-start:6px;">0</span></summary>
         <p class="hint" style="margin-top:0;">Working days are Sunday–Thursday (public holidays from Settings → <code>publicHolidays</code> are skipped). An item still open at close keeps the days reached at the close and carries into next month. Tick "Caused by someone else" when the delay was not this person's (HOD review, admin, the family) — it then does not count against them.</p>
         <div id="mc-delays"></div>
+      </details>
+
+      <!-- 2026-12-29 (Haidy): overdue tasks from the Tasks page. Nothing counts by itself: she marks the ones that do. -->
+      <details class="mc-fold" id="mc-tasks-fold">
+        <summary><strong>Overdue tasks: which ones count as a delay?</strong> (Technical Director) <span class="pill" id="mc-tasks-count" style="margin-inline-start:6px;">0</span></summary>
+        <p class="hint" style="margin-top:0;">Tasks that passed their due date in this month. None of them counts unless you mark it here. Working days late are Sunday–Thursday, without public holidays.</p>
+        <div id="mc-tasks"></div>
+        <p class="hint" id="mc-tasks-state"></p>
+        <button class="btn small" id="mc-tasks-done">I finished reviewing the task delays</button>
+        <p class="field-error" id="mc-tasks-error" style="display:none;"></p>
       </details>
 
       <!-- Attendance problems (2026-12-12 lateness from Odoo; widened
@@ -1349,14 +1457,14 @@
       <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
     </button>
     <div class="action-body">
-      <div class="hr-guide">
-        <strong>How it works</strong>
+      <details class="hr-guide">
+        <summary>How it works</summary>
         <ol>
           <li><strong>Part 1 · Investigate:</strong> every new case arrives here — staff complaints, things a manager saw (both through the Staff Complaint form), and automatic cases from observations and meetings.</li>
           <li><strong>Part 2 · Decide:</strong> once HR confirms a real violation in part 1, it moves here for the final decision and penalty. Only <strong>Confirmed</strong> cases count (6-month counter, KPI, penalties).</li>
           <li><strong>Archive:</strong> closed and decided cases, for reference.</li>
         </ol>
-      </div>
+      </details>
       <div class="lang-switch" data-langswitch="1"></div>
 
       <details class="hr-sec" id="hr-sec-cx">
@@ -4317,6 +4425,20 @@
     container.querySelectorAll("." + groupClass + " .chip").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
   }
 
+  // Laptop: each label stays with its own field, so a form can sit in two columns. Order and ids do not change.
+  function hmCols(bd) {
+    var kids = [].slice.call(bd.children), w = null;
+    if (kids.filter(function (k) { return k.tagName === "LABEL"; }).length < 3) return;
+    bd.classList.add("hm-cols");
+    kids.forEach(function (k) {
+      if (k.tagName === "LABEL") { w = document.createElement("div"); w.className = "hm-f"; bd.insertBefore(w, k); w.appendChild(k); }
+      else if (w && (/^(INPUT|SELECT|TEXTAREA)$/.test(k.tagName) || k.matches("p.hint, .date-field, .chip-row, .checklist-box, .lang-switch, .attendee-flags, #ob-rubric"))) {
+        w.appendChild(k);
+        if (k.matches("textarea, .checklist-box, .attendee-flags, #ob-rubric, #sd-role-chips, #ob-role, #cx-nature, #cx-violation, #lt-kind, #cov-loggedby")) w.classList.add("full");
+      } else w = null;
+    });
+  }
+
   function coverageRowHtml() {
     return "" +
       '<div class="cov-row-head"><span class="cov-row-title"></span>' +
@@ -4430,7 +4552,7 @@
     var rowEl = document.createElement("div");
     rowEl.className = "cov-row";
     rowEl.setAttribute("data-row-id", covRowSeq);
-    rowEl.innerHTML = coverageRowHtml();
+    rowEl.innerHTML = coverageRowHtml(); hmCols(rowEl);
     document.getElementById("cov-rows").appendChild(rowEl);
     // New rows default to the same date as the previous row (most cover
     // batches are a single day), so a multi-day batch only needs the date
@@ -5430,7 +5552,7 @@
       // is salary only; leave follows Employment (see isFreelance).
       var payMissing = !p.payType && p.active;
       var payHtml = '<p class="hint" style="margin:6px 0 0;">Pay type:</p>' +
-          '<select class="sd-pay-select" data-sd-payfor="' + p.id + '" style="margin-top:2px;' + (payMissing ? ' border-color:#e8a33d; background:#fff7ec;' : '') + '">' +
+          '<select class="sd-pay-select" data-sd-payfor="' + p.id + '" style="margin-top:2px;' + (payMissing ? ' border-color:#e8a33d; background:var(--warn-soft);' : '') + '">' +
           '<option value="" disabled' + (p.payType ? "" : " selected") + '>Not set ⚠️</option>' +
           '<option value="Per session"' + (p.payType === "Per session" ? " selected" : "") + '>Per session — logs in Session Log</option>' +
           '<option value="Fixed + per session"' + (p.payType === "Fixed + per session" ? " selected" : "") + '>Fixed + per session — logs only per-session work</option>' +
@@ -6626,7 +6748,7 @@
         '<div class="access-gate-row">' +
         '<button type="button" class="access-btn is-manager" id="lock-btn">' +
         '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>' +
-        'Manager view — tap to lock</button>' +
+        'Lock this device</button>' +
         '<button type="button" class="access-link" id="open-changecode-form">Change code</button>' +
         '<button type="button" class="access-link" id="open-leavequota-form" title="Only for leave until 31/12/2026. From 2027 the Work Policy numbers apply (Full time 14+7, Part time 8+3).">Leave quotas (2026 only)</button>' +
         '</div>' +
@@ -6747,6 +6869,7 @@
     renderClinicalQuality();
     renderFamilyFeedbackSends();
     renderRegulation();
+    if (window.hmRefresh) hmRefresh();
   }
 
 
@@ -6930,6 +7053,7 @@
         date: f.date || "", month: f.month || (f.date || "").slice(0, 7), kind: f.kind || "", minutes: f.minutes === undefined || f.minutes === null ? null : f.minutes,
         sessionLost: f.sessionLost === true, startedOver5: f.startedOver5 === true, note: f.note || "", loggedByName: f.loggedByName || "" };
     }
+    if (key === "hodTasks") return Object.assign({ _rid: record.id, id: record.id, loggedAt: record.createdTime }, f);
     if (key === "staffAttendance") {
       return { _rid: record.id, id: f.id || record.id, loggedAt: f.loggedAt || record.createdTime, staff: (f.staff || [])[0] || "", staffName: f.staffName || "",
         date: f.date || "", month: f.month || (f.date || "").slice(0, 7), issue: f.issue || "", hours: f.hours || null, note: f.note || "", loggedByName: f.loggedByName || "" };
@@ -6950,6 +7074,9 @@
   TABLES.staffAttendance = "tbltm8uNWGzj517bX"; // no-show / left early (2026-12-18)
   state.staffAttendance = [];
   TABLE_STATE_KEYS.push(["staffAttendance", TABLES.staffAttendance]);
+  TABLES.hodTasks = "tblkEfuJn1ScJpMmP"; // the Tasks page's table (2026-12-29)
+  state.hodTasks = [];
+  TABLE_STATE_KEYS.push(["hodTasks", TABLES.hodTasks]);
   DELETE_MAP.staffAttendance = { arr: "staffAttendance", table: TABLES.staffAttendance };
   DELETE_MAP.staffLateness = { arr: "staffLateness", table: TABLES.staffLateness };
   // Child incidents are written only (emailed by the scheduled task); the
@@ -7368,6 +7495,60 @@
     sel.addEventListener("change", renderMonthClose);
   }
   function mcLog(ym) { try { return JSON.parse(settingVal("kpiMonthLog|" + ym, "{}")) || {}; } catch (e) { return {}; } }
+  // ---- Overdue tasks (2026-12-29). A task belongs to ONE month: the month of its first working day late. ----
+  var TASK_DELAYS_FROM = "2027-01";
+  function taskDelayRows(ym) {
+    var today = isoDate(new Date());
+    if (ym < TASK_DELAYS_FROM) return [];
+    return state.hodTasks.map(function (t) {
+      if (!t.dueDate || (t.status !== "Open" && t.status !== "Done" && !t.countsAsDelay)) return null;
+      var end = t.doneAt ? tsToIsoDate(t.doneAt) : today, late = workingDaysAfter(t.dueDate, end);
+      if (!late) return null;
+      var d = new Date(t.dueDate + "T00:00:00"), first = "";
+      do { d.setDate(d.getDate() + 1); first = isoDate(d); } while (!isWorkingDay(first));
+      return first.slice(0, 7) === ym ? { t: t, late: late, end: end } : null;
+    }).filter(Boolean).sort(function (a, b) { return (a.t.owner || "").localeCompare(b.t.owner || "") || b.late - a.late; });
+  }
+  // A review saved before more tasks became overdue is out of date: it has to be saved again.
+  function taskReview(ym) { try { var v = JSON.parse(settingVal("taskDelaysReviewed|" + ym, "")); return v && v.overdue >= taskDelayRows(ym).length ? v : null; } catch (e) { return null; } }
+  function taskDelayPatch(r, ym, v) { return { countsAsDelay: v, delayMonth: v ? ym : "", delayWorkingDays: v ? r.late : null }; }
+  function renderTaskDelays(ym, locked) {
+    var fold = document.getElementById("mc-tasks-fold"), list = document.getElementById("mc-tasks"), pill = document.getElementById("mc-tasks-count");
+    fold.style.display = ym < TASK_DELAYS_FROM ? "none" : "";
+    var rows = taskDelayRows(ym), rev = taskReview(ym), n = rows.filter(function (r) { return r.t.countsAsDelay; }).length;
+    pill.textContent = rows.length + " overdue, " + n + (n === 1 ? " counts" : " count");
+    pill.className = "pill " + (rev || !rows.length ? "ok" : "warn");
+    list.innerHTML = !state.loaded.hodTasks ? '<p class="empty-note">Loading…</p>' : rows.length ? rows.map(function (r) {
+      var v = r.t.countsAsDelay || "", o = function (val, txt) { return '<option value="' + val + '"' + (v === val ? " selected" : "") + ">" + txt + "</option>"; };
+      return '<div class="esc-item"><div class="esc-info"><div class="esc-dept">' + escapeHtml(r.t.owner || "") + (r.t.child ? " — " + escapeHtml(r.t.child) : "") + '</div>' +
+        '<div class="esc-meta" dir="auto">' + escapeHtml(r.t.title || "") + '</div>' +
+        '<div class="esc-meta">Due ' + isoToDMY(r.t.dueDate) + " · " + (r.t.doneAt ? "done " + isoToDMY(r.end) : "still open") + "</div>" +
+        (r.t.note ? '<div class="esc-meta" dir="auto">Note: ' + escapeHtml(r.t.note) + "</div>" : "") +
+        '<div style="margin-top:4px;"><select aria-label="Does this task count as a delay?" data-task-delay="' + r.t._rid + '"' + (locked ? " disabled" : "") + ">" + o("", "Does not count") + o("Family", "Counts: family") + o("Internal", "Counts: internal") + "</select></div>" +
+        '</div><span class="pill ' + (v ? "crit" : "") + '">' + r.late + " working day" + (r.late === 1 ? "" : "s") + " late</span></div>";
+    }).join("") : '<p class="empty-note">No overdue tasks in this month.</p>';
+    document.getElementById("mc-tasks-state").textContent = rev ? "Reviewed by " + (rev.by || "") + " on " + new Date(rev.at).toLocaleString("en-GB") + ". You can still change it until the month is confirmed." : "Not reviewed yet.";
+    var btn = document.getElementById("mc-tasks-done"); btn.disabled = locked || !state.loaded.hodTasks; btn.textContent = rev ? "Save the review again" : "I finished reviewing the task delays";
+    list.querySelectorAll("[data-task-delay]").forEach(function (sel) {
+      sel.addEventListener("change", function () {
+        var r = rows.filter(function (x) { return x.t._rid === sel.getAttribute("data-task-delay"); })[0], patch = taskDelayPatch(r, ym, sel.value);
+        atUpdate(TABLES.hodTasks, r.t._rid, patch).then(function () { Object.assign(r.t, patch); render(); }).catch(function (e) { render(); handleSaveFailure(e); });
+      });
+    });
+  }
+  document.getElementById("mc-tasks-done").addEventListener("click", function () {
+    var btn = this, err = document.getElementById("mc-tasks-error"), ym = document.getElementById("mc-month").value, who = whoInput.value.trim();
+    var p = state.staffDirectory.filter(function (x) { return normalizeName(x.name) === normalizeName(who); })[0];
+    if (!p || (p.roles || []).indexOf("Technical Director") === -1) { err.textContent = 'Only the Technical Director finishes this review. Choose your name in "Logging as" at the top.'; err.style.display = "block"; return; }
+    err.style.display = "none"; btn.disabled = true;
+    var counted = taskDelayRows(ym).filter(function (r) { return r.t.countsAsDelay; });
+    counted.reduce(function (pr, r) {
+      var patch = taskDelayPatch(r, ym, r.t.countsAsDelay);
+      return pr.then(function () { return atUpdate(TABLES.hodTasks, r.t._rid, patch); }).then(function () { Object.assign(r.t, patch); });
+    }, Promise.resolve()).then(function () {
+      return setSetting("taskDelaysReviewed|" + ym, JSON.stringify({ by: who, at: new Date().toISOString(), overdue: taskDelayRows(ym).length, counted: counted.length }));
+    }).then(render).catch(function (e) { btn.disabled = false; handleSaveFailure(e); });
+  });
   function renderMonthClose() {
     mcMonthOptions();
     var sel = document.getElementById("mc-month"), box = document.getElementById("mc-status"), list = document.getElementById("mc-delays");
@@ -7382,6 +7563,7 @@
     var dc = document.getElementById("mc-delays-count");
     if (dc) { var own = rows.filter(function (r) { return r.rec.causedByOther !== "yes"; }).length; dc.textContent = rows.length + (rows.length === 1 ? " delay" : " delays"); dc.className = "pill " + (own ? "warn" : "ok"); }
     var locked = status === "Confirmed by TD";
+    renderTaskDelays(ym, locked);
     list.innerHTML = rows.length ? rows.map(function (r) {
       var key = r.kind + ":" + r.rec.id;
       return '<div class="esc-item"><div class="esc-info">' +
@@ -7430,6 +7612,8 @@
     document.getElementById("mc-confirm").addEventListener("click", function () {
       var ym = document.getElementById("mc-month").value;
       if (!whoInput.value.trim()) return fail('Enter your name in "Logging as" at the top first.');
+      if (ym >= TASK_DELAYS_FROM && !state.loaded.hodTasks) return fail("The tasks are still loading. Try again in a moment.");
+      if (taskDelayRows(ym).length && !taskReview(ym)) { document.getElementById("mc-tasks-fold").open = true; return fail('Before confirming: open "Overdue tasks", mark the ones that count as a delay, then press "I finished reviewing the task delays".'); }
       err.style.display = "none";
       var log = mcLog(ym); log.confirmedBy = whoInput.value.trim(); log.confirmedAt = new Date().toISOString();
       setSetting("kpiMonthLog|" + ym, JSON.stringify(log)).then(function () { return setSetting("kpiMonthStatus|" + ym, "Confirmed by TD"); })
@@ -7944,6 +8128,7 @@
   }
   function prRenderLists() {
     var all = prList || [];
+    if (window.hmRefresh) hmRefresh();
     if (managerUnlocked) {
       prFill("pr-mgr-list", all.filter(prIsOpen).sort(prSort), "mgr", "none");
       prFill("pr-mgr-closed", all.filter(function (r) { return !prIsOpen(r); }).sort(function (a, b) { return (b.requestNo || 0) - (a.requestNo || 0); }).slice(0, 30), "", "noneClosed");
@@ -8011,6 +8196,184 @@
     prLoad();
   });
 
+  // ===== HOME SCREEN (added 2026-12-29, Haidy) =====
+  // Tiles by title, so new features don't crowd people who don't need them. This only
+  // arranges the screen; it is not access control ("Show all" is open to everyone).
+  (function () {
+    var body = document.body, box = document.getElementById("hm"), showAll = false, homeY = 0, lastTile = "";
+    var THERAPIST = ["Therapist", "Senior Therapist", "Trainee"];
+    var GROUPS = [
+      ["", [["Session Log", "link:session-log/"], ["Tasks", "link:tasks.html"]]],
+      ["Sessions", [["Session observation", "action-observation"], ["Session coverage", "action-coverage"]]],
+      ["Requests", [["Leave requests", "action-leave"], ["Purchase & repair", "action-purchase"]]],
+      ["Team", [["Make a wish 💜", "action-wish"], ["Complaint", "action-complaint"], ["Recognition", "action-recognition"], ["Training", "action-training"]]]
+    ];
+    var PUBLIC = ["action-wish", "action-observation", "action-coverage", "action-leave", "action-purchase", "action-complaint", "action-recognition", "action-training"];
+    function norm(v) { return String(v || "").trim().toLowerCase().replace(/\s+/g, " "); }
+    function me() {
+      var n = norm(document.getElementById("who-input").value), act = state.staffDirectory.filter(function (p) { return p.active && p.name; });
+      if (!n) return null;
+      var hit = act.filter(function (p) { return norm(p.name) === n; });
+      if (!hit.length) hit = act.filter(function (p) { return norm(p.name).indexOf(n) === 0; });
+      return hit.length === 1 ? hit[0] : null;
+    }
+    function allowed(target, roles) {
+      if (showAll) return true;
+      var has = function (r) { return roles.indexOf(r) >= 0; };
+      if (target === "link:tasks.html") return has("HOD") || has("Deputy") || has("Technical Director");
+      if (["action-observation", "action-coverage", "action-recognition", "action-training"].indexOf(target) < 0) return true;
+      var other = roles.filter(function (r) { return THERAPIST.indexOf(r) < 0; });
+      if (!other.length) return false;
+      // Observations: only the titles offered under "Observed by" in the form (not Admin, HR, Consultant...).
+      if (target === "action-observation") return ["HOD", "Deputy", "Technical Director", "Technical Coordinator", "Daycare Program Manager"].some(has);
+      return true;
+    }
+    function icon(target) {
+      var el = target.indexOf("link:") === 0 ? document.querySelector('.sl-link[href="' + target.slice(5) + '"] svg') : document.querySelector("#" + target + " .action-icon svg");
+      return el ? el.outerHTML : "";
+    }
+    var drawn = "", MGR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>';
+    function draw() {
+      // Not known yet (no name, name not in the directory, or data not loaded): show every tile,
+      // so nobody loses a button. The titles last seen for this name are kept on the device.
+      var p = me(), typed = norm(document.getElementById("who-input").value), roles = null;
+      if (p) { roles = p.roles || []; try { localStorage.setItem("zoud_hm_roles", JSON.stringify([typed, roles])); } catch (e) {} }
+      else if (typed && !state.staffDirectory.length) { try { var c = JSON.parse(localStorage.getItem("zoud_hm_roles") || "[]"); if (c[0] === typed) roles = c[1]; } catch (e) {} }
+      var known = !!(roles && roles.length); roles = roles || [];
+      var key = managerUnlocked + "#" + roles.join("|") + "#" + known + "#" + showAll;
+      if (key === drawn) return;
+      drawn = key;
+      var hidden = 0, html = "", groups = "", many = false;
+      GROUPS.forEach(function (g) {
+        var t = g[1].filter(function (x) { var ok = !known || allowed(x[1], roles); if (!ok) hidden++; return ok; });
+        if (!t.length) return;
+        if (g[0] === "Sessions") many = true;
+        var tiles = t.map(function (x) {
+          var inner = icon(x[1]) + "<span>" + x[0].replace("&", "&amp;") + "</span>";
+          return x[1].indexOf("link:") === 0 ? '<a class="hm-tile" href="' + x[1].slice(5) + '">' + inner + "</a>" : '<button type="button" class="hm-tile" data-hm="' + x[1] + '">' + inner + "</button>";
+        }).join("");
+        if (!g[0]) html += '<div class="hm-big">' + tiles + "</div>";
+        else groups += '<section class="hm-' + g[0].toLowerCase() + '"><div class="hm-label">' + g[0] + '</div><div class="hm-grid">' + tiles + "</div></section>";
+      });
+      html += '<div class="hm-groups' + (many ? "" : " few") + '">' + groups + "</div>";
+      if (!known) html += '<p class="hm-hint">Choose your name above to see only the buttons you need. This device will remember it.</p>';
+      if (managerUnlocked) html = '<button type="button" class="access-btn is-manager" id="hm-mgr-btn">' + MGR_ICON + "<span>Manager access</span></button>" + html;
+      if (hidden || (known && showAll)) html += '<button type="button" class="hm-more" id="hm-more">' + (showAll ? "Show only mine" : "Show all") + "</button>";
+      box.innerHTML = html;
+    }
+    // ----- Manager access: same idea, its own tiles, reached from the home screen (2026-12-29) -----
+    var mbox = document.getElementById("hmm"), gateEl = document.getElementById("access-gate"), view = "home", wasUnlocked = managerUnlocked;
+    var MGR = [
+      ["HR", [["HR cases", "action-hrcases", "mgrgroup-hr"], ["Leave approvals", "action-leaveapprovals", "mgrgroup-hr"], ["Monthly close", "action-monthclose", "mgrgroup-hr"], ["Staff directory", "action-staffdir", "mgrgroup-hr"]]],
+      ["Staff follow-up", [["Meeting attendance", "action-meeting", "mgrgroup-staffperf"], ["Communication follow-up", "action-escalation", "mgrgroup-staffperf"], ["Delayed reports", "action-delayedreports", "mgrgroup-staffperf"], ["File spot-check", "action-spotcheck", "mgrgroup-sessionsperf"]]],
+      ["Purchases, quality & activity", [["Purchases & repairs", "action-purchasemgr", "mgrgroup-purchase"], ["Wishes", "action-managewishes", "mgrgroup-wishes"], ["Clinical quality", "action-clinicalquality", "mgrgroup-familyfeedback"], ["Family feedback", "action-familyfeedback", "mgrgroup-familyfeedback"], ["Recent activity", "action-recentactivity", ""]]]
+    ];
+    function plural(n, one, many) { return n === 1 ? one : many; }
+    function counts() {
+      var open = state.escalations.filter(function (e) { return e.status === "open"; });
+      var pr = (prList || []).filter(function (r) { return r.status === PR_WAIT || r.status === PR_PRICE; });
+      return {
+        "action-escalation": open.length,
+        late: open.filter(function (e) { return (Date.now() - escBaselineMs(e)) > 3 * DAY; }).length,
+        "action-delayedreports": state.delayedReports.filter(function (d) { return !d.noDelayedReports && !d.actualDeliveryDate; }).length,
+        "action-leaveapprovals": state.leaveRequests.filter(function (l) { return l.status === "pending"; }).length,
+        "action-hrcases": state.staffComplaints.filter(function (x) { return x.status !== "resolved"; }).length + state.conductIncidents.filter(function (c) { return c.status === "Under HR review"; }).length,
+        "action-purchasemgr": pr.length,
+        "action-coverage": state.sessionCoverage.filter(function (c) { return c.coverageStatus === "covered" && (c.parentNotified === "not_yet" || c.parentApproved === "waiting"); }).length
+      };
+    }
+    function drawMgr() {
+      var c = counts(), todo = "";
+      var row = function (id, text, crit) { if (c[id]) todo += '<button type="button" data-hmm="' + id + '"><span class="hm-num' + (crit ? " crit" : "") + '">' + c[id] + "</span><span>" + text + "</span></button>"; };
+      row("action-leaveapprovals", plural(c["action-leaveapprovals"], "leave request", "leave requests") + " waiting for approval");
+      row("action-hrcases", "HR " + plural(c["action-hrcases"], "case", "cases") + " still open");
+      row("action-purchasemgr", plural(c["action-purchasemgr"], "purchase or repair", "purchases or repairs") + " waiting for approval");
+      if (prLoadFailed) todo += '<button type="button" data-hmm="action-purchasemgr"><span class="hm-num crit">!</span><span>Purchases could not be loaded. Open to try again.</span></button>';
+      row("action-escalation", "open " + plural(c["action-escalation"], "communication", "communications") + (c.late ? " (" + c.late + " over 3 days)" : ""), c.late);
+      row("action-delayedreports", plural(c["action-delayedreports"], "delayed report", "delayed reports") + " not delivered yet");
+      row("action-coverage", plural(c["action-coverage"], "coverage", "coverages") + " waiting for the parents");
+      var pd = new Date(); pd.setDate(0); var pm = isoDate(pd).slice(0, 7), od = taskDelayRows(pm);
+      if (od.length && !taskReview(pm)) todo += '<button type="button" data-hmm="action-monthclose"><span class="hm-num">' + od.length + "</span><span>overdue " + plural(od.length, "task", "tasks") + " from last month to review (Monthly close)</span></button>";
+      var since = Date.now() - 7 * DAY, seen = {};
+      state.observations.forEach(function (o) { if (new Date(o.loggedAt).getTime() >= since) seen[o.dept] = 1; });
+      var miss = DEPTS.filter(function (d) { return !seen[d]; });
+      if (miss.length) todo += '<p><span class="hm-num">' + miss.length + "</span><span>" + plural(miss.length, "department", "departments") + " with no observation in the last 7 days: " + (miss.length === DEPTS.length ? "all" : miss.join(", ")) + "</span></p>";
+      var html = "<h2>Manager access</h2>" + (todo ? '<div class="hm-side"><div class="hm-label" style="margin-top:0">Needs attention</div><div class="hm-todo">' + todo + "</div></div>" : "") + '<div class="hm-main">';
+      mbox.classList.toggle("split", !!todo);
+      MGR.forEach(function (g) {
+        html += '<div' + (g[0] === "HR" ? ' class="hm-hr"' : "") + '><div class="hm-label">' + g[0].replace("&", "&amp;") + '</div><div class="hm-grid">' + g[1].filter(function (x) { return x[1] !== "action-escalation" || c[x[1]] || isoDate(new Date()) < "2027-01-01"; }).map(function (x) {
+          return '<button type="button" class="hm-tile" data-hmm="' + x[1] + '">' + icon(x[1]) + "<span>" + x[0].replace("&", "&amp;") + "</span>" + (c[x[1]] ? '<span class="hm-num">' + c[x[1]] + "</span>" : "") + "</button>";
+        }).join("") + "</div></div>";
+      });
+      html += "</div>";
+      var act = mbox.contains(document.activeElement) ? document.activeElement.getAttribute("data-hmm") : "";
+      if (mbox.innerHTML !== html) { mbox.innerHTML = html; if (act) { var el = mbox.querySelector('.hm-tile[data-hmm="' + act + '"]'); if (el) el.focus({ preventScroll: true }); } }
+    }
+    function openCard(id, group) {
+      homeY = window.pageYOffset; lastTile = id;
+      // Same clicks the old tab bar and card header had, so anything tied to them still runs.
+      var tab = group && document.querySelector('[data-mgrtab="' + group + '"]'); if (tab) tab.click();
+      if (document.getElementById(id).getAttribute("data-open") !== "true") document.querySelector('[data-toggle="' + id + '"]').click();
+    }
+
+    document.querySelectorAll(".action > .action-body").forEach(hmCols);
+
+    function openId() { var a = document.querySelector('.action[data-open="true"]'); return a ? a.id : ""; }
+    function closeAll() { document.querySelectorAll(".action").forEach(function (a) { a.setAttribute("data-open", "false"); }); }
+    var mode = "", depth = 0, skipPop = false, popping = false;
+    function sync() {
+      if (managerUnlocked !== wasUnlocked) { wasUnlocked = managerUnlocked; view = managerUnlocked ? "mgr" : "home"; }
+      body.classList.toggle("hm-unlocked", managerUnlocked);
+      var id = openId(), pub = PUBLIC.indexOf(id) >= 0;
+      if (id && !pub && !managerUnlocked) { closeAll(); id = ""; }
+      var next = id ? (pub ? "hm-form" : "hm-mform") : (view === "mgr" ? "hm-mgr" : "hm-home");
+      if (next === "hm-mgr") {
+        if (prList === null && !prLoadFailed) prLoad();  // redraws through prRenderLists
+        drawMgr();
+      }
+      if (next === mode) return;
+      var before = mode; mode = next;
+      ["hm-home", "hm-form", "hm-mgr", "hm-mform"].forEach(function (c) { body.classList.toggle(c, c === next); });
+      // Manager access sits under the name on the home screen; inside the manager page the same block (lock, codes) is at the bottom.
+      if (next === "hm-mgr") mbox.parentNode.insertBefore(gateEl, mbox.nextSibling); else if (next === "hm-home") box.parentNode.insertBefore(gateEl, box);
+      var d = id ? (view === "mgr" ? 2 : 1) : (view === "mgr" ? 1 : 0), old = depth; depth = d;
+      if (before && !popping) {
+        try { if (d > old) { for (var k = old; k < d; k++) history.pushState({ hm: k + 1 }, ""); } else if (d < old) { skipPop = true; history.go(d - old); } } catch (e) {}
+      }
+      if (id) window.scrollTo(0, 0);
+      else if (before === "hm-form" || before === "hm-mform") {
+        window.scrollTo(0, homeY);
+        var t = lastTile && document.querySelector('#hm [data-hm="' + lastTile + '"], .hm-mgr #hmm .hm-tile[data-hmm="' + lastTile + '"]'); if (t) t.focus({ preventScroll: true });
+      } else if (before) window.scrollTo(0, 0);
+    }
+    function back() { if (openId()) closeAll(); else view = "home"; sync(); }
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.id === "hm-more") { showAll = !showAll; draw(); return; }
+      if (b.id === "hm-mgr-btn") { view = "mgr"; sync(); return; }
+      openCard(b.getAttribute("data-hm"));
+    });
+    mbox.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-hmm]"); if (!b) return;
+      var id = b.getAttribute("data-hmm"), g = "";
+      MGR.forEach(function (x) { x[1].forEach(function (y) { if (y[1] === id) g = y[2]; }); });
+      openCard(id, g);
+    });
+    document.getElementById("hm-back").addEventListener("click", back);
+    // Phone / browser back button: one step back inside the log, not out of the site.
+    window.addEventListener("popstate", function () {
+      if (skipPop) { skipPop = false; return; }
+      if (!depth || location.hash === "#purchasing" && !openId()) return;
+      popping = true; back(); popping = false;
+    });
+    document.getElementById("who-input").addEventListener("input", draw);
+    document.getElementById("who-input").addEventListener("change", draw);
+    var mo = new MutationObserver(function () { draw(); sync(); });
+    document.querySelectorAll(".action").forEach(function (a) { mo.observe(a, { attributes: true, attributeFilter: ["data-open"] }); });
+    mo.observe(document.getElementById("team-only-cards"), { attributes: true, attributeFilter: ["style"] });
+    window.hmRefresh = function () { draw(); sync(); };
+  })();
+
   // ---- initial load ----
   // Render once immediately with empty arrays so the page (accordion, date
   // fields, chips, selects) is fully interactive right away, then again once
@@ -8023,7 +8386,9 @@
       if (banner) banner.style.display = "block";
     }
     render();
+    hmRefresh();
   });
+  hmRefresh();
 })();
 </script>
 </body>

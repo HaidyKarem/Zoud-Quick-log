@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Install on the phone's home screen (added 2026-12-29): app.webmanifest + icon.png -->
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zoud Log">
+<title>Zoud Tasks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@700;800&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+  /* Zoud Tasks — standalone page of the Zoud Quick Log (added 2026-12-29).
+     Same Airtable base and visual language as ../index.html. */
+  :root {
+    --ink: #241E33; --ink-soft: #5F5670; --ink-faint: #8A8199;
+    --paper: #F7F5FA; --surface: #FFFFFF; --surface-sunken: #EFF0F5; --border: #E1E1EC;
+    --accent: #6B3FA6; --accent-strong: #52307E; --accent-soft: #EEE3FA; --accent-ink: #3D2463; --on-accent: #FFFFFF;
+    --good: #4E8424; --good-soft: #E7F1DA;
+    --warn: #A85C05; --warn-soft: #FBEAD3;
+    --critical: #A3324F; --critical-soft: #F6DCE3;
+    --info: #1F6F8B; --info-soft: #DCEEF4;
+    --shadow: 0 1px 2px rgba(36,30,51,0.06), 0 6px 20px -8px rgba(36,30,51,0.18);
+    --radius: 16px; --radius-sm: 10px;
+    --font-display: 'Public Sans', 'Segoe UI', Arial, sans-serif;
+    --font-body: 'IBM Plex Sans', 'IBM Plex Sans Arabic', 'Segoe UI', Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #ECE9F2; --ink-soft: #BDB6CC; --ink-faint: #9A91AD;
+      --paper: #171426; --surface: #201C33; --surface-sunken: #14111F; --border: #322C46;
+      --accent: #C9A0F0; --accent-strong: #DCC3F7; --accent-soft: #2C2140; --accent-ink: #E9DCFA; --on-accent: #1B1330;
+      --good: #9FD66C; --good-soft: #23331A;
+      --warn: #F0B45E; --warn-soft: #3A2A12;
+      --critical: #F08FA8; --critical-soft: #3B1A25;
+      --info: #7CC7E0; --info-soft: #14303A;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 6px 20px -8px rgba(0,0,0,0.5);
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .shell { max-width: 600px; margin: 0 auto; padding: 20px 16px 64px; display: flex; flex-direction: column; gap: 14px; }
+  .shell.wide { max-width: 860px; }
+  @media (min-width: 900px) { .shell, .shell.wide { max-width: 960px; } }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  button, input, select, textarea { font-family: inherit; color: inherit; }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; } }
+
+  .back { font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); margin: 0; }
+  h1 { font-family: var(--font-display); font-weight: 800; font-size: 26px; line-height: 1.15; margin: 2px 0 0; }
+  h2 { font-family: var(--font-display); font-weight: 700; font-size: 16px; margin: 0; }
+  .banner { border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13.5px; font-weight: 700; margin: 0; line-height: 1.6; }
+  .banner.bad { background: var(--critical-soft); color: var(--critical); }
+  .banner.od { background: var(--info-soft); color: var(--info); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+  .ar { font-family: 'IBM Plex Sans Arabic', var(--font-body); }
+
+  .viewtabs { display: flex; gap: 6px; background: var(--surface-sunken); padding: 4px; border-radius: 12px; }
+  .viewtab { flex: 1; min-width: 0; border: none; background: none; padding: 9px 8px; border-radius: 9px; font-weight: 700; font-size: 13.5px; color: var(--ink-soft); cursor: pointer; }
+  .viewtab[aria-selected="true"] { background: var(--surface); color: var(--accent-ink); box-shadow: var(--shadow); }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  label, .lbl { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); display: block; margin-bottom: 4px; }
+  select, input[type="text"], input[type="password"] { width: 100%; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 14.5px; }
+  .hint { font-size: 12.5px; color: var(--ink-faint); margin: 0; }
+
+  .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .pill.role, .pill.t-session { background: var(--accent-soft); color: var(--accent-ink); }
+  .pill.t-cover { background: var(--info-soft); color: var(--info); }
+  .pill.t-screening { background: var(--warn-soft); color: var(--warn); }
+  .pill.t-initial { background: var(--good-soft); color: var(--good); }
+  .pill.noshow { background: var(--critical-soft); color: var(--critical); }
+  .pill.ok { background: var(--good-soft); color: var(--good); }
+  .pill.wait { background: var(--surface-sunken); color: var(--ink-soft); }
+
+  .summary { display: flex; flex-wrap: wrap; gap: 6px 14px; background: var(--surface-sunken); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; color: var(--ink-soft); }
+  .summary b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .daybar { display: flex; align-items: center; gap: 8px; }
+  .daybar .daylabel { flex: 1; min-width: 0; text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 16px; }
+  .iconbtn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-sunken); font-size: 18px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+  .iconbtn:disabled { opacity: 0.4; cursor: default; }
+  .btn { border: none; background: var(--accent); color: var(--on-accent); border-radius: var(--radius-sm); padding: 11px 14px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .btn.secondary { background: var(--surface-sunken); color: var(--ink); border: 1px solid var(--border); }
+  .btn.small { padding: 7px 12px; font-size: 12.5px; }
+  .btn.danger { background: var(--surface-sunken); color: var(--critical); border: 1px solid var(--border); }
+  .btn.wide { width: 100%; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .rowbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .notice { border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; font-weight: 600; margin: 0; }
+  .notice.lock { background: var(--surface-sunken); color: var(--ink-soft); }
+  .notice.off { background: var(--info-soft); color: var(--info); }
+  .notice.approved { background: var(--good-soft); color: var(--good); }
+  .notice.warn { background: var(--warn-soft); color: var(--warn); }
+
+  .slots { display: flex; flex-direction: column; gap: 6px; }
+  .slot { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-sm); padding: 9px 12px; min-height: 46px; cursor: pointer; font-size: 14px; }
+  .slot .time, .review .time { width: 92px; flex-shrink: 0; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .slot .what { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .slot .child, .review .child { font-weight: 600; overflow-wrap: anywhere; }
+  .slot.empty { border-style: dashed; background: none; }
+  .slot .time.custom { color: var(--accent); }
+  .slot.empty .what { color: var(--ink-faint); font-size: 13px; }
+  .slot:disabled { cursor: default; }
+  .slot.active { border-color: var(--accent); border-style: solid; }
+  .slot.sug { border-style: dashed; background: var(--surface-sunken); cursor: default; flex-wrap: wrap; }
+  .sugbtns { display: flex; gap: 6px; margin-inline-start: auto; }
+  .mini { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 6px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .mini.ok { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+  .editor { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: var(--radius-sm); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .editor input[type="text"], .editor input[type="password"], .editor select { background: var(--surface); }
+  .chip { border: 1px solid var(--border); background: var(--surface); color: var(--ink-soft); font-size: 13px; font-weight: 600; padding: 8px 13px; border-radius: 999px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .err { color: var(--critical); font-size: 12.5px; font-weight: 600; margin: 0; }
+
+  .review { border: 1px solid var(--accent); border-radius: var(--radius-sm); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .review ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .review li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .review li:last-child { border-bottom: none; }
+
+  .mlist { display: flex; flex-direction: column; }
+  .mrow { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; width: 100%; text-align: start; background: none; border: none; border-bottom: 1px solid var(--border); padding: 9px 2px; cursor: pointer; font-size: 13px; }
+  .mrow:last-child { border-bottom: none; }
+  /* Tap-a-day brief (added 2026-10-27, per Haidy): each month row now opens a short summary of
+     that day under itself; "Open this day" inside it does what tapping the row used to do. */
+  .mitem { border-bottom: 1px solid var(--border); }
+  .mitem:last-child { border-bottom: none; }
+  .mitem .mrow { border-bottom: none; }
+  .mrow[aria-expanded="true"] .md { color: var(--accent); }
+  .mbrief { background: var(--surface-sunken); border-radius: var(--radius-sm); padding: 10px 12px; margin: 0 0 10px; display: flex; flex-direction: column; gap: 8px; }
+  .mbrief[hidden] { display: none; }
+  .mbrief ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .mbrief li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .mbrief li:last-child { border-bottom: none; }
+  .mbrief .time { width: 92px; flex-shrink: 0; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .mbrief .child { font-weight: 600; overflow-wrap: anywhere; }
+  .mbrief .time.custom { color: var(--accent); }
+  .mbrief .btn { align-self: flex-start; }
+  .mrow .md { width: 78px; flex-shrink: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .mrow .mc { flex: 1; min-width: 120px; color: var(--ink-soft); }
+  .mrow[aria-current="true"] .md { color: var(--accent); }
+
+  .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tot { background: var(--surface-sunken); border-radius: var(--radius-sm); padding: 10px 12px; }
+  .tot .n { font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tot .k { font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { padding: 9px 10px; text-align: end; border-bottom: 1px solid var(--border); white-space: nowrap; font-variant-numeric: tabular-nums; vertical-align: top; }
+  th { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); background: var(--surface-sunken); font-weight: 700; }
+  th[colspan] { text-align: center; }
+  th:first-child, td:first-child { text-align: start; white-space: normal; min-width: 140px; }
+  td.total, span.total { font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+  .sname { font-weight: 600; }
+  .ssub { font-size: 11.5px; color: var(--ink-faint); font-weight: 400; }
+  td input.ac { width: 62px; text-align: end; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: 8px; padding: 6px 7px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  td input.note { width: 190px; background: var(--surface-sunken); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; }
+  .finrow { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+  .finrow label { margin: 0; }
+  .flags { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-soft); }
+
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 9px 16px; border-radius: 999px; font-weight: 700; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 10; }
+  .toast.show { opacity: 1; }
+
+  .task { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .task.done { background: var(--surface-sunken); }
+  .thead { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .tname { font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+  .ttext { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  textarea { width: 100%; min-height: 60px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 14.5px; }
+  .bar { height: 7px; border-radius: 4px; background: var(--surface-sunken); overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--good); }
+  .orow { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: start; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius-sm); padding: 11px 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+  <a class="back" href="./">← Zoud Quick Log</a>
+  <header><p class="eyebrow">Zoud Center</p><h1>Tasks</h1></header>
+  <p class="banner bad" id="conn" hidden>Could not reach the database. Check your internet and open the page again.</p>
+  <div class="card">
+    <div><label for="who">Your name</label><select id="who"><option value="">Loading…</option></select></div>
+    <div class="rowbtns" id="auth" hidden><button class="btn secondary small" id="refresh">Refresh</button><button class="btn secondary small" id="lock">Lock</button></div>
+  </div>
+  <div class="card" id="gate" hidden></div>
+  <div id="main" class="stack"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function () {
+  "use strict";
+  // Rows come from the Airtable table HodTasks, a copy of the open Action Items that have an Owner.
+  // Haidy writes items in Airtable only; this page only sets Done / Open, calledBy and note.
+  // Personal codes are the same ones as the Session Log (StaffDirectory.sessionLogCodeHash).
+  var TOKEN = "patrKDQe1fcugASIL.2fb1b05f11fb20e251d59e18f822d7ae51ffe4fd154aae3d4092a1bd27f06912", BASE = "app0CvCLlC4vyr0FJ", STAFF_T = "tbl4EGUFtysEup8tb", TASKS_T = "tblkEfuJn1ScJpMmP";
+  var OVERVIEW_ROLE = "Technical Director";
+  var STAFF = [], TASKS = [], me = null, viewing = "", openId = "", draft = {}, busy = false;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function simpleHash(s) { var h = 0; for (var i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; } return h.toString(36); }
+  function personHash(n, c) { return simpleHash(n + "|" + c); }
+  function cairoDay(d) { return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(d); }
+  function dmy(s) { return s ? s.slice(0, 10).split("-").reverse().join("/") : ""; }
+  function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("show"); }, 2000); }
+  function req(method, table, path, query, body) {
+    return fetch("https://api.airtable.com/v0/" + BASE + "/" + table + (path || "") + (query ? "?" + query : ""), {
+      method: method, headers: Object.assign({ Authorization: "Bearer " + TOKEN }, body ? { "Content-Type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      if (r.status === 429) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return req(method, table, path, query, body); });
+      if (!r.ok) throw new Error("Airtable " + r.status);
+      return r.json();
+    });
+  }
+  function list(table, formula) {
+    var all = [];
+    function page(o) {
+      return req("GET", table, "", "pageSize=100" + (formula ? "&filterByFormula=" + encodeURIComponent(formula) : "") + (o ? "&offset=" + encodeURIComponent(o) : "")).then(function (d) {
+        all = all.concat(d.records || []); return d.offset ? page(d.offset) : all;
+      });
+    }
+    return page("");
+  }
+  function isBoss(p) { return p.roles.indexOf(OVERVIEW_ROLE) >= 0; }
+  function authed() { return !!me && !!me.hash && lsGet("zoud_sl_auth_" + me.name) === me.hash; }
+  function freshHash(p) { return req("GET", STAFF_T, "/" + p.rid).then(function (r) { p.hash = (r.fields && r.fields.sessionLogCodeHash) || ""; return p.hash; }); }
+
+  function loadTasks() {
+    var who = isBoss(me) ? "" : '{owner}="' + me.name.replace(/"/g, '\\"') + '"', keep = '{status}!="Removed"';
+    return list(TASKS_T, who ? "AND(" + who + "," + keep + ")" : keep).then(function (rs) {
+      TASKS = rs.map(function (r) { return Object.assign({ rid: r.id }, r.fields); });
+      $("conn").hidden = true;
+    }, function () { $("conn").hidden = false; });
+  }
+  function start() {
+    $("main").innerHTML = ""; $("gate").hidden = true; $("auth").hidden = true; openId = "";
+    if (!me) return;
+    if (!authed()) { gate(); return; }
+    $("auth").hidden = false; viewing = isBoss(me) ? "*" : me.name;
+    $("main").innerHTML = '<p class="hint">Loading…</p>';
+    var p = me; loadTasks().then(function () { if (me === p) render(); });
+  }
+  function gate() {
+    var g = $("gate"), p = me, create = !p.hash; g.hidden = false;
+    g.innerHTML = (create
+      ? '<h2>Create your code</h2><p class="hint">Choose a code only you know, at least 4 characters. It is the same code for the Session Log.</p><div><label for="c1">New code</label><input type="password" id="c1" autocomplete="off"></div><div><label for="c2">New code again</label><input type="password" id="c2" autocomplete="off"></div>'
+      : '<h2>Enter your code</h2><p class="hint">The same code you use in the Session Log.</p><div><label for="c1">Code for ' + esc(p.name) + '</label><input type="password" id="c1" autocomplete="off"></div>') +
+      '<p class="err" id="ge" role="alert"></p><button class="btn" id="go">' + (create ? "Create code" : "Open my tasks") + "</button>" +
+      (create ? "" : '<p class="hint">Forgot it? Ask the Operations Director to reset it from the Session Log.</p>');
+    function go() {
+      var a = $("c1").value.trim(), e = $("ge"); e.textContent = "";
+      if (create && a.length < 4) { e.textContent = "The code needs at least 4 characters."; return; }
+      if (create && a !== $("c2").value.trim()) { e.textContent = "The two codes do not match."; return; }
+      $("go").disabled = true;
+      freshHash(p).then(function (h) {
+        var mine = personHash(p.name, a);
+        if (create && h) { gate(); $("ge").textContent = "A code already exists for this name. Enter it."; return; }
+        if (!create && !h) { gate(); return; }
+        if (create) return req("PATCH", STAFF_T, "/" + p.rid, "", { fields: { sessionLogCodeHash: mine } }).then(function () { p.hash = mine; lsSet("zoud_sl_auth_" + p.name, mine); start(); });
+        if (h !== mine) { e.textContent = "That code is not right."; $("go").disabled = false; return; }
+        lsSet("zoud_sl_auth_" + p.name, h); start();
+      }).catch(function () { e.textContent = "Could not connect. Try again."; $("go").disabled = false; });
+    }
+    $("go").addEventListener("click", go);
+    g.onkeydown = function (ev) { if (ev.key === "Enter" && ev.target.tagName === "INPUT") go(); };
+  }
+
+  function late(t) { return t.status !== "Done" && t.dueDate && cairoDay(new Date()) > t.dueDate; }
+  function byDue(a, b) { return (a.dueDate || "9").localeCompare(b.dueDate || "9") || (a.child || "").localeCompare(b.child || ""); }
+  function count(ts) { return { all: ts.length, done: ts.filter(function (t) { return t.status === "Done"; }).length, late: ts.filter(late).length }; }
+  function bar(c) { return '<div class="bar"><span style="width:' + (c.all ? Math.round(c.done / c.all * 100) : 0) + '%"></span></div>'; }
+  function taskHtml(t, mine) {
+    var done = t.status === "Done", call = t.kind === "call";
+    var h = '<div class="task' + (done ? " done" : "") + '"><div class="thead"><span class="tname" dir="auto">' + esc(t.child || "General") + "</span>" +
+      (done ? '<span class="pill ok">Done</span>' : late(t) ? '<span class="pill noshow">Late</span>' : '<span class="pill wait">Open</span>') + "</div>";
+    if (!call) h += '<p class="ttext" dir="auto">' + esc(t.title) + "</p>";
+    if (!done) h += '<p class="hint">Due ' + dmy(t.dueDate) + (t.backup ? " · Backup caller: " + esc(t.backup) : "") + "</p>";
+    else h += '<p class="hint">Done ' + dmy(cairoDay(new Date(t.doneAt))) + (t.calledBy ? " · Called by " + esc(t.calledBy) : "") + "</p>" + (t.note ? '<p class="ttext" dir="auto">' + esc(t.note) + "</p>" : "");
+    if (mine && !done && openId !== t.rid) h += '<div class="rowbtns"><button class="btn small" data-a="open" data-r="' + t.rid + '">Done</button></div>';
+    if (mine && !done && openId === t.rid) {
+      h += '<div class="editor">';
+      if (t.backup) h += '<div><label for="by">Who called?</label><select id="by">' + [t.owner].concat(t.backup.split(",")).map(function (n) { n = n.trim(); return "<option" + (n === draft.by ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</select></div>";
+      h += '<div><label for="nt">Note (optional): anything the parents asked for or that needs follow-up</label><textarea id="nt" dir="auto" maxlength="500">' + esc(draft.note || "") + '</textarea></div><p class="err" id="te" role="alert"></p>' +
+        '<div class="rowbtns"><button class="btn small" data-a="save" data-r="' + t.rid + '">' + (call ? "Yes, I spoke to the parents" : "Mark as done") + '</button><button class="btn secondary small" data-a="cancel">Cancel</button></div></div>';
+    }
+    if (mine && done && !t.syncedBackAt) h += '<div class="rowbtns"><button class="btn secondary small" data-a="undo" data-r="' + t.rid + '">Undo</button></div>';
+    return h + "</div>";
+  }
+  function section(title, hint, ts, mine) {
+    if (!ts.length) return "";
+    var c = count(ts), o = ts.filter(function (t) { return t.status !== "Done"; }).sort(byDue), d = ts.filter(function (t) { return t.status === "Done"; }).sort(function (a, b) { return (b.doneAt || "").localeCompare(a.doneAt || ""); });
+    return '<div class="card"><div class="thead"><h2>' + title + "</h2><b>" + c.done + " / " + c.all + "</b></div>" + bar(c) + (hint ? '<p class="hint">' + hint + "</p>" : "") + o.concat(d).map(function (t) { return taskHtml(t, mine); }).join("") + "</div>";
+  }
+  function render() {
+    var m = $("main");
+    if (viewing === "*") {
+      var by = {}; TASKS.forEach(function (t) { (by[t.owner] = by[t.owner] || []).push(t); });
+      m.innerHTML = '<div class="card"><h2>Everyone</h2>' + (Object.keys(by).sort().map(function (n) {
+        var c = count(by[n]), calls = count(by[n].filter(function (t) { return t.kind === "call"; }));
+        return '<button class="orow" data-a="person" data-n="' + esc(n) + '"><span class="thead" style="width:100%"><span class="tname">' + esc(n) + "</span><b>" + c.done + " / " + c.all + "</b></span>" + '<span style="width:100%">' + bar(c) + "</span>" +
+          '<span class="hint">' + (calls.all ? "Calls " + calls.done + "/" + calls.all + " · " : "") + "Actions " + (c.done - calls.done) + "/" + (c.all - calls.all) + (c.late ? " · " + c.late + " late" : "") + "</span></button>";
+      }).join("") || '<p class="hint">No tasks yet.</p>') + '<p class="hint">To add or change a task, use Action Items in Airtable.</p></div>';
+      return;
+    }
+    var ts = TASKS.filter(function (t) { return t.owner === viewing; }), mine = viewing === me.name;
+    var h = isBoss(me) ? '<div class="rowbtns"><button class="btn secondary small" data-a="all">← Everyone</button></div>' : "";
+    if (isBoss(me)) h += '<h2>' + esc(viewing) + "</h2>";
+    h += section("Progress report calls", "Tap Done only after you have spoken to the parents.", ts.filter(function (t) { return t.kind === "call"; }), mine);
+    h += section("Action items", "", ts.filter(function (t) { return t.kind !== "call"; }), mine);
+    m.innerHTML = ts.length ? h : h + '<div class="card"><p class="hint">You have no tasks right now.</p></div>';
+  }
+  $("main").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-a]"); if (!b || busy) return;
+    var a = b.dataset.a, t = TASKS.filter(function (x) { return x.rid === b.dataset.r; })[0];
+    if (a === "person") { viewing = b.dataset.n; openId = ""; render(); return; }
+    if (a === "all") { viewing = "*"; openId = ""; render(); return; }
+    if (a === "open") { openId = t.rid; draft = { by: t.owner, note: "" }; render(); $("nt").focus(); return; }
+    if (a === "cancel") { openId = ""; render(); return; }
+    var undo = a === "undo";
+    var f = undo ? { status: "Open", doneAt: "", calledBy: "", note: "" }
+      : { status: "Done", doneAt: new Date().toISOString(), calledBy: t.kind === "call" ? ($("by") ? $("by").value : t.owner) : "", note: $("nt").value.trim() };
+    busy = true; b.disabled = true;
+    // Read the row first: the sync may have closed, moved or removed it since the page loaded.
+    req("GET", TASKS_T, "/" + t.rid).then(function (r) {
+      var c = r.fields || {};
+      if (c.owner !== t.owner || c.status !== (undo ? "Done" : "Open") || (undo && c.syncedBackAt)) {
+        busy = false; openId = ""; toast("This task changed. List refreshed."); return loadTasks().then(render);
+      }
+      return req("PATCH", TASKS_T, "/" + t.rid, "", { fields: f }).then(function () { Object.assign(t, f); busy = false; openId = ""; render(); toast(undo ? "Opened again" : "Saved"); });
+    }).catch(function () { busy = false; b.disabled = false; if ($("te")) $("te").textContent = "Not saved. Check your internet and try again."; else toast("Not saved. Try again."); });
+  });
+  $("who").addEventListener("change", function () { var v = this.value; me = STAFF.filter(function (p) { return p.name === v; })[0] || null; lsSet("zoud_tasks_who", v); start(); });
+  $("lock").addEventListener("click", function () { lsSet("zoud_sl_auth_" + me.name, ""); start(); });
+  $("refresh").addEventListener("click", function () { openId = ""; loadTasks().then(render); });
+  list(STAFF_T).then(function (rs) {
+    STAFF = rs.map(function (r) { var f = r.fields; return { rid: r.id, name: f.name || "", roles: f.roles || [], active: f.active === true, hash: f.sessionLogCodeHash || "" }; })
+      .filter(function (p) { return p.active && p.roles.some(function (x) { return x === "HOD" || x === "Deputy" || x === OVERVIEW_ROLE; }); })
+      .sort(function (a, b) { return a.name.localeCompare(b.name); });
+    $("who").innerHTML = '<option value="">Choose your name</option>' + STAFF.map(function (p) { return "<option>" + esc(p.name) + "</option>"; }).join("");
+    var v = lsGet("zoud_tasks_who"); if (STAFF.some(function (p) { return p.name === v; })) { $("who").value = v; me = STAFF.filter(function (p) { return p.name === v; })[0]; start(); }
+  }).catch(function () { $("conn").hidden = false; $("who").innerHTML = '<option value="">Not loaded</option>'; });
+})();
+</script>
+</body>
+</html>
