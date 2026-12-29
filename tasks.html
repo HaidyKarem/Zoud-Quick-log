@@ -240,7 +240,10 @@
   var OVERVIEW_ROLE = "Technical Director";
   // Operations staff who also own tasks (Haidy, 2026-12-29). By name, because other Admins are not included.
   // Same list in index.html (TASK_PEOPLE): change both together.
-  var TASK_PEOPLE = ["Nour El Mahdy", "Jenna Amr", "Maha El Nosery", "Youssef Ayman Mohamed Abdel Wahab"];
+  var TASK_PEOPLE = ["Farah Wagdy", "Jenna Amr", "Nour El Mahdy", "Youssef Ayman Mohamed Abdel Wahab", "Maha El Nosery"];
+  // Admin & Operations team (Haidy, 2026-12-29): these four also see each other's tasks, view only. Maha sees only her own.
+  var TEAM = ["Farah Wagdy", "Jenna Amr", "Nour El Mahdy", "Youssef Ayman Mohamed Abdel Wahab"];
+  function inTeam(n) { return TEAM.indexOf(String(n || "").trim()) >= 0; }
   function isOps(p) { return TASK_PEOPLE.indexOf(p.name.trim()) >= 0; }
   var STAFF = [], TASKS = [], me = null, viewing = "", openId = "", draft = {}, busy = false;
   var $ = function (id) { return document.getElementById(id); };
@@ -275,7 +278,8 @@
   function freshHash(p) { return req("GET", STAFF_T, "/" + p.rid).then(function (r) { p.hash = (r.fields && r.fields.sessionLogCodeHash) || ""; return p.hash; }); }
 
   function loadTasks() {
-    var who = isBoss(me) ? "" : '{owner}="' + me.name.replace(/"/g, '\\"') + '"', keep = '{status}!="Removed"';
+    var own = function (n) { return '{owner}="' + n.replace(/"/g, '\\"') + '"'; };
+    var who = isBoss(me) ? "" : inTeam(me.name) ? "OR(" + TEAM.map(own).join(",") + ")" : own(me.name), keep = '{status}!="Removed"';
     return list(TASKS_T, who ? "AND(" + who + "," + keep + ")" : keep).then(function (rs) {
       TASKS = rs.map(function (r) { return Object.assign({ rid: r.id }, r.fields); });
       $("conn").hidden = true;
@@ -318,10 +322,11 @@
   function byDue(a, b) { return (a.dueDate || "9").localeCompare(b.dueDate || "9") || (a.child || "").localeCompare(b.child || ""); }
   function count(ts) { return { all: ts.length, done: ts.filter(function (t) { return t.status === "Done"; }).length, late: ts.filter(late).length }; }
   function bar(c) { return '<div class="bar"><span style="width:' + (c.all ? Math.round(c.done / c.all * 100) : 0) + '%"></span></div>'; }
-  function taskHtml(t, mine) {
+  function taskHtml(t, mine, showOwner) {
     var done = t.status === "Done", call = t.kind === "call";
     var h = '<div class="task' + (done ? " done" : "") + '"><div class="thead"><span class="tname" dir="auto">' + esc(t.child || "General") + "</span>" +
       (done ? '<span class="pill ok">Done</span>' : late(t) ? '<span class="pill noshow">Late</span>' : '<span class="pill wait">Open</span>') + "</div>";
+    if (showOwner) h += '<p class="hint">Owner: <b>' + esc(t.owner) + "</b></p>";
     if (!call) h += '<p class="ttext" dir="auto">' + esc(t.title) + "</p>";
     if (!done) h += '<p class="hint">Due ' + dmy(t.dueDate) + (t.backup ? " · Backup caller: " + esc(t.backup) : "") + "</p>";
     else h += '<p class="hint">Done ' + dmy(cairoDay(new Date(t.doneAt))) + (t.calledBy ? " · Called by " + esc(t.calledBy) : "") + "</p>" + (t.note ? '<p class="ttext" dir="auto">' + esc(t.note) + "</p>" : "");
@@ -335,10 +340,10 @@
     if (mine && done && !t.syncedBackAt) h += '<div class="rowbtns"><button class="btn secondary small" data-a="undo" data-r="' + t.rid + '">Undo</button></div>';
     return h + "</div>";
   }
-  function section(title, hint, ts, mine) {
+  function section(title, hint, ts, mine, showOwner) {
     if (!ts.length) return "";
     var c = count(ts), o = ts.filter(function (t) { return t.status !== "Done"; }).sort(byDue), d = ts.filter(function (t) { return t.status === "Done"; }).sort(function (a, b) { return (b.doneAt || "").localeCompare(a.doneAt || ""); });
-    return '<div class="card"><div class="thead"><h2>' + title + "</h2><b>" + c.done + " / " + c.all + "</b></div>" + bar(c) + (hint ? '<p class="hint">' + hint + "</p>" : "") + o.concat(d).map(function (t) { return taskHtml(t, mine); }).join("") + "</div>";
+    return '<div class="card"><div class="thead"><h2>' + title + "</h2><b>" + c.done + " / " + c.all + "</b></div>" + bar(c) + (hint ? '<p class="hint">' + hint + "</p>" : "") + o.concat(d).map(function (t) { return taskHtml(t, mine, showOwner); }).join("") + "</div>";
   }
   function render() {
     var m = $("main");
@@ -356,7 +361,9 @@
     if (isBoss(me)) h += '<h2>' + esc(viewing) + "</h2>";
     h += section("Progress report calls", "Tap Done only after you have spoken to the parents.", ts.filter(function (t) { return t.kind === "call"; }), mine);
     h += section("Action items", "", ts.filter(function (t) { return t.kind !== "call"; }), mine);
-    m.innerHTML = ts.length ? h : h + '<div class="card"><p class="hint">You have no tasks right now.</p></div>';
+    if (!ts.length) h += '<div class="card"><p class="hint">' + (mine ? "You have no tasks right now." : "No tasks right now.") + "</p></div>";
+    if (mine && inTeam(me.name)) h += section("Admin &amp; Operations", "Your team's tasks, to view only. The owner presses Done.", TASKS.filter(function (t) { return inTeam(t.owner) && t.owner !== me.name; }), false, true);
+    m.innerHTML = h;
   }
   $("main").addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-a]"); if (!b || busy) return;
