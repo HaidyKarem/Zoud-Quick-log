@@ -842,7 +842,7 @@
        their own open tasks (progress report calls + action items) and presses Done. -->
   <a class="sl-link" href="tasks.html">
     <span class="sl-link-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"></path></svg></span>
-    <span><div class="sl-link-title">Tasks</div><div class="sl-link-sub">Heads of Department: your parent calls and action items</div></span>
+    <span><div class="sl-link-title">Tasks</div><div class="sl-link-sub">Your parent calls and action items</div></span>
   </a>
 
   <div class="action" id="action-wish" data-open="false">
@@ -4078,8 +4078,8 @@
   // picked. Counts EXACTLY like the KPI scorecard: Observations whose
   // observerRole list contains that role, in that department, in the
   // calendar month of the observation date being entered. Targets: HOD 8,
-  // Deputy 4. Counseling is excluded (confidential, no observations by
-  // design). Open to everyone, no code (Haidy's choice — it's counts only).
+  // Deputy 4. Counseling and Physiotherapy are excluded (not counted;
+  // Haidy, 2026-12-29). Open to everyone, no code (Haidy's choice — it's counts only).
   // "Not observed yet" = active Therapist / Senior Therapist in that
   // department with no observation by that role this month.
   var OB_TARGETS = { hod: 8, deputy: 4 };
@@ -4108,13 +4108,13 @@
   }
   function obEsc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   // Which counters to show: HOD/Deputy chip -> that role in the picked
-  // department (not Counseling). Technical Director alone shows no counter
+  // department (not Counseling or Physiotherapy). Technical Director alone shows no counter
   // (Haidy 2026-11-06: TD alone = TD quota only, any department; in her own
   // department she taps TD + HOD together).
   function obBlocks(dept, roles) {
     var out = [];
     function add(d, r) { if (!out.some(function (b) { return b.dept === d && b.role === r; })) out.push({ dept: d, role: r }); }
-    if (dept && dept !== "Counseling") roles.forEach(function (r) { if (OB_TARGETS[r]) add(dept, r); });
+    if (dept && dept !== "Counseling" && dept !== "Physiotherapy") roles.forEach(function (r) { if (OB_TARGETS[r]) add(dept, r); });
     return out;
   }
   function obBlockLabel(b) {
@@ -8234,6 +8234,8 @@
   (function () {
     var body = document.body, box = document.getElementById("hm"), showAll = false, homeY = 0, lastTile = "";
     var THERAPIST = ["Therapist", "Senior Therapist", "Trainee"];
+    // Operations staff who also own tasks (Haidy, 2026-12-29). Same list in tasks.html: change both together.
+    var TASK_PEOPLE = ["Nour El Mahdy", "Jenna Amr", "Maha El Nosery", "Youssef Ayman Mohamed Abdel Wahab"].map(norm);
     var GROUPS = [
       ["", [["Session Log", "link:session-log/"], ["Tasks", "link:tasks.html"]]],
       ["Sessions", [["Session observation", "action-observation"], ["Session coverage", "action-coverage"]]],
@@ -8252,7 +8254,7 @@
     function allowed(target, roles) {
       if (showAll) return true;
       var has = function (r) { return roles.indexOf(r) >= 0; };
-      if (target === "link:tasks.html") return has("HOD") || has("Deputy") || has("Technical Director");
+      if (target === "link:tasks.html") return has("HOD") || has("Deputy") || has("Technical Director") || has("#tasks");
       if (["action-observation", "action-coverage", "action-recognition", "action-training"].indexOf(target) < 0) return true;
       var other = roles.filter(function (r) { return THERAPIST.indexOf(r) < 0; });
       if (!other.length) return false;
@@ -8269,7 +8271,7 @@
       // Not known yet (no name, name not in the directory, or data not loaded): show every tile,
       // so nobody loses a button. The titles last seen for this name are kept on the device.
       var p = me(), typed = norm(document.getElementById("who-input").value), roles = null;
-      if (p) { roles = p.roles || []; try { localStorage.setItem("zoud_hm_roles", JSON.stringify([typed, roles])); } catch (e) {} }
+      if (p) { roles = (p.roles || []).concat(TASK_PEOPLE.indexOf(norm(p.name)) >= 0 ? ["#tasks"] : []); try { localStorage.setItem("zoud_hm_roles", JSON.stringify([typed, roles])); } catch (e) {} }
       else if (typed && !state.staffDirectory.length) { try { var c = JSON.parse(localStorage.getItem("zoud_hm_roles") || "[]"); if (c[0] === typed) roles = c[1]; } catch (e) {} }
       var known = !!(roles && roles.length); roles = roles || [];
       var key = managerUnlocked + "#" + roles.join("|") + "#" + known + "#" + showAll;

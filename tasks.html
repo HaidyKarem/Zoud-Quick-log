@@ -238,6 +238,10 @@
   // Personal codes are the same ones as the Session Log (StaffDirectory.sessionLogCodeHash).
   var TOKEN = "patrKDQe1fcugASIL.2fb1b05f11fb20e251d59e18f822d7ae51ffe4fd154aae3d4092a1bd27f06912", BASE = "app0CvCLlC4vyr0FJ", STAFF_T = "tbl4EGUFtysEup8tb", TASKS_T = "tblkEfuJn1ScJpMmP";
   var OVERVIEW_ROLE = "Technical Director";
+  // Operations staff who also own tasks (Haidy, 2026-12-29). By name, because other Admins are not included.
+  // Same list in index.html (TASK_PEOPLE): change both together.
+  var TASK_PEOPLE = ["Nour El Mahdy", "Jenna Amr", "Maha El Nosery", "Youssef Ayman Mohamed Abdel Wahab"];
+  function isOps(p) { return TASK_PEOPLE.indexOf(p.name.trim()) >= 0; }
   var STAFF = [], TASKS = [], me = null, viewing = "", openId = "", draft = {}, busy = false;
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -288,10 +292,10 @@
   function gate() {
     var g = $("gate"), p = me, create = !p.hash; g.hidden = false;
     g.innerHTML = (create
-      ? '<h2>Create your code</h2><p class="hint">Choose a code only you know, at least 4 characters. It is the same code for the Session Log.</p><div><label for="c1">New code</label><input type="password" id="c1" autocomplete="off"></div><div><label for="c2">New code again</label><input type="password" id="c2" autocomplete="off"></div>'
-      : '<h2>Enter your code</h2><p class="hint">The same code you use in the Session Log.</p><div><label for="c1">Code for ' + esc(p.name) + '</label><input type="password" id="c1" autocomplete="off"></div>') +
+      ? '<h2>Create your code</h2><p class="hint">Choose a code only you know, at least 4 characters. ' + (isOps(p) ? "This is your own code, not the Manager access code." : "It is the same code for the Session Log.") + '</p><div><label for="c1">New code</label><input type="password" id="c1" autocomplete="off"></div><div><label for="c2">New code again</label><input type="password" id="c2" autocomplete="off"></div>'
+      : '<h2>Enter your code</h2><p class="hint">' + (isOps(p) ? "Your own code for this page, not the Manager access code." : "The same code you use in the Session Log.") + '</p><div><label for="c1">Code for ' + esc(p.name) + '</label><input type="password" id="c1" autocomplete="off"></div>') +
       '<p class="err" id="ge" role="alert"></p><button class="btn" id="go">' + (create ? "Create code" : "Open my tasks") + "</button>" +
-      (create ? "" : '<p class="hint">Forgot it? Ask the Operations Director to reset it from the Session Log.</p>');
+      (create ? "" : '<p class="hint">Forgot it? Ask ' + (isOps(p) ? "the Technical Director to reset it." : "the Operations Director to reset it from the Session Log.") + '</p>');
     function go() {
       var a = $("c1").value.trim(), e = $("ge"); e.textContent = "";
       if (create && a.length < 4) { e.textContent = "The code needs at least 4 characters."; return; }
@@ -379,7 +383,7 @@
   $("refresh").addEventListener("click", function () { openId = ""; loadTasks().then(render); });
   list(STAFF_T).then(function (rs) {
     STAFF = rs.map(function (r) { var f = r.fields; return { rid: r.id, name: f.name || "", roles: f.roles || [], active: f.active === true, hash: f.sessionLogCodeHash || "" }; })
-      .filter(function (p) { return p.active && p.roles.some(function (x) { return x === "HOD" || x === "Deputy" || x === OVERVIEW_ROLE; }); })
+      .filter(function (p) { return p.active && (isOps(p) || p.roles.some(function (x) { return x === "HOD" || x === "Deputy" || x === OVERVIEW_ROLE; })); })
       .sort(function (a, b) { return a.name.localeCompare(b.name); });
     $("who").innerHTML = '<option value="">Choose your name</option>' + STAFF.map(function (p) { return "<option>" + esc(p.name) + "</option>"; }).join("");
     var v = lsGet("zoud_tasks_who"); if (STAFF.some(function (p) { return p.name === v; })) { $("who").value = v; me = STAFF.filter(function (p) { return p.name === v; })[0]; start(); }
