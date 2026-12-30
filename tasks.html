@@ -238,13 +238,18 @@
   // Personal codes are the same ones as the Session Log (StaffDirectory.sessionLogCodeHash).
   var TOKEN = "patrKDQe1fcugASIL.2fb1b05f11fb20e251d59e18f822d7ae51ffe4fd154aae3d4092a1bd27f06912", BASE = "app0CvCLlC4vyr0FJ", STAFF_T = "tbl4EGUFtysEup8tb", TASKS_T = "tblkEfuJn1ScJpMmP";
   var OVERVIEW_ROLE = "Technical Director";
-  // Operations staff who also own tasks (Haidy, 2026-12-29). By name, because other Admins are not included.
-  // Same list in index.html (TASK_PEOPLE): change both together.
-  var TASK_PEOPLE = ["Farah Wagdy", "Jenna Amr", "Nour El Mahdy", "Youssef Ayman Mohamed Abdel Wahab", "Maha El Nosery"];
+  // Every active person in the Staff Directory can open this page (Haidy, 2026-12-30): anyone may be written as Owner.
+  // Only these titles are in the Session Log, where the Operations Director can reset a code (same list as LOGGING_ROLES there).
+  var LOGGING_ROLES = ["HOD", "Deputy", "Consultant", "Therapist", "Senior Therapist"];
   // Admin & Operations team (Haidy, 2026-12-29): these four also see each other's tasks, view only. Maha sees only her own.
   var TEAM = ["Farah Wagdy", "Jenna Amr", "Nour El Mahdy", "Youssef Ayman Mohamed Abdel Wahab"];
   function inTeam(n) { return TEAM.indexOf(String(n || "").trim()) >= 0; }
-  function isOps(p) { return TASK_PEOPLE.indexOf(p.name.trim()) >= 0; }
+  function inSessionLog(p) { return p.roles.some(function (r) { return LOGGING_ROLES.indexOf(r) >= 0; }); }
+  // Vision calls: M. Wagdi makes the call and the owner follows it up, so he is the first choice (Haidy, 2026-12-30).
+  function callers(t) {
+    var names = (t.kind === "call" && t.dept === "Vision" ? ["M. Wagdi"] : []).concat(t.owner, (t.backup || "").split(",")).map(function (n) { return n.trim(); });
+    return names.filter(function (n, i) { return n && names.indexOf(n) === i; });
+  }
   var STAFF = [], TASKS = [], me = null, viewing = "", openId = "", draft = {}, busy = false;
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -296,10 +301,10 @@
   function gate() {
     var g = $("gate"), p = me, create = !p.hash; g.hidden = false;
     g.innerHTML = (create
-      ? '<h2>Create your code</h2><p class="hint">Choose a code only you know, at least 4 characters. ' + (isOps(p) ? "This is your own code, not the Manager access code." : "It is the same code for the Session Log.") + '</p><div><label for="c1">New code</label><input type="password" id="c1" autocomplete="off"></div><div><label for="c2">New code again</label><input type="password" id="c2" autocomplete="off"></div>'
-      : '<h2>Enter your code</h2><p class="hint">' + (isOps(p) ? "Your own code for this page, not the Manager access code." : "The same code you use in the Session Log.") + '</p><div><label for="c1">Code for ' + esc(p.name) + '</label><input type="password" id="c1" autocomplete="off"></div>') +
+      ? '<h2>Create your code</h2><p class="hint">Choose a code only you know, at least 4 characters. ' + (!inSessionLog(p) ? "This is your own code, not the Manager access code." : "It is the same code for the Session Log.") + '</p><div><label for="c1">New code</label><input type="password" id="c1" autocomplete="off"></div><div><label for="c2">New code again</label><input type="password" id="c2" autocomplete="off"></div>'
+      : '<h2>Enter your code</h2><p class="hint">' + (!inSessionLog(p) ? "Your own code for this page, not the Manager access code." : "The same code you use in the Session Log.") + '</p><div><label for="c1">Code for ' + esc(p.name) + '</label><input type="password" id="c1" autocomplete="off"></div>') +
       '<p class="err" id="ge" role="alert"></p><button class="btn" id="go">' + (create ? "Create code" : "Open my tasks") + "</button>" +
-      (create ? "" : '<p class="hint">Forgot it? Ask ' + (isOps(p) ? "the Technical Director to reset it." : "the Operations Director to reset it from the Session Log.") + '</p>');
+      (create ? "" : '<p class="hint">Forgot it? Ask ' + (!inSessionLog(p) ? "the Technical Director to reset it." : "the Operations Director to reset it from the Session Log.") + '</p>');
     function go() {
       var a = $("c1").value.trim(), e = $("ge"); e.textContent = "";
       if (create && a.length < 4) { e.textContent = "The code needs at least 4 characters."; return; }
@@ -325,7 +330,7 @@
   function taskHtml(t, mine, showOwner) {
     var done = t.status === "Done", call = t.kind === "call";
     var h = '<div class="task' + (done ? " done" : "") + '"><div class="thead"><span class="tname" dir="auto">' + esc(t.child || "General") + "</span>" +
-      (done ? '<span class="pill ok">Done</span>' : late(t) ? '<span class="pill noshow">Late</span>' : '<span class="pill wait">Open</span>') + "</div>";
+      (done ? '<span class="pill ok">Done</span>' : late(t) ? '<span class="pill noshow">Late</span>' : '<span class="pill wait">Not done yet</span>') + "</div>";
     if (showOwner) h += '<p class="hint">Owner: <b>' + esc(t.owner) + "</b></p>";
     if (!call) h += '<p class="ttext" dir="auto">' + esc(t.title) + "</p>";
     if (!done) h += '<p class="hint">Due ' + dmy(t.dueDate) + (t.backup ? " · Backup caller: " + esc(t.backup) : "") + "</p>";
@@ -333,9 +338,9 @@
     if (mine && !done && openId !== t.rid) h += '<div class="rowbtns"><button class="btn small" data-a="open" data-r="' + t.rid + '">Done</button></div>';
     if (mine && !done && openId === t.rid) {
       h += '<div class="editor">';
-      if (t.backup) h += '<div><label for="by">Who called?</label><select id="by">' + [t.owner].concat(t.backup.split(",")).map(function (n) { n = n.trim(); return "<option" + (n === draft.by ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</select></div>";
+      if (call && callers(t).length > 1) h += '<div><label for="by">Who called?</label><select id="by">' + callers(t).map(function (n) { return "<option" + (n === draft.by ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</select></div>";
       h += '<div><label for="nt">Note (optional): anything the parents asked for or that needs follow-up</label><textarea id="nt" dir="auto" maxlength="500">' + esc(draft.note || "") + '</textarea></div><p class="err" id="te" role="alert"></p>' +
-        '<div class="rowbtns"><button class="btn small" data-a="save" data-r="' + t.rid + '">' + (call ? "Yes, I spoke to the parents" : "Mark as done") + '</button><button class="btn secondary small" data-a="cancel">Cancel</button></div></div>';
+        '<div class="rowbtns"><button class="btn small" data-a="save" data-r="' + t.rid + '">' + (!call ? "Mark as done" : callers(t).length > 1 ? "Yes, the call was made" : "Yes, I spoke to the parents") + '</button><button class="btn secondary small" data-a="cancel">Cancel</button></div></div>';
     }
     if (mine && done && !t.syncedBackAt) h += '<div class="rowbtns"><button class="btn secondary small" data-a="undo" data-r="' + t.rid + '">Undo</button></div>';
     return h + "</div>";
@@ -359,7 +364,7 @@
     var ts = TASKS.filter(function (t) { return t.owner === viewing; }), mine = viewing === me.name;
     var h = isBoss(me) ? '<div class="rowbtns"><button class="btn secondary small" data-a="all">← Everyone</button></div>' : "";
     if (isBoss(me)) h += '<h2>' + esc(viewing) + "</h2>";
-    h += section("Progress report calls", "Tap Done only after you have spoken to the parents.", ts.filter(function (t) { return t.kind === "call"; }), mine);
+    h += section("Progress report calls", mine ? "Tap Done only after the parents have been called." : "", ts.filter(function (t) { return t.kind === "call"; }), mine);
     h += section("Action items", "", ts.filter(function (t) { return t.kind !== "call"; }), mine);
     if (!ts.length) h += '<div class="card"><p class="hint">' + (mine ? "You have no tasks right now." : "No tasks right now.") + "</p></div>";
     if (mine && inTeam(me.name)) h += section("Admin &amp; Operations", "Your team's tasks, to view only. The owner presses Done.", TASKS.filter(function (t) { return inTeam(t.owner) && t.owner !== me.name; }), false, true);
@@ -370,7 +375,7 @@
     var a = b.dataset.a, t = TASKS.filter(function (x) { return x.rid === b.dataset.r; })[0];
     if (a === "person") { viewing = b.dataset.n; openId = ""; render(); return; }
     if (a === "all") { viewing = "*"; openId = ""; render(); return; }
-    if (a === "open") { openId = t.rid; draft = { by: t.owner, note: "" }; render(); $("nt").focus(); return; }
+    if (a === "open") { openId = t.rid; draft = { by: callers(t)[0], note: "" }; render(); $("nt").focus(); return; }
     if (a === "cancel") { openId = ""; render(); return; }
     var undo = a === "undo";
     var f = undo ? { status: "Open", doneAt: "", calledBy: "", note: "" }
@@ -390,9 +395,9 @@
   $("refresh").addEventListener("click", function () { openId = ""; loadTasks().then(render); });
   list(STAFF_T).then(function (rs) {
     STAFF = rs.map(function (r) { var f = r.fields; return { rid: r.id, name: f.name || "", roles: f.roles || [], active: f.active === true, hash: f.sessionLogCodeHash || "" }; })
-      .filter(function (p) { return p.active && (isOps(p) || p.roles.some(function (x) { return x === "HOD" || x === "Deputy" || x === OVERVIEW_ROLE; })); })
+      .filter(function (p) { return p.active && p.name.trim(); })
       .sort(function (a, b) { return a.name.localeCompare(b.name); });
-    $("who").innerHTML = '<option value="">Choose your name</option>' + STAFF.map(function (p) { return "<option>" + esc(p.name) + "</option>"; }).join("");
+    $("who").innerHTML = '<option value="">Choose your name</option>' + STAFF.map(function (p) { return '<option value="' + esc(p.name) + '">' + esc(p.name) + "</option>"; }).join("");
     var v = lsGet("zoud_tasks_who"); if (STAFF.some(function (p) { return p.name === v; })) { $("who").value = v; me = STAFF.filter(function (p) { return p.name === v; })[0]; start(); }
   }).catch(function () { $("conn").hidden = false; $("who").innerHTML = '<option value="">Not loaded</option>'; });
 })();

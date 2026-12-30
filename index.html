@@ -838,7 +838,7 @@
     <span><div class="sl-link-title">Session Log</div><div class="sl-link-sub">Log your sessions for today and submit them</div></span>
   </a>
 
-  <!-- TASKS (added 2026-12-29): link to tasks.html, where each HOD sees
+  <!-- TASKS (added 2026-12-29): link to tasks.html, where every staff member sees
        their own open tasks (progress report calls + action items) and presses Done. -->
   <a class="sl-link" href="tasks.html">
     <span class="sl-link-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"></path></svg></span>
@@ -8234,8 +8234,6 @@
   (function () {
     var body = document.body, box = document.getElementById("hm"), showAll = false, homeY = 0, lastTile = "";
     var THERAPIST = ["Therapist", "Senior Therapist", "Trainee"];
-    // Operations staff who also own tasks (Haidy, 2026-12-29). Same list in tasks.html: change both together.
-    var TASK_PEOPLE = ["Farah Wagdy", "Jenna Amr", "Nour El Mahdy", "Youssef Ayman Mohamed Abdel Wahab", "Maha El Nosery"].map(norm);
     var GROUPS = [
       ["", [["Session Log", "link:session-log/"], ["Tasks", "link:tasks.html"]]],
       ["Sessions", [["Session observation", "action-observation"], ["Session coverage", "action-coverage"]]],
@@ -8254,7 +8252,6 @@
     function allowed(target, roles) {
       if (showAll) return true;
       var has = function (r) { return roles.indexOf(r) >= 0; };
-      if (target === "link:tasks.html") return has("HOD") || has("Deputy") || has("Technical Director") || has("#tasks");
       if (["action-observation", "action-coverage", "action-recognition", "action-training"].indexOf(target) < 0) return true;
       var other = roles.filter(function (r) { return THERAPIST.indexOf(r) < 0; });
       if (!other.length) return false;
@@ -8271,7 +8268,7 @@
       // Not known yet (no name, name not in the directory, or data not loaded): show every tile,
       // so nobody loses a button. The titles last seen for this name are kept on the device.
       var p = me(), typed = norm(document.getElementById("who-input").value), roles = null;
-      if (p) { roles = (p.roles || []).concat(TASK_PEOPLE.indexOf(norm(p.name)) >= 0 ? ["#tasks"] : []); try { localStorage.setItem("zoud_hm_roles", JSON.stringify([typed, roles])); } catch (e) {} }
+      if (p) { roles = p.roles || []; try { localStorage.setItem("zoud_hm_roles", JSON.stringify([typed, roles])); } catch (e) {} }
       else if (typed && !state.staffDirectory.length) { try { var c = JSON.parse(localStorage.getItem("zoud_hm_roles") || "[]"); if (c[0] === typed) roles = c[1]; } catch (e) {} }
       var known = !!(roles && roles.length); roles = roles || [];
       var key = managerUnlocked + "#" + roles.join("|") + "#" + known + "#" + showAll;
